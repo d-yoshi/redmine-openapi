@@ -13,7 +13,7 @@ info:
   license:
     name: MIT
     url: https://github.com/d-yoshi/redmine-openapi/blob/main/LICENSE
-  version: 7.0.3-r6
+  version: 7.0.3-r7
 servers:
   - url: /
 security:
@@ -6924,6 +6924,7 @@ components:
                     description: Set to `true` to make this page the wiki start page. When renaming the current start page, Redmine updates the configured start-page title if this parameter is omitted. Setting it to `false` preserves the previous title. Requires the `manage_wiki` permission.
                     type: boolean
                   deleted_attachment_ids:
+                    description: IDs of existing attachments to remove from this wiki page. Redmine ignores this field if the current user lacks the Delete attachments permission for the wiki.
                     type: array
                     items:
                       type: integer
@@ -7470,6 +7471,7 @@ components:
         $ref: '#/components/schemas/custom_field_request_value_type'
     uploads:
       type: array
+      description: To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
       items:
         type: object
         properties:
@@ -7624,7 +7626,10 @@ components:
             $ref: '#/components/schemas/issue_relation'
           description: Included with `include=relations` when at least one relation to a visible issue exists.
         journals:
-          description: Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+          description: |-
+            Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
+            Redmine omits journals with no notes and no changes visible to the current user.
+            Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
             type: object
@@ -7639,6 +7644,7 @@ components:
             properties:
               id:
                 type: integer
+                description: Use this ID when updating a journal. Redmine assigns the issue page's `#note-N` anchors before filtering journals by visibility, so an anchor number can differ from the journal's position in this array.
               user:
                 $ref: '#/components/schemas/id_name'
               notes:
@@ -7658,7 +7664,15 @@ components:
                 description: |-
                   For attachment changes, `property` is `attachment` and `name` is the attachment ID as a string.
                   The filename appears in `new_value` for additions and in `old_value` for removals.
+
+                  On the parent issue, a subtask change has `property` set to `attr` and `name` set to `child_id`.
+                  The subtask ID appears as a string in `new_value` for additions and in `old_value` for removals.
                 type: array
+                example:
+                  - property: attr
+                    name: child_id
+                    old_value: null
+                    new_value: '123'
                 items:
                   type: object
                   required:

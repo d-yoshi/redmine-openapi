@@ -1,15 +1,15 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, createTestUser, fixtureRoleId } from "./helpers.js";
+import { client, assertStatus, createTestClient, createTestUser, fixtureRoleId, visibilityRoleId } from "./helpers.js";
 
 describe("Journals", () => {
   let projectId: number;
   let issueId: number;
   let journalId: number;
 
-  const journalIds = async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+  const readJournals = async (api = client) => {
+    const response = await api.GET("/issues/{issue_id}.{format}", {
       params: {
         path: { format: "json", issue_id: issueId },
         query: { include: ["journals"] },
@@ -18,8 +18,10 @@ describe("Journals", () => {
     assertStatus(200, response);
     const journals = response.data!.issue.journals;
     assert(journals, "Expected include=journals to return a journals array");
-    return journals.map((journal) => journal.id);
+    return journals;
   };
+
+  const journalIds = async () => (await readJournals()).map((journal) => journal.id);
 
   const addNote = async (notes: string) => {
     const existing = await journalIds();
@@ -73,20 +75,40 @@ describe("Journals", () => {
     });
     assertStatus(204, update);
 
-    const response = await client.GET("/issues/{issue_id}.{format}", {
-      params: {
-        path: { format: "json", issue_id: issueId },
-        query: { include: ["journals"] },
-      },
-    });
-    assertStatus(200, response);
-    const journals = response.data!.issue.journals;
-    assert(journals, "Expected include=journals to return a journals array");
     assert(
-      journals.some((journal) =>
+      (await readJournals()).some((journal) =>
         journal.details.some((detail) => detail.property === "attr" && detail.name === "subject")
       ),
       "Expected a subject change detail"
+    );
+  });
+
+  test("include=journals returns subtask IDs in the parent's change details", async () => {
+    const child = await client.POST("/issues.{format}", {
+      params: { path: { format: "json" } },
+      body: { issue: { project_id: projectId, subject: "Subtask", parent_issue_id: issueId } },
+    });
+    assertStatus(201, child);
+    const issue = child.data?.issue;
+    assert(issue);
+
+    const update = await client.PUT("/issues/{issue_id}.{format}", {
+      params: { path: { format: "json", issue_id: issue.id } },
+      body: { issue: { parent_issue_id: null } },
+    });
+    assertStatus(204, update);
+
+    const details = (await readJournals())
+      .flatMap((journal) => journal.details)
+      .filter((detail) => detail.property === "attr" && detail.name === "child_id");
+    const subtaskId = String(issue.id);
+    assert(
+      details.some((detail) => detail.old_value === null && detail.new_value === subtaskId),
+      "Expected the added subtask ID in new_value"
+    );
+    assert(
+      details.some((detail) => detail.old_value === subtaskId && detail.new_value === null),
+      "Expected the removed subtask ID in old_value"
     );
   });
 
@@ -191,7 +213,7 @@ describe("Journals", () => {
       }));
     }
   });
-  test("private notes accompanying a property change can produce null public notes", async () => {
+  test("include=journals keeps visible changes and omits private notes the user cannot see", async (t) => {
     const ids = await journalIds();
     const update = await client.PUT("/issues/{issue_id}.{format}", {
       params: { path: { format: "json", issue_id: issueId } },
@@ -204,13 +226,30 @@ describe("Journals", () => {
       },
     });
     assertStatus(204, update);
-    const result = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId }, query: { include: ["journals"] } },
+    const added = (await readJournals()).filter((journal) => !ids.includes(journal.id));
+    const publicChange = added.find((journal) => journal.notes === null && journal.details.length > 0);
+    const privateNote = added.find((journal) => journal.notes === "Private explanation" && journal.private_notes);
+    assert(publicChange, "Expected a public change without notes");
+    assert(privateNote, "Expected the private note in the administrator's response");
+
+    const userId = await createTestUser("journal-viewer");
+    t.after(async () => {
+      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
+        params: { path: { format: "json", user_id: userId } },
+      }));
     });
-    assertStatus(200, result);
-    const added = result.data!.issue.journals!.filter((j) => !ids.includes(j.id));
-    assert(added.some((j) => j.notes === null && j.details.length > 0));
-    assert(added.some((j) => j.notes === "Private explanation" && j.private_notes));
+    const user = await client.GET("/users/{user_id}.{format}", {
+      params: { path: { format: "json", user_id: userId } },
+    });
+    assertStatus(200, user);
+    assert(user.data);
+    assertStatus(201, await client.POST("/projects/{project_id}/memberships.{format}", {
+      params: { path: { format: "json", project_id: projectId } },
+      body: { membership: { user_id: userId, role_ids: [await visibilityRoleId()] } },
+    }));
+    const visible = await readJournals(createTestClient(user.data.user.login));
+    assert(visible.some((journal) => journal.id === publicChange.id), "Expected the visible change");
+    assert(!visible.some((journal) => journal.id === privateNote.id), "Expected the private journal to be omitted");
   });
 
   test("PATCH updates journal notes", async () => {

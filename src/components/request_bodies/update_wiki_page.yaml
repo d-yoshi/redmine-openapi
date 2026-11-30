@@ -36,6 +36,7 @@ content:
               description: Set to `true` to make this page the wiki start page. When renaming the current start page, Redmine updates the configured start-page title if this parameter is omitted. Setting it to `false` preserves the previous title. Requires the `manage_wiki` permission.
               type: boolean
             deleted_attachment_ids:
+              description: IDs of existing attachments to remove from this wiki page. Redmine ignores this field if the current user lacks the Delete attachments permission for the wiki.
               type: array
               items:
                 type: integer

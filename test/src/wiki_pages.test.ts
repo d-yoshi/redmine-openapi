@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, uploadFile } from "./helpers.js";
+import { client, assertStatus, createTestClient, createTestUser, fixtureRoleId, uploadFile } from "./helpers.js";
 
 describe("Wiki Pages", () => {
   const projectIdentifier = `wiki-${Date.now()}`;
@@ -185,62 +185,54 @@ describe("Wiki Pages", () => {
     assertStatus(409, response);
   });
 
-  test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (delete attachment)", async () => {
-    const getResponse = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
-      {
-        params: {
-          path: {
-            format: "json",
-            project_id: projectIdentifier,
-            wiki_page_title: "TestPage",
-          },
-          query: { include: ["attachments"] },
-        },
-      }
-    );
-    assertStatus(200, getResponse);
-    const attachmentId = getResponse.data!.wiki_page.attachments![0].id;
+  test("deleted_attachment_ids requires the Wiki Delete attachments permission", async (t) => {
+    const path = { format: "json", project_id: projectIdentifier, wiki_page_title: "TestPage" } as const;
+    const readPage = async () => {
+      const response = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+        params: { path, query: { include: ["attachments"] } },
+      });
+      assertStatus(200, response);
+      assert(response.data);
+      return response.data.wiki_page;
+    };
+    const attachment = (await readPage()).attachments?.[0];
+    assert(attachment, "Expected the wiki page to have an attachment");
 
-    const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
-      {
-        params: {
-          path: {
-            format: "json",
-            project_id: projectIdentifier,
-            wiki_page_title: "TestPage",
-          },
-        },
+    const editorId = await createTestUser("wiki-editor");
+    t.after(async () => {
+      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
+        params: { path: { format: "json", user_id: editorId } },
+      }));
+    });
+    const editor = await client.GET("/users/{user_id}.{format}", {
+      params: { path: { format: "json", user_id: editorId } },
+    });
+    assertStatus(200, editor);
+    assert(editor.data);
+    assertStatus(201, await client.POST("/projects/{project_id}/memberships.{format}", {
+      params: { path: { format: "json", project_id: projectId } },
+      body: { membership: { user_id: editorId, role_ids: [await fixtureRoleId("API wiki editor")] } },
+    }));
+
+    const updatePage = (api: typeof client, text: string) =>
+      api.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+        params: { path },
         body: {
-          wiki_page: {
-            text: "Updated wiki page content",
-            deleted_attachment_ids: [attachmentId],
-          },
+          wiki_page: { text, deleted_attachment_ids: [attachment.id] },
         },
-      }
-    );
-    assertStatus(204, response);
+      });
 
-    const verifyResponse = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
-      {
-        params: {
-          path: {
-            format: "json",
-            project_id: projectIdentifier,
-            wiki_page_title: "TestPage",
-          },
-          query: { include: ["attachments"] },
-        },
-      }
+    const editedText = "Wiki text updated without attachment deletion permission";
+    assertStatus(204, await updatePage(createTestClient(editor.data.user.login), editedText));
+    const retained = await readPage();
+    assert.equal(retained.text, editedText);
+    assert(
+      retained.attachments?.some((file) => file.id === attachment.id),
+      "Expected the attachment to remain after the editor's update"
     );
-    assertStatus(200, verifyResponse);
-    assert.strictEqual(
-      verifyResponse.data!.wiki_page.attachments!.length,
-      0,
-      "Expected the attachment to be deleted"
-    );
+
+    assertStatus(204, await updatePage(client, "Updated wiki page content"));
+    assert.deepEqual((await readPage()).attachments, [], "Expected the attachment to be deleted");
   });
 
   test("renaming without a redirect makes the old title return 404", async () => {

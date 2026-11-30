@@ -1,4 +1,5 @@
 type: array
+description: To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
 items:
   type: object
   additionalProperties: false

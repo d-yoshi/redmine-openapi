@@ -126,7 +126,10 @@ properties:
       $ref: ./issue_relation.yaml
     description: Included with `include=relations` when at least one relation to a visible issue exists.
   journals:
-    description: Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+    description: |-
+      Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
+      Redmine omits journals with no notes and no changes visible to the current user.
+      Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
     type: array
     items:
       type: object
@@ -142,6 +145,7 @@ properties:
       properties:
         id:
           type: integer
+          description: Use this ID when updating a journal. Redmine assigns the issue page's `#note-N` anchors before filtering journals by visibility, so an anchor number can differ from the journal's position in this array.
         user:
           $ref: ./id_name.yaml
         notes:
@@ -161,7 +165,15 @@ properties:
           description: |-
             For attachment changes, `property` is `attachment` and `name` is the attachment ID as a string.
             The filename appears in `new_value` for additions and in `old_value` for removals.
+
+            On the parent issue, a subtask change has `property` set to `attr` and `name` set to `child_id`.
+            The subtask ID appears as a string in `new_value` for additions and in `old_value` for removals.
           type: array
+          example:
+            - property: attr
+              name: child_id
+              old_value: null
+              new_value: "123"
           items:
             type: object
             additionalProperties: false
