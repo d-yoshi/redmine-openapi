@@ -38,7 +38,6 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Files#POST
   summary: Create file
-  description: An invalid or unknown upload token results in 404, not 400 — the controller's 400 render references an API template that does not exist, and the MissingTemplate handler responds with 404.
   operationId: createFile
   parameters:
     - $ref: ../components/parameters/path/format.yaml
@@ -74,4 +73,4 @@ post:
     204:
       description: ""
     404:
-      description: ""
+      description: The project was not found, or Redmine could not attach the upload because of an invalid token or attachment metadata.

@@ -21,7 +21,12 @@ describe("Projects", () => {
     const trackerId = await someTrackerId();
     mainProjectIdentifier = `proj-${Date.now()}`;
     const response = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+      params: {
+        path: { format: "json" },
+        query: {
+          include: ["trackers", "issue_categories", "time_entry_activities", "enabled_modules", "issue_custom_fields"],
+        },
+      },
       body: {
         project: {
           name: mainProjectIdentifier,
@@ -37,6 +42,13 @@ describe("Projects", () => {
     });
     assertStatus(201, response);
     mainProjectId = response.data!.project.id;
+    const project = response.data?.project;
+    assert(project);
+    assert.deepEqual(project.trackers?.map((tracker) => tracker.id), [trackerId]);
+    assert.deepEqual(project.issue_categories, []);
+    assert(Array.isArray(project.time_entry_activities));
+    assert.deepEqual(project.enabled_modules?.map((module) => module.name).sort(), ["issue_tracking", "time_tracking"]);
+    assert(Array.isArray(project.issue_custom_fields));
 
     const categoryResponse = await client.POST(
       "/projects/{project_id}/issue_categories.{format}",

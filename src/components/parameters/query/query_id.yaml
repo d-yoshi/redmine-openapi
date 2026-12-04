@@ -1,5 +1,10 @@
 name: query_id
 in: query
-description: ID of a visible saved query for this list type. Redmine applies the saved query's filters and sort order. Other filter parameters, including `f[]`, are ignored; `sort` can override the saved sort order.
+description: |-
+  ID of a saved query for this list type. Redmine uses the saved filters and sort order. The `sort` parameter can override the saved order.
+  Redmine ignores request filters, including `f[]`, unless the parameter description specifies an exception.
+  A project-specific issue or time entry query requires the matching `project_id` in the URL path or query string.
+  Redmine returns 404 if no query matches the ID in the request's project context, and 403 if the authenticated user cannot view the query.
+  Use `GET /queries.json` with the corresponding `type` to list saved queries.
 schema:
   type: integer

@@ -42,6 +42,7 @@ describe("Wiki Pages", () => {
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
+          query: { include: ["attachments"] },
         },
         body: {
           wiki_page: {
@@ -64,6 +65,7 @@ describe("Wiki Pages", () => {
     assert.strictEqual(response.data!.wiki_page.text, "Wiki page content from API");
     assert.strictEqual(response.data!.wiki_page.comments, "Initial creation");
     assert(!Object.hasOwn(response.data!.wiki_page, "parent"));
+    assert.deepEqual(response.data?.wiki_page.attachments?.map((file) => file.id), [upload.id]);
   });
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (create with parent)", async () => {
@@ -328,7 +330,7 @@ describe("Wiki Pages", () => {
       {
         request: () =>
           client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
-            params: { path },
+            params: { path, query: { include: ["attachments"] } },
           }),
         suffix: "",
       },
@@ -359,10 +361,12 @@ describe("Wiki Pages", () => {
       assertStatus(302, result);
       const location = result.response.headers.get("location");
       assert(location, "Expected a Location header on the Wiki redirect");
+      const target = new URL(location, result.response.url);
       assert.equal(
-        new URL(location, result.response.url).pathname,
+        target.pathname,
         `/projects/${projectIdentifier}/wiki/RedirectTarget${suffix}`
       );
+      assert.equal(target.search, "");
     }
     const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
       params: { path: { ...path, wiki_page_title: "RedirectTarget" } },
@@ -581,11 +585,17 @@ describe("Wiki Pages", () => {
       },
     };
     const created = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
-      params,
-      body: { wiki_page: { text: "Content created via PATCH" } },
+      params: { ...params, query: { include: ["attachments"] } },
+      body: {
+        wiki_page: {
+          text: "Content created via PATCH",
+          uploads: [{ token: "missing" }],
+        },
+      },
     });
     assertStatus(201, created);
     assert.equal(created.data!.wiki_page.text, "Content created via PATCH");
+    assert.deepEqual(created.data?.wiki_page.attachments, []);
     const updated = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
       params,
       body: { wiki_page: { text: "Content updated via PATCH" } },

@@ -1,0 +1,17 @@
+name: include
+in: query
+description: |-
+  Comma-separated list of associations to include for each project in the response.
+  The `trackers`, `issue_categories`, and `issue_custom_fields` fields require the View issues permission for the project.
+  The `time_entry_activities` field requires the View spent time permission for the project.
+schema:
+  type: array
+  items:
+    type: string
+    enum:
+      - trackers
+      - issue_categories
+      - time_entry_activities
+      - enabled_modules
+      - issue_custom_fields
+explode: false

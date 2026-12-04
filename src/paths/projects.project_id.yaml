@@ -11,24 +11,7 @@ get:
   summary: Show project
   operationId: getProject
   parameters:
-    - name: include
-      in: query
-      description: |-
-        Comma-separated list of associated data to include in the response.
-        Values: `trackers` (available issue trackers), `issue_categories` (issue categories), `time_entry_activities` (time entry activity types), `enabled_modules` (enabled modules/features), `issue_custom_fields` (custom fields for issues)
-        `trackers`, `issue_categories`, and `issue_custom_fields` are omitted unless the current user has the View issues permission for the project.
-        `time_entry_activities` is omitted unless the current user has the View time entries permission for the project.
-      schema:
-        type: array
-        items:
-          type: string
-          enum:
-            - trackers
-            - issue_categories
-            - time_entry_activities
-            - enabled_modules
-            - issue_custom_fields
-      explode: false
+    - $ref: ../components/parameters/query/project_include.yaml
   responses:
     200:
       description: ""

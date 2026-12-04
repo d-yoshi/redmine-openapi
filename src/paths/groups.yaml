@@ -49,6 +49,7 @@ post:
   parameters:
     - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../components/parameters/query/group_include.yaml
   requestBody:
     required: true
     content:

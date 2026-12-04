@@ -36,6 +36,7 @@ get:
       in: query
       description: |-
         Shortcut for `spent_on` filter. When used with `to`, filters as between (`>=from` and `<=to`). When used alone, filters as `>=from`.
+        Redmine ignores this parameter when `query_id` is supplied.
         Format: `YYYY-MM-DD`
       schema:
         type: string
@@ -44,6 +45,7 @@ get:
       in: query
       description: |-
         Shortcut for `spent_on` filter. When used with `from`, filters as between (`>=from` and `<=to`). When used alone, filters as `<=to`.
+        Redmine ignores this parameter when `query_id` is supplied.
         Format: `YYYY-MM-DD`
       schema:
         type: string
@@ -223,7 +225,7 @@ get:
               limit:
                 type: integer
     "404":
-      description: Not found. The body is empty for an unknown project, or contains a framework error object for an unknown saved query.
+      description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
       content:
         application/json:
           schema:

@@ -7,6 +7,7 @@ import {
   currentUserId,
   someRoleId,
   someTrackerId,
+  uploadFile,
 } from "./helpers.js";
 
 describe("Custom Fields", async () => {
@@ -226,6 +227,36 @@ describe("Custom Fields", async () => {
       const multiCf = findCf("CF List Multi");
       assert(Array.isArray(multiCf!.value), "Multi-value should be array");
       assert.deepStrictEqual(multiCf!.value, ["Green"]);
+    });
+
+    test("attachment custom fields accept upload token objects in both request forms", async () => {
+      const fieldId = cfIds["CF Attachment"];
+      assert(fieldId, "Expected the attachment custom field");
+      const params = { path: { format: "json" as const, issue_id: issueId } };
+
+      for (const form of ["custom_fields", "custom_field_values"]) {
+        const upload = await uploadFile(`${form}.txt`, "attachment custom field");
+        const value = { token: upload.token };
+        const issue = form === "custom_fields"
+          ? { custom_fields: [{ id: fieldId, value }] }
+          : { custom_field_values: { [fieldId]: value } };
+        const updated = await client.PUT("/issues/{issue_id}.{format}", {
+          params,
+          body: { issue },
+        });
+        assertStatus(204, updated);
+
+        const readback = await client.GET("/issues/{issue_id}.{format}", { params });
+        assertStatus(200, readback);
+        const field = readback.data?.issue.custom_fields?.find((item) => item.id === fieldId);
+        assert.equal(field?.value, String(upload.id), `Expected the attachment ID for ${form}`);
+      }
+
+      const invalid = await client.PUT("/issues/{issue_id}.{format}", {
+        params,
+        body: { issue: { custom_field_values: { [fieldId]: { token: "missing" } } } },
+      });
+      assertStatus(422, invalid);
     });
 
     test("POST /issues.json with null/empty custom field values", async () => {

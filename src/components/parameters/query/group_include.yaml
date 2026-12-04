@@ -1,0 +1,13 @@
+name: include
+in: query
+description: |-
+  Comma-separated list of associated data to include in the response.
+  Use `users` to include group members and `memberships` to include project memberships with roles. Redmine includes memberships only for projects the current user can view.
+schema:
+  type: array
+  items:
+    type: string
+    enum:
+      - users
+      - memberships
+explode: false

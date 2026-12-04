@@ -10,6 +10,7 @@ content:
         wiki_page:
           type: object
           additionalProperties: false
+          description: Redmine can save the wiki page even when an invalid upload token leaves a file unattached.
           required:
             - text
           properties:

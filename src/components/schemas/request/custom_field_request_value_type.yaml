@@ -1,0 +1,14 @@
+oneOf:
+  - type: string
+    nullable: true
+  - type: array
+    items:
+      type: string
+  - type: object
+    additionalProperties: false
+    description: Use an upload token to set an attachment-format custom field. Redmine returns a validation error for an invalid token.
+    required:
+      - token
+    properties:
+      token:
+        type: string

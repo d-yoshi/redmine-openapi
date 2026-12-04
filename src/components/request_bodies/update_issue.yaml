@@ -6,7 +6,9 @@ content:
       properties:
         issue:
           type: object
-          description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
+          description: |-
+            Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
+            Redmine processes `uploads` only if the current user can add attachments to the issue. If a processed upload token is invalid, Redmine returns 422.
           additionalProperties: false
           properties:
             project_id:

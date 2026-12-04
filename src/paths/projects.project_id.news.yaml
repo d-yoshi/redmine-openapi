@@ -79,7 +79,7 @@ post:
     204:
       description: ""
     422:
-      description: ""
+      description: The news item failed validation, or an upload token is invalid.
       content:
         application/json:
           schema:

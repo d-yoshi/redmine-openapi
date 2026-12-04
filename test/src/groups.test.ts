@@ -48,7 +48,10 @@ describe("Groups", () => {
 
   test("POST /groups.json", async () => {
     const response = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+      params: {
+        path: { format: "json" },
+        query: { include: ["users", "memberships"] },
+      },
       body: {
         group: {
           name: `test-group-${Date.now()}`,
@@ -61,6 +64,8 @@ describe("Groups", () => {
     });
     assertStatus(201, response);
     groupId = response.data!.group.id;
+    assert.deepEqual(response.data?.group.users?.map((user) => user.id), [userId]);
+    assert.deepEqual(response.data?.group.memberships, []);
   });
 
   test("GET /groups/{group_id}.json with include=users,memberships", async () => {
