@@ -81,6 +81,7 @@ For API test or schema changes, run `./test/run-test.sh`, which includes static 
 | Check | Implementation | What it establishes |
 | --- | --- | --- |
 | Static checks | [check.sh](check.sh) | YAML formatting, ShellCheck, tool regression tests, summary/detail synchronization, presence of the Redmine image pin, strict bundle and lint, generated TypeScript, and test type checking |
+| API routes | [check-api-routes.mjs](check-api-routes.mjs) | Whether the spec declares every reviewed operation and each declared method and path matches a registered Rails route |
 | Actual responses | [src/helpers.ts](src/helpers.ts), [src/response-validator.ts](src/response-validator.ts) | Declared status and Content-Type, JSON bodies matching strict schemas including calendar dates and timestamps, and empty bodies when content is not declared |
 | API coverage | [check-api-coverage.mjs](check-api-coverage.mjs) | Whether declared operations, responses, and query parameter names were observed in actual requests |
 
@@ -99,6 +100,14 @@ Coverage does not establish all operator/value combinations or filtering effects
 Each declared HTTP method alias needs a successful API request in the tests. The checker shares response-status observations only between pairs listed in `METHOD_ALIASES`, and requires their parameter, request-body, response, and security definitions to match. Source inspection must also establish that both methods use the same Redmine controller action. Use representative tests for shared input behavior, and check the observable effect of each update in alias tests.
 
 Automatically injected 401, 403, and 412 responses are excluded from coverage requirements. Some tests exercise 403, but the coverage checker would not detect removal of those tests. The checker's `UNREACHABLE` entries record unreachable responses and their reasons. The checker fails if an entry no longer corresponds to a declared response or if a test reaches it. Read test and coverage counts from execution output rather than maintaining another count.
+
+## Reviewing API routes
+
+The test runner saves the Redmine version and all controller routes to `test/dist/redmine-routes.json`. Rerun the comparison with `node test/check-api-routes.mjs` using the saved inventory and strict bundle. The checker compares methods and path templates. Use the released source and API tests to confirm concrete values, request formats, and responses.
+
+The [reviewed routes](redmine/reviewed-api-routes.yaml) record operations that the spec must include. Update that list when source review confirms an operation addition or removal. It also records literal paths implemented through route parameters and URL aliases covered in operation descriptions. For an alias, the checker looks for the URL fragment in the description so the surrounding prose can change independently.
+
+The log reports unmatched routes that accept Redmine API authentication. Run `node test/check-api-routes.mjs --all` to include unmatched routes such as the bulk attachment ZIP download. Check the released source against the [specification scope](../docs/maintenance-policy.md#scope-of-the-specification) before adding an operation.
 
 ## Coverage scope and exclusions
 

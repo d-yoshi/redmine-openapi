@@ -97,9 +97,9 @@ test("candidate runs use the selected source's dependencies and verify the actua
   }
 });
 
-test("dependency, validation, startup, fixture, API test and coverage failures remain distinct", async (t) => {
+test("reports failures at the step where they occur", async (t) => {
   const fixture = sourceFixture(t);
-  for (const [phase, marker] of [["dependencies", null], ["validation", ""], ["startup", "=== Starting Redmine ==="], ["fixtures", "=== Setting up Redmine ==="], ["tests", "=== Running tests ==="], ["coverage", "=== Checking API coverage ==="]]) {
+  for (const [phase, marker] of [["dependencies", null], ["validation", ""], ["startup", "=== Starting Redmine ==="], ["routes", "=== Checking API routes ==="], ["fixtures", "=== Setting up Redmine ==="], ["tests", "=== Running tests ==="], ["coverage", "=== Checking API coverage ==="]]) {
     const result = await runCheck(fixture.selected, { ...fixture, run: async (command, _args, options) => {
       if (command === "npm") return phase === "dependencies" ? 1 : 0;
       options.onLine(marker);

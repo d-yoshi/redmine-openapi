@@ -104,6 +104,7 @@ export async function runCheck(check, { sourceDir, resultsDir, run = execute }) 
     phase = "validation";
     const code = await run("./test/run-test.sh", [], { cwd: sourceDir, env, onLine: (line) => {
       if (line === "=== Starting Redmine ===") phase = "startup";
+      if (line === "=== Checking API routes ===") phase = "routes";
       if (line === "=== Setting up Redmine ===") phase = "fixtures";
       if (line === "=== Running tests ===") phase = "tests";
       if (line === "=== Checking API coverage ===") phase = "coverage";
@@ -128,7 +129,7 @@ export function reportsFor(plan, results, { checkResult, runUrl }) {
   const reports = plan.checks.map((check) => {
     const result = results.find((entry) => entry && ["target", "candidate", "sha", "tag"].every((key) => entry[key] === check[key]));
     const passed = !check.error && result?.status === "success" && result.phase === "complete";
-    const phase = check.error ? "source selection" : ["source", "dependencies", "validation", "startup", "fixtures", "tests", "coverage", "image", "complete"].includes(result?.phase) ? result.phase : "setup";
+    const phase = check.error ? "source selection" : ["source", "dependencies", "validation", "startup", "routes", "fixtures", "tests", "coverage", "image", "complete"].includes(result?.phase) ? result.phase : "setup";
     const detail = check.error ?? result?.error ?? "No result was produced; inspect checkout, Node.js setup, tooling installation and artifact download.";
     return {
       key: `patch:${check.target}:${check.candidate}`,

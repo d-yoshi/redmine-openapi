@@ -56,11 +56,12 @@ until curl -s "$REDMINE_URL" > /dev/null 2>&1; do
 done
 echo "  Redmine is up!"
 
-echo "=== Verifying Redmine version ==="
+echo "=== Checking API routes ==="
 # `|| true` lets the checks below report version-detection failures.
 PINNED_VERSION=$( (grep -oE 'redmine:[0-9][0-9.]*' "$SCRIPT_DIR/redmine/docker-compose.yaml" | head -1 | cut -d: -f2) || true)
-ACTUAL_VERSION=$( (docker exec "$REDMINE_CONTAINER" rails runner \
-  'puts [Redmine::VERSION::MAJOR, Redmine::VERSION::MINOR, Redmine::VERSION::TINY].join(".")' 2>/dev/null | tr -d '\r' | tail -1) || true)
+ROUTES_PATH="$SCRIPT_DIR/dist/redmine-routes.json"
+docker exec -i "$REDMINE_CONTAINER" rails runner - < "$REDMINE_DIR/list-routes.rb" > "$ROUTES_PATH"
+ACTUAL_VERSION=$(node -p 'require(process.argv[1]).version ?? ""' "$ROUTES_PATH")
 echo "  Redmine version: $ACTUAL_VERSION"
 if [ -z "$ACTUAL_VERSION" ]; then
   echo "  Could not read the Redmine version from the running container"
@@ -72,6 +73,8 @@ elif [ "$ACTUAL_VERSION" != "$PINNED_VERSION" ]; then
   echo "  Running Redmine ($ACTUAL_VERSION) does not match the pinned version ($PINNED_VERSION)"
   exit 1
 fi
+
+node "$SCRIPT_DIR/check-api-routes.mjs" "$OPENAPI_PATH" "$ROUTES_PATH"
 
 echo "=== Setting up Redmine ==="
 docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY

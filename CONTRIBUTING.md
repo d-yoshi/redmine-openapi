@@ -69,7 +69,7 @@ Run commands from the repository root:
 | Command | Purpose |
 | --- | --- |
 | `./test/check.sh` | Tool tests, schema checks, strict bundling and linting, TypeScript generation and type checking; no Docker required |
-| `./test/run-test.sh` | The static checks above, then API tests and coverage checks in a disposable Redmine container |
+| `./test/run-test.sh` | The static checks above, then route checks, API tests, and coverage checks in a disposable Redmine container |
 | `npm run format:yaml` | Format YAML sources and configuration |
 | `npm run format:yaml:check` | Check YAML formatting without changing files when the script is available. `check.sh` runs it on `main` |
 | `npm run bundle` | Regenerate the distribution bundle |
@@ -78,6 +78,8 @@ Run commands from the repository root:
 `run-test.sh` includes `check.sh`, so running both is not necessary for every change. For wording-only documentation changes, review the text, links, and examples; API integration tests are not routinely required.
 
 For API claims, identify an existing test that exercises the changed statement or add a case when needed. Empty arrays and absent optional fields may leave a schema untested. A 200 response alone cannot establish that a filter expression had the documented effect. See the test guide for case selection and known coverage limits.
+
+When adding or removing a spec operation, update the [reviewed routes](test/redmine/reviewed-api-routes.yaml) using the released Redmine source. The [test guide](test/README.md#reviewing-api-routes) describes how to inspect unmatched routes and document URL aliases.
 
 Include the regenerated `openapi.yaml` before merging specification changes. CI on `main` and the active maintenance branch uploads the generated bundle for review and compares it with the committed `openapi.yaml`. If a pull request starts with source changes only, its author can add the bundle during review.
 
