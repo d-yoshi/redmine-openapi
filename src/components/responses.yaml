@@ -11,7 +11,7 @@ WikiRedirect:
   description: Redmine redirects requests for an old wiki page title to the page's current title after a rename or move. This also applies when the configured start-page title points to that redirect.
   headers:
     Location:
-      description: Target page URL. The URL may omit the `.json` suffix; the response format at that URL can depend on the client's Accept header.
+      description: The target page URL omits the `.json` suffix and the original query string. Redmine can select the response format for that URL from the `Accept` header.
       schema:
         type: string
 
@@ -30,6 +30,19 @@ ValidationErrors:
 
 WikiContentConflict:
   description: The supplied content version conflicts with the current wiki content version.
+
+IssueCreated:
+  description: The created issue.
+  content:
+    application/json:
+      schema:
+        type: object
+        additionalProperties: false
+        required:
+          - issue
+        properties:
+          issue:
+            $ref: ./schemas/issue.yaml
 
 WikiPageCreated:
   description: The wiki page was created.

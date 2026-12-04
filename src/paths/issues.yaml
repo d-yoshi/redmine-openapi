@@ -428,14 +428,7 @@ get:
         Examples: `~keyword`, `*~foo bar`
       schema:
         type: string
-    - name: query_id
-      in: query
-      description: |-
-        ID of a saved query to apply. When specified, the saved query's filter criteria are used.
-        Other filter parameters in the same request are ignored.
-        Use GET /queries.json to retrieve available saved queries.
-      schema:
-        type: integer
+    - $ref: ../components/parameters/query/query_id.yaml
     - $ref: ../components/parameters/query/page.yaml
     - $ref: ../components/parameters/query/filter_fields.yaml
     - $ref: ../components/parameters/query/filter_operators.yaml
@@ -462,7 +455,7 @@ get:
               limit:
                 type: integer
     404:
-      description: Returned when the query_id parameter refers to a nonexistent query.
+      description: The project or saved query was not found.
     422:
       description: Returned when a filter parameter has an invalid value.
       content:
@@ -481,6 +474,7 @@ post:
   parameters:
     - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../components/parameters/query/issue_create_include.yaml
     - name: copy_from
       in: query
       description: ID of a visible issue to copy. The current user needs permission to copy issues.
@@ -594,19 +588,9 @@ post:
                   $ref: ../components/schemas/request/uploads.yaml
   responses:
     201:
-      description: ""
-      content:
-        application/json:
-          schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue
-            properties:
-              issue:
-                $ref: ../components/schemas/issue.summary.yaml
+      $ref: ../components/responses.yaml#/IssueCreated
     422:
-      description: ""
+      description: The issue failed validation, or an upload token is invalid.
       content:
         application/json:
           schema:

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, after, describe, test } from "node:test";
 
-import { client, assertStatus } from "./helpers.js";
+import { client, assertStatus, uploadFile } from "./helpers.js";
 
 describe("Files", async () => {
   let projectId: number;
@@ -162,6 +162,15 @@ describe("Files", async () => {
         body: { file: { token: "999999.0123456789abcdef" } },
       }
     );
+    assertStatus(404, response);
+  });
+
+  test("adding a project file with invalid attachment metadata returns 404", async () => {
+    const upload = await uploadFile("invalid-file-description.txt", "file content");
+    const response = await client.POST("/projects/{project_id}/files.{format}", {
+      params: { path: { format: "json", project_id: projectIdentifier } },
+      body: { file: { token: upload.token, description: "x".repeat(256) } },
+    });
     assertStatus(404, response);
   });
 });

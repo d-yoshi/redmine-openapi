@@ -1,0 +1,13 @@
+name: include
+in: query
+description: |-
+  Comma-separated list of issue associations to include in the 201 response.
+  Use `attachments` for the attached files and `watchers` for users watching the issue. The `watchers` field requires the View watchers list permission.
+schema:
+  type: array
+  items:
+    type: string
+    enum:
+      - attachments
+      - watchers
+explode: false

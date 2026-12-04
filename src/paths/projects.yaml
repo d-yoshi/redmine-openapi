@@ -12,22 +12,7 @@ get:
     - $ref: ../components/parameters/query/nometa.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - $ref: ../components/parameters/header/x_redmine_nometa.yaml
-    - name: include
-      in: query
-      description: |-
-        Comma-separated list of associated data to include for each project.
-        Values: `trackers` (available issue trackers), `issue_categories` (issue categories), `time_entry_activities` (time entry activity types), `enabled_modules` (enabled modules/features), `issue_custom_fields` (custom fields for issues)
-      schema:
-        type: array
-        items:
-          type: string
-          enum:
-            - trackers
-            - issue_categories
-            - time_entry_activities
-            - enabled_modules
-            - issue_custom_fields
-      explode: false
+    - $ref: ../components/parameters/query/project_include.yaml
     - name: status
       in: query
       description: |-
@@ -159,6 +144,7 @@ post:
   parameters:
     - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../components/parameters/query/project_include.yaml
   requestBody:
     required: true
     content:

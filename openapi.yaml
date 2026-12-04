@@ -526,14 +526,7 @@ paths:
             Examples: `~keyword`, `*~foo bar`
           schema:
             type: string
-        - name: query_id
-          in: query
-          description: |-
-            ID of a saved query to apply. When specified, the saved query's filter criteria are used.
-            Other filter parameters in the same request are ignored.
-            Use GET /queries.json to retrieve available saved queries.
-          schema:
-            type: integer
+        - $ref: '#/components/parameters/query_id'
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/filter_fields'
         - $ref: '#/components/parameters/filter_operators'
@@ -563,7 +556,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: Returned when the query_id parameter refers to a nonexistent query.
+          description: The project or saved query was not found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
@@ -583,6 +576,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
+        - $ref: '#/components/parameters/issue_create_include'
         - name: copy_from
           in: query
           description: ID of a visible issue to copy. The current user needs permission to copy issues.
@@ -694,16 +688,7 @@ paths:
                       $ref: '#/components/schemas/uploads'
       responses:
         '201':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - issue
-                properties:
-                  issue:
-                    $ref: '#/components/schemas/issue.summary'
+          $ref: '#/components/responses/IssueCreated'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -711,7 +696,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
-          description: ''
+          description: The issue failed validation, or an upload token is invalid.
           content:
             application/json:
               schema:
@@ -1294,14 +1279,7 @@ paths:
             Examples: `~keyword`, `*~foo bar`
           schema:
             type: string
-        - name: query_id
-          in: query
-          description: |-
-            ID of a saved query to apply. When specified, the saved query's filter criteria are used.
-            Other filter parameters in the same request are ignored.
-            Use GET /queries.json to retrieve available saved queries.
-          schema:
-            type: integer
+        - $ref: '#/components/parameters/query_id'
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/filter_fields'
         - $ref: '#/components/parameters/filter_operators'
@@ -1331,7 +1309,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: ''
+          description: The project or saved query was not found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
@@ -1352,6 +1330,7 @@ paths:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
+        - $ref: '#/components/parameters/issue_create_include'
         - name: copy_from
           in: query
           description: ID of a visible issue to copy. The current user needs permission to copy issues.
@@ -1457,16 +1436,7 @@ paths:
                       $ref: '#/components/schemas/uploads'
       responses:
         '201':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - issue
-                properties:
-                  issue:
-                    $ref: '#/components/schemas/issue.summary'
+          $ref: '#/components/responses/IssueCreated'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1476,7 +1446,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
-          description: ''
+          description: The issue failed validation, or an upload token is invalid.
           content:
             application/json:
               schema:
@@ -1548,22 +1518,7 @@ paths:
         - $ref: '#/components/parameters/nometa'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - $ref: '#/components/parameters/x_redmine_nometa'
-        - name: include
-          in: query
-          description: |-
-            Comma-separated list of associated data to include for each project.
-            Values: `trackers` (available issue trackers), `issue_categories` (issue categories), `time_entry_activities` (time entry activity types), `enabled_modules` (enabled modules/features), `issue_custom_fields` (custom fields for issues)
-          schema:
-            type: array
-            items:
-              type: string
-              enum:
-                - trackers
-                - issue_categories
-                - time_entry_activities
-                - enabled_modules
-                - issue_custom_fields
-          explode: false
+        - $ref: '#/components/parameters/project_include'
         - name: status
           in: query
           description: |-
@@ -1699,6 +1654,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
+        - $ref: '#/components/parameters/project_include'
       requestBody:
         required: true
         content:
@@ -1809,22 +1765,7 @@ paths:
       summary: Show project
       operationId: getProject
       parameters:
-        - name: include
-          in: query
-          description: |-
-            Comma-separated list of associated data to include in the response.
-            Values: `trackers` (available issue trackers), `issue_categories` (issue categories), `time_entry_activities` (time entry activity types), `enabled_modules` (enabled modules/features), `issue_custom_fields` (custom fields for issues)
-          schema:
-            type: array
-            items:
-              type: string
-              enum:
-                - trackers
-                - issue_categories
-                - time_entry_activities
-                - enabled_modules
-                - issue_custom_fields
-          explode: false
+        - $ref: '#/components/parameters/project_include'
       responses:
         '200':
           description: ''
@@ -2327,15 +2268,15 @@ paths:
           description: |-
             Filter by name, login, or email (contains search).
             The API always uses the `~` (contains) operator regardless of any operator prefix.
+            With `query_id`, Redmine applies this search and replaces any saved `name` filter.
             Examples: `john`, `admin`
           schema:
             type: string
         - name: group_id
           in: query
           description: |-
-            Filter by group membership (legacy parameter).
-            Internally converted to `is_member_of_group` filter with `=` operator.
-            Value is the group ID.
+            Filter by group membership using one group ID. Redmine applies the ID as an `=` filter on `is_member_of_group`.
+            With `query_id`, Redmine applies this filter and replaces any saved `is_member_of_group` filter.
           schema:
             type: string
         - name: auth_source_id
@@ -2497,6 +2438,19 @@ paths:
       parameters:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
+        - name: include
+          in: query
+          description: |-
+            Comma-separated list of user associations to include in the 201 response.
+            Use `groups` for group memberships and `auth_source` for an external authentication source assigned to the user.
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - groups
+                - auth_source
+          explode: false
       requestBody:
         required: true
         content:
@@ -2818,6 +2772,7 @@ paths:
           in: query
           description: |-
             Shortcut for `spent_on` filter. When used with `to`, filters as between (`>=from` and `<=to`). When used alone, filters as `>=from`.
+            Redmine ignores this parameter when `query_id` is supplied.
             Format: `YYYY-MM-DD`
           schema:
             type: string
@@ -2826,6 +2781,7 @@ paths:
           in: query
           description: |-
             Shortcut for `spent_on` filter. When used with `from`, filters as between (`>=from` and `<=to`). When used alone, filters as `<=to`.
+            Redmine ignores this parameter when `query_id` is supplied.
             Format: `YYYY-MM-DD`
           schema:
             type: string
@@ -3010,7 +2966,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found. The body is empty for an unknown project, or contains a framework error object for an unknown saved query.
+          description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
           content:
             application/json:
               schema:
@@ -3238,6 +3194,7 @@ paths:
           in: query
           description: |-
             Shortcut for `spent_on` filter. When used with `to`, filters as between (`>=from` and `<=to`). When used alone, filters as `>=from`.
+            Redmine ignores this parameter when `query_id` is supplied.
             Format: `YYYY-MM-DD`
           schema:
             type: string
@@ -3246,6 +3203,7 @@ paths:
           in: query
           description: |-
             Shortcut for `spent_on` filter. When used with `from`, filters as between (`>=from` and `<=to`). When used alone, filters as `<=to`.
+            Redmine ignores this parameter when `query_id` is supplied.
             Format: `YYYY-MM-DD`
           schema:
             type: string
@@ -3429,7 +3387,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found. The body is empty for an unknown project, or contains a framework error object for an unknown saved query.
+          description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
           content:
             application/json:
               schema:
@@ -3854,7 +3812,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
-          description: ''
+          description: The news item failed validation, or an upload token is invalid.
           content:
             application/json:
               schema:
@@ -4348,6 +4306,8 @@ paths:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_WikiPages#Creating-or-updating-a-wiki-page
       summary: Create or update wiki page
       operationId: updateWikiPage
+      parameters:
+        - $ref: '#/components/parameters/wiki_create_include'
       requestBody:
         $ref: '#/components/requestBodies/update_wiki_page'
       responses:
@@ -4395,6 +4355,8 @@ paths:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_WikiPages#Creating-or-updating-a-wiki-page
       summary: Create or update wiki page (PATCH)
       operationId: updateWikiPageViaPatch
+      parameters:
+        - $ref: '#/components/parameters/wiki_create_include'
       requestBody:
         $ref: '#/components/requestBodies/update_wiki_page'
       responses:
@@ -5214,6 +5176,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
+        - $ref: '#/components/parameters/group_include'
       requestBody:
         required: true
         content:
@@ -5285,19 +5248,7 @@ paths:
       summary: Show group
       operationId: getGroup
       parameters:
-        - name: include
-          in: query
-          description: |-
-            Comma-separated list of associated data to include in the response.
-            Values: `users` (list of users in the group), `memberships` (project memberships with roles, limited to projects visible to the current user)
-          schema:
-            type: array
-            items:
-              type: string
-              enum:
-                - users
-                - memberships
-          explode: false
+        - $ref: '#/components/parameters/group_include'
       responses:
         '200':
           description: ''
@@ -5896,7 +5847,6 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Files#POST
       summary: Create file
-      description: An invalid or unknown upload token results in 404, not 400 — the controller's 400 render references an API template that does not exist, and the MissingTemplate handler responds with 404.
       operationId: createFile
       parameters:
         - $ref: '#/components/parameters/format'
@@ -5934,7 +5884,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: ''
+          description: The project was not found, or Redmine could not attach the upload because of an invalid token or attachment metadata.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
   /my/account.{format}:
@@ -6496,6 +6446,17 @@ components:
           scopes: {}
       description: Authorization-code OAuth token with scopes permitting the requested action. `PUT /my/account.json` is not available through OAuth.
   responses:
+    IssueCreated:
+      description: The created issue.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - issue
+            properties:
+              issue:
+                $ref: '#/components/schemas/issue'
     NoContent:
       description: The request was completed successfully; no response body is returned.
     ResourceNotFound:
@@ -6510,7 +6471,7 @@ components:
       description: Redmine redirects requests for an old wiki page title to the page's current title after a rename or move. This also applies when the configured start-page title points to that redirect.
       headers:
         Location:
-          description: Target page URL. The URL may omit the `.json` suffix; the response format at that URL can depend on the client's Accept header.
+          description: The target page URL omits the `.json` suffix and the original query string. Redmine can select the response format for that URL from the `Accept` header.
           schema:
             type: string
     WikiPageCreated:
@@ -6565,7 +6526,9 @@ components:
             properties:
               issue:
                 type: object
-                description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
+                description: |-
+                  Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
+                  Redmine processes `uploads` only if the current user can add attachments to the issue. If a processed upload token is invalid, Redmine returns 422.
                 properties:
                   project_id:
                     oneOf:
@@ -6830,6 +6793,7 @@ components:
             properties:
               news:
                 type: object
+                description: An invalid token in `uploads` causes a 422 response.
                 properties:
                   title:
                     type: string
@@ -6898,6 +6862,7 @@ components:
             properties:
               wiki_page:
                 type: object
+                description: Redmine can save the wiki page even when an invalid upload token leaves a file unattached.
                 required:
                   - text
                 properties:
@@ -7053,6 +7018,17 @@ components:
           type: string
       style: form
       explode: true
+    query_id:
+      name: query_id
+      in: query
+      description: |-
+        ID of a saved query for this list type. Redmine uses the saved filters and sort order. The `sort` parameter can override the saved order.
+        Redmine ignores request filters, including `f[]`, unless the parameter description specifies an exception.
+        A project-specific issue or time entry query requires the matching `project_id` in the URL path or query string.
+        Redmine returns 404 if no query matches the ID in the request's project context, and 403 if the authenticated user cannot view the query.
+        Use `GET /queries.json` with the corresponding `type` to list saved queries.
+      schema:
+        type: integer
     page:
       name: page
       in: query
@@ -7093,6 +7069,20 @@ components:
             type: string
       style: deepObject
       explode: true
+    issue_create_include:
+      name: include
+      in: query
+      description: |-
+        Comma-separated list of issue associations to include in the 201 response.
+        Use `attachments` for the attached files and `watchers` for users watching the issue. The `watchers` field requires the View watchers list permission.
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - attachments
+            - watchers
+      explode: false
     issue_delete_todo:
       name: todo
       in: query
@@ -7129,12 +7119,24 @@ components:
       required: true
       schema:
         type: integer
-    query_id:
-      name: query_id
+    project_include:
+      name: include
       in: query
-      description: ID of a visible saved query for this list type. Redmine applies the saved query's filters and sort order. Other filter parameters, including `f[]`, are ignored; `sort` can override the saved sort order.
+      description: |-
+        Comma-separated list of associations to include for each project in the response.
+        The `trackers`, `issue_categories`, and `issue_custom_fields` fields require the View issues permission for the project.
+        The `time_entry_activities` field requires the View spent time permission for the project.
       schema:
-        type: integer
+        type: array
+        items:
+          type: string
+          enum:
+            - trackers
+            - issue_categories
+            - time_entry_activities
+            - enabled_modules
+            - issue_custom_fields
+      explode: false
     membership_id:
       name: membership_id
       in: path
@@ -7171,6 +7173,17 @@ components:
       required: true
       schema:
         type: string
+    wiki_create_include:
+      name: include
+      in: query
+      description: Use `attachments` to include attached files in the 201 response when creating a wiki page.
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - attachments
+      explode: false
     attachment_id:
       name: attachment_id
       in: path
@@ -7195,6 +7208,20 @@ components:
       required: true
       schema:
         type: integer
+    group_include:
+      name: include
+      in: query
+      description: |-
+        Comma-separated list of associated data to include in the response.
+        Use `users` to include group members and `memberships` to include project memberships with roles. Redmine includes memberships only for projects the current user can view.
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - users
+            - memberships
+      explode: false
     group_id:
       name: group_id
       in: path
@@ -7454,6 +7481,13 @@ components:
         - type: array
           items:
             type: string
+        - type: object
+          description: Use an upload token to set an attachment-format custom field. Redmine returns a validation error for an invalid token.
+          required:
+            - token
+          properties:
+            token:
+              type: string
     custom_fields:
       type: array
       items:
@@ -7471,7 +7505,10 @@ components:
         $ref: '#/components/schemas/custom_field_request_value_type'
     uploads:
       type: array
-      description: To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
+      description: |-
+        Attach files using the tokens returned by the upload endpoint. Redmine can save the record and skip attachments that fail metadata validation. Check the record's attachment list to see which files were attached.
+
+        To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
       items:
         type: object
         properties:

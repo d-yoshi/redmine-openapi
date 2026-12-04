@@ -11,19 +11,7 @@ get:
   summary: Show group
   operationId: getGroup
   parameters:
-    - name: include
-      in: query
-      description: |-
-        Comma-separated list of associated data to include in the response.
-        Values: `users` (list of users in the group), `memberships` (project memberships with roles, limited to projects visible to the current user)
-      schema:
-        type: array
-        items:
-          type: string
-          enum:
-            - users
-            - memberships
-      explode: false
+    - $ref: ../components/parameters/query/group_include.yaml
   responses:
     200:
       description: ""

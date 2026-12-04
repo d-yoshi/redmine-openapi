@@ -106,8 +106,12 @@ describe("Issues", () => {
   });
 
   test("POST /issues.json", async () => {
+    const rejectedUpload = await uploadFile("rejected-attachment.txt", "file content");
     const response = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+      params: {
+        path: { format: "json" },
+        query: { include: ["attachments", "watchers"] },
+      },
       body: {
         issue: {
           project_id: projectId,
@@ -135,6 +139,7 @@ describe("Issues", () => {
               description: "attachment",
               content_type: "text/plain",
             },
+            { token: rejectedUpload.token, description: "x".repeat(256) },
           ],
         },
       },
@@ -142,6 +147,8 @@ describe("Issues", () => {
     assertStatus(201, response);
     issueId = response.data!.issue.id;
     assert.strictEqual(response.data!.issue.assigned_to?.id, userId);
+    assert.deepEqual(response.data?.issue.attachments?.map((file) => file.filename), ["attachment.txt"]);
+    assert(response.data?.issue.watchers?.some((watcher) => watcher.id === userId));
     assert.strictEqual(response.data!.issue.category?.id, categoryId);
     assert.strictEqual(response.data!.issue.fixed_version?.id, versionId);
     assert.strictEqual(response.data!.issue.parent?.id, parentIssueId);
@@ -506,6 +513,14 @@ describe("Issues", () => {
     assertStatus(422, response);
   });
 
+  test("updating an issue with an invalid upload token returns 422", async () => {
+    const response = await client.PUT("/issues/{issue_id}.{format}", {
+      params: { path: { format: "json", issue_id: issueId } },
+      body: { issue: { uploads: [{ token: "missing" }] } },
+    });
+    assertStatus(422, response);
+  });
+
   test("POST /projects/{project_id}/issues.json", async () => {
     const scopedUpload = await uploadFile("scoped-attachment.txt", "scoped content");
     const response = await client.POST(
@@ -513,6 +528,7 @@ describe("Issues", () => {
       {
         params: {
           path: { format: "json", project_id: projectId },
+          query: { include: ["attachments"] },
         },
         body: {
           issue: {
@@ -546,6 +562,7 @@ describe("Issues", () => {
       }
     );
     assertStatus(201, response);
+    assert.deepEqual(response.data?.issue.attachments?.map((file) => file.id), [scopedUpload.id]);
   });
 
   test("GET /projects/{project_id}/issues.json with filters", async () => {

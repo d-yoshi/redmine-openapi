@@ -39,15 +39,15 @@ get:
       description: |-
         Filter by name, login, or email (contains search).
         The API always uses the `~` (contains) operator regardless of any operator prefix.
+        With `query_id`, Redmine applies this search and replaces any saved `name` filter.
         Examples: `john`, `admin`
       schema:
         type: string
     - name: group_id
       in: query
       description: |-
-        Filter by group membership (legacy parameter).
-        Internally converted to `is_member_of_group` filter with `=` operator.
-        Value is the group ID.
+        Filter by group membership using one group ID. Redmine applies the ID as an `=` filter on `is_member_of_group`.
+        With `query_id`, Redmine applies this filter and replaces any saved `is_member_of_group` filter.
       schema:
         type: string
     - name: auth_source_id
@@ -205,6 +205,19 @@ post:
   parameters:
     - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
+    - name: include
+      in: query
+      description: |-
+        Comma-separated list of user associations to include in the 201 response.
+        Use `groups` for group memberships and `auth_source` for an external authentication source assigned to the user.
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - groups
+            - auth_source
+      explode: false
   requestBody:
     required: true
     content:

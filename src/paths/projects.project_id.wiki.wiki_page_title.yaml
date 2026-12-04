@@ -54,6 +54,8 @@ put:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_WikiPages#Creating-or-updating-a-wiki-page
   summary: Create or update wiki page
   operationId: updateWikiPage
+  parameters:
+    - $ref: ../components/parameters/query/wiki_create_include.yaml
   requestBody:
     $ref: ../components/request_bodies/update_wiki_page.yaml
   responses:
@@ -91,6 +93,8 @@ patch:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_WikiPages#Creating-or-updating-a-wiki-page
   summary: Create or update wiki page (PATCH)
   operationId: updateWikiPageViaPatch
+  parameters:
+    - $ref: ../components/parameters/query/wiki_create_include.yaml
   requestBody:
     $ref: ../components/request_bodies/update_wiki_page.yaml
   responses:

@@ -44,7 +44,10 @@ describe("Users", () => {
     const ts = Date.now();
     userLogin = `user-${ts}`;
     const response = await client.POST("/users.{format}", {
-      params: { path: { format: "json" } },
+      params: {
+        path: { format: "json" },
+        query: { include: ["groups", "auth_source"] },
+      },
       body: {
         user: {
           login: userLogin,
@@ -83,6 +86,8 @@ describe("Users", () => {
     });
     assertStatus(201, response);
     userId = response.data!.user.id;
+    assert.deepEqual(response.data?.user.groups, []);
+    assert.equal(response.data?.user.auth_source, undefined);
   });
 
   test("GET /users/{user_id}.json with all includes", async () => {
@@ -171,7 +176,7 @@ describe("Users", () => {
     assertStatus(200, response);
   });
 
-  test("include=auth_source returns a configured source and omits it without include", async () => {
+  test("user reads and creation return the configured auth_source when requested", async (t) => {
     const query = { name: "api-ldap-fixture" };
     const list = await client.GET("/users.{format}", {
       params: { path: { format: "json" }, query: { ...query, include: ["auth_source"] } },
@@ -188,6 +193,30 @@ describe("Users", () => {
     });
     assertStatus(200, detail);
     assert.deepStrictEqual(detail.data!.user.auth_source, user.auth_source);
+
+    const login = `api-auth-source-${Date.now()}`;
+    const created = await client.POST("/users.{format}", {
+      params: { path: { format: "json" }, query: { include: ["auth_source"] } },
+      body: {
+        user: {
+          login,
+          firstname: "API",
+          lastname: "Auth source",
+          mail: `${login}@example.com`,
+          auth_source_id: user.auth_source.id,
+        },
+      },
+    });
+    assertStatus(201, created);
+    const createdUser = created.data?.user;
+    assert(createdUser);
+    t.after(async () => {
+      const deleted = await client.DELETE("/users/{user_id}.{format}", {
+        params: { path: { format: "json", user_id: createdUser.id } },
+      });
+      assertStatus(204, deleted);
+    });
+    assert.deepStrictEqual(createdUser.auth_source, user.auth_source);
 
     const withoutInclude = await client.GET("/users.{format}", {
       params: { path: { format: "json" }, query },

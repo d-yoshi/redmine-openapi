@@ -172,6 +172,12 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
     TimeEntryCustomField.create!(name: 'CF TimeEntry String', field_format: 'string', is_for_all: true)
     puts 'Custom fields created!'
   end
+  IssueCustomField.find_or_create_by!(name: 'CF Attachment') do |field|
+    field.field_format = 'attachment'
+    field.is_for_all = true
+    field.visible = true
+    field.tracker_ids = tracker_ids
+  end
   [IssueCustomField, ProjectCustomField, TimeEntryCustomField].each do |klass|
     klass.where(field_format: 'string').each { |field| field.update!(is_filter: true) }
   end

@@ -195,6 +195,47 @@ describe("Shared query parameters", () => {
     assert(orderedEntries.indexOf(entryIds[0]) > orderedEntries.indexOf(entryIds[1]));
   });
 
+  test("saved time-entry queries ignore from and to", async () => {
+    for (const dateFilter of [{ from: "2099-01-01" }, { to: "2000-01-01" }]) {
+      const result = await client.GET("/projects/{project_id}/time_entries.{format}", {
+        params: {
+          path: { format: "json", project_id: projectIds[0] },
+          query: { query_id: saved("TimeEntryQuery"), sort: "spent_on:asc", ...dateFilter },
+        },
+      });
+      assertStatus(200, result);
+      assert.deepEqual(result.data?.time_entries.map((entry) => entry.id), [...entryIds].reverse());
+    }
+  });
+
+  test("saved user queries still apply name and group_id", async (t) => {
+    const created = await client.POST("/groups.{format}", {
+      params: { path: { format: "json" } },
+      body: { group: { name: marker, user_ids: [userIds[0]] } },
+    });
+    assertStatus(201, created);
+    const groupId = created.data?.group.id;
+    assert(groupId);
+    t.after(async () => {
+      const deleted = await client.DELETE("/groups/{group_id}.{format}", {
+        params: { path: { format: "json", group_id: groupId } },
+      });
+      assertStatus(204, deleted);
+    });
+
+    const cases = [
+      { filter: { name: `${marker}-1` }, expected: userIds[1] },
+      { filter: { group_id: String(groupId) }, expected: userIds[0] },
+    ];
+    for (const { filter, expected } of cases) {
+      const result = await client.GET("/users.{format}", {
+        params: { path: { format: "json" }, query: { query_id: saved("UserQuery"), ...filter } },
+      });
+      assertStatus(200, result);
+      assert.deepEqual(result.data?.users.map((user) => user.id), [expected]);
+    }
+  });
+
   test("explicit filters encode operators and repeated values without the project shortcut", async () => {
     const result = await client.GET("/issues.{format}", {
       params: {
