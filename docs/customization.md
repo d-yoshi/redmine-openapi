@@ -46,9 +46,11 @@ Use the standalone configuration above for these examples. The repository's buil
 
 ## Check the Overlay targets
 
-The examples use the schema structure of the current standard release. Choose one example. In `openapi.base.yaml`, follow each `target` under `components.schemas` all the way to the selected node. For example, the single-valued custom-field Overlay expects a `oneOf` in `custom_field_response_value_type`. When a target selects several schemas, check the path in each one.
+The examples use the schema structure of the standard release. Choose one example and check each `target` against `components.schemas` in `openapi.base.yaml`. When a target selects several schemas, check each one.
 
-If the paths differ, adapt the Overlay to your downloaded asset. Redocly skips unmatched targets and continues the build. Save the Overlay as `custom.overlay.yaml`.
+To find the custom-field response value schema, start at `$.components.schemas.custom_field_value.properties.value` and follow its `$ref` if present. In the examples, use the path to the schema that defines `oneOf` in place of `$.components.schemas.custom_field_response_value_type`. Keep the `.oneOf` suffix on targets that select the array.
+
+Redocly skips actions with unmatched targets and continues the build. Save the Overlay as `custom.overlay.yaml`.
 
 ## Example: single-valued custom fields
 
@@ -68,7 +70,7 @@ actions:
       nullable: true
 ```
 
-The `value` property in `custom_field_value` references `custom_field_response_value_type`. Every response schema that uses `custom_field_value` therefore uses the customized value schema. Validators using the customized specification reject array values for that property. To use different value types for different fields or resource types, define separate schemas and reference them from the corresponding response schemas.
+The Overlay narrows the `value` property wherever a response uses `custom_field_value`. Validators using the customized specification reject array values for that property. To use different value types for specific fields or resource types, define separate schemas and reference them from the affected response schemas.
 
 The request schemas use a separate value component, `custom_field_request_value_type`, which this Overlay leaves unchanged. Both the `custom_fields` array of field objects and the `custom_field_values` map keyed by field ID reference that component. Customize it separately to change the value schema for both request formats.
 
@@ -76,7 +78,7 @@ Define custom-field schemas to match the JSON values actually returned by Redmin
 
 ## Example: a plugin changes a response type
 
-Suppose a Redmine plugin changes the `description` property in issue responses from a string to an object containing `plain` and `html` strings, while still allowing `null`. The following Overlay replaces the schema for that response property in both issue detail and list responses:
+Suppose a Redmine plugin changes the `description` property in issue responses from a string to an object with `plain` and `html` string properties, while still allowing `null`. The Overlay updates `issue.summary` for issue lists and `issue` for issue details. The change to `issue` also applies to `201` creation responses that reference it.
 
 ```yaml
 overlay: 1.1.0
@@ -102,9 +104,9 @@ actions:
             type: string
 ```
 
-Replace the example's object structure with the JSON structure your plugin actually returns. Removing the existing schema for the `description` response property first prevents constraints from the original type from remaining in the replacement schema. The `issue` and `issue.summary` schemas still require the `description` property; request schemas remain unchanged.
+Replace the example object with the JSON structure your plugin returns. The first action removes the original property schema and its constraints. After the replacement, both response schemas require `description`.
 
-You can also use an Overlay to add response properties or change which values can be `null` and which properties are required. Update every response schema affected by the plugin, including separate list and detail schemas.
+You can also use an Overlay to add response properties or change which values can be `null` and which properties are required. If a plugin changes responses for only some operations that share a schema, define a separate schema for the affected responses and update their references.
 
 ## Example: a generator cannot handle custom-field unions
 
@@ -122,7 +124,7 @@ actions:
     remove: true
 ```
 
-Removing these two `oneOf` constraints leaves both shared value components as `{}`, allowing any JSON value. Generated types depend on the generator and target language; inspect the output before using the generated client.
+Removing these two `oneOf` constraints leaves both value schemas as `{}`, allowing any JSON value. Generated types depend on the generator and target language. Inspect the output before using the generated client.
 
 Other unions in the specification remain unchanged and may need separate adjustments for your generator. Keep a separate specification with the custom-field value constraints intact for response validation.
 
