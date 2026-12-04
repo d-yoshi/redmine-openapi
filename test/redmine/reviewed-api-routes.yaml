@@ -1,0 +1,90 @@
+operations:
+  /attachments/download/{attachment_id}.json: [GET]
+  /attachments/download/{attachment_id}/{filename}: [GET]
+  /attachments/thumbnail/{attachment_id}: [GET]
+  /attachments/{attachment_id}.json: [GET, PATCH, DELETE, PUT]
+  /custom_fields.json: [GET]
+  /enumerations/document_categories.json: [GET]
+  /enumerations/issue_priorities.json: [GET]
+  /enumerations/time_entry_activities.json: [GET]
+  /groups.json: [GET, POST]
+  /groups/{group_id}.json: [GET, PUT, DELETE, PATCH]
+  /groups/{group_id}/users.json: [POST]
+  /groups/{group_id}/users/{user_id}.json: [DELETE]
+  /issue_categories/{issue_category_id}.json: [GET, PUT, DELETE, PATCH]
+  /issue_statuses.json: [GET]
+  /issues.json: [GET, POST, DELETE]
+  /issues/{issue_id}.json: [GET, PUT, DELETE, PATCH]
+  /issues/{issue_id}/relations.json: [GET, POST]
+  /issues/{issue_id}/time_entries.json: [POST]
+  /issues/{issue_id}/watchers.json: [POST]
+  /issues/{issue_id}/watchers/{user_id}.json: [DELETE]
+  /journals/{journal_id}.json: [PUT, PATCH]
+  /memberships/{membership_id}.json: [GET, PUT, DELETE, PATCH]
+  /my/account.json: [GET, PUT]
+  /news.json: [GET]
+  /news/{news_id}.json: [GET, PUT, DELETE, PATCH]
+  /projects.json: [GET, POST]
+  /projects/{project_id}.json: [GET, PUT, DELETE, PATCH]
+  /projects/{project_id}/archive.json: [PUT, POST]
+  /projects/{project_id}/close.json: [PUT, POST]
+  /projects/{project_id}/files.json: [GET, POST]
+  /projects/{project_id}/issue_categories.json: [GET, POST]
+  /projects/{project_id}/issues.json: [GET, POST]
+  /projects/{project_id}/memberships.json: [GET, POST]
+  /projects/{project_id}/news.json: [GET, POST]
+  /projects/{project_id}/reopen.json: [PUT, POST]
+  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json:
+    [POST]
+  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.json:
+    [DELETE]
+  /projects/{project_id}/search.json: [GET]
+  /projects/{project_id}/time_entries.json: [GET, POST]
+  /projects/{project_id}/unarchive.json: [PUT, POST]
+  /projects/{project_id}/versions.json: [GET, POST]
+  /projects/{project_id}/wiki.json: [GET]
+  /projects/{project_id}/wiki/index.json: [GET]
+  /projects/{project_id}/wiki/{wiki_page_title}.json: [GET, PUT, DELETE, PATCH]
+  /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json: [GET]
+  /queries.json: [GET]
+  /relations/{issue_relation_id}.json: [GET, DELETE]
+  /roles.json: [GET]
+  /roles/{role_id}.json: [GET]
+  /search.json: [GET]
+  /time_entries.json: [GET, POST]
+  /time_entries/destroy.json: [DELETE]
+  /time_entries/{time_entry_id}.json: [GET, PUT, DELETE, PATCH]
+  /trackers.json: [GET]
+  /uploads.json: [POST]
+  /users.json: [GET, POST]
+  /users/current.json: [GET]
+  /users/{user_id}.json: [GET, PUT, DELETE, PATCH]
+  /versions/{version_id}.json: [GET, PUT, DELETE, PATCH]
+  /watchers.json: [POST, DELETE]
+
+seriesOperations:
+  "7.0":
+    /groups/{group_id}/users.json: [DELETE]
+
+literalPaths:
+  GET /users/:id(.:format) users#show:
+    - /users/current.json
+  GET /enumerations/:type(.:format) enumerations#index:
+    - /enumerations/document_categories.json
+    - /enumerations/issue_priorities.json
+    - /enumerations/time_entry_activities.json
+
+aliases:
+  GET /attachments/thumbnail/:id/:size(.:format) attachments#thumbnail:
+    GET /attachments/thumbnail/{attachment_id}: /attachments/thumbnail/{attachment_id}/{size}
+  GET /enumerations(.:format) enumerations#index:
+    GET /enumerations/document_categories.json: /enumerations.json?type=DocumentCategory
+    GET /enumerations/issue_priorities.json: /enumerations.json?type=IssuePriority
+    GET /enumerations/time_entry_activities.json: /enumerations.json?type=TimeEntryActivity
+  GET /projects/:project_id/roadmap versions#index:
+    GET /projects/{project_id}/versions.json: /projects/{project_id}/roadmap?format=json
+  POST /news(.:format) news#create:
+    POST /projects/{project_id}/news.json: POST /news.json
+
+excluded:
+  GET /attachments/:id/:filename(.:format) attachments#show: HTML attachment preview
