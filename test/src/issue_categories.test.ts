@@ -9,8 +9,7 @@ describe("Issue Categories", () => {
   let categoryId: number;
 
   before(async () => {
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -24,8 +23,8 @@ describe("Issue Categories", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
@@ -33,10 +32,10 @@ describe("Issue Categories", () => {
 
   test("POST /projects/{project_id}/issue_categories.json", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: {
           issue_category: {
@@ -52,10 +51,10 @@ describe("Issue Categories", () => {
 
   test("GET /issue_categories/{issue_category_id}.json", async () => {
     const response = await client.GET(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
         params: {
-          path: { format: "json", issue_category_id: categoryId },
+          path: { issue_category_id: categoryId },
         },
       }
     );
@@ -64,10 +63,10 @@ describe("Issue Categories", () => {
 
   test("PUT /issue_categories/{issue_category_id}.json", async () => {
     const response = await client.PUT(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
         params: {
-          path: { format: "json", issue_category_id: categoryId },
+          path: { issue_category_id: categoryId },
         },
         body: {
           issue_category: {
@@ -79,8 +78,8 @@ describe("Issue Categories", () => {
     );
     assertStatus(204, response);
 
-    const readback = await client.GET("/issue_categories/{issue_category_id}.{format}", {
-      params: { path: { format: "json", issue_category_id: categoryId } },
+    const readback = await client.GET("/issue_categories/{issue_category_id}.json", {
+      params: { path: { issue_category_id: categoryId } },
     });
     assertStatus(200, readback);
     assert.strictEqual(readback.data!.issue_category.name, "category-updated");
@@ -88,10 +87,10 @@ describe("Issue Categories", () => {
 
   test("GET /projects/{project_id}/issue_categories.json", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
       }
     );
@@ -101,9 +100,9 @@ describe("Issue Categories", () => {
 
   test("POST /projects/{project_id}/issue_categories.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { issue_category: { name: "missing" } },
       }
     );
@@ -112,9 +111,9 @@ describe("Issue Categories", () => {
 
   test("POST /projects/{project_id}/issue_categories.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { issue_category: { name: "" } },
       }
     );
@@ -123,9 +122,9 @@ describe("Issue Categories", () => {
 
   test("GET /projects/{project_id}/issue_categories.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -133,9 +132,9 @@ describe("Issue Categories", () => {
 
   test("GET /issue_categories/{issue_category_id}.json returns 404", async () => {
     const response = await client.GET(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
-        params: { path: { format: "json", issue_category_id: 999999 } },
+        params: { path: { issue_category_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -143,9 +142,9 @@ describe("Issue Categories", () => {
 
   test("PUT /issue_categories/{issue_category_id}.json returns 404", async () => {
     const response = await client.PUT(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
-        params: { path: { format: "json", issue_category_id: 999999 } },
+        params: { path: { issue_category_id: 999999 } },
         body: { issue_category: { name: "missing" } },
       }
     );
@@ -154,9 +153,9 @@ describe("Issue Categories", () => {
 
   test("PUT /issue_categories/{issue_category_id}.json returns 422 for invalid data", async () => {
     const response = await client.PUT(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
-        params: { path: { format: "json", issue_category_id: categoryId } },
+        params: { path: { issue_category_id: categoryId } },
         body: { issue_category: { name: "" } },
       }
     );
@@ -165,22 +164,22 @@ describe("Issue Categories", () => {
 
   test("DELETE /issue_categories/{issue_category_id}.json returns 404", async () => {
     const response = await client.DELETE(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
-        params: { path: { format: "json", issue_category_id: 999999 } },
+        params: { path: { issue_category_id: 999999 } },
       }
     );
     assertStatus(404, response);
   });
 
   test("PATCH updates an issue category", async () => {
-    const params = { path: { format: "json" as const, issue_category_id: categoryId } };
-    const updated = await client.PATCH("/issue_categories/{issue_category_id}.{format}", {
+    const params = { path: { issue_category_id: categoryId } };
+    const updated = await client.PATCH("/issue_categories/{issue_category_id}.json", {
       params,
       body: { issue_category: { name: "Category via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/issue_categories/{issue_category_id}.{format}", { params });
+    const current = await client.GET("/issue_categories/{issue_category_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.issue_category.name, "Category via PATCH");
   });
@@ -188,9 +187,9 @@ describe("Issue Categories", () => {
 
   test("DELETE /issue_categories/{issue_category_id}.json with reassign_to_id", async () => {
     const otherResponse = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { issue_category: { name: "category-other" } },
       }
     );
@@ -198,8 +197,7 @@ describe("Issue Categories", () => {
     const otherCategoryId = otherResponse.data!.issue_category.id;
 
     // Reassignment is observable only when an issue uses the deleted category.
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -212,18 +210,18 @@ describe("Issue Categories", () => {
     const issueId = issueResponse.data!.issue.id;
 
     const response = await client.DELETE(
-      "/issue_categories/{issue_category_id}.{format}",
+      "/issue_categories/{issue_category_id}.json",
       {
         params: {
-          path: { format: "json", issue_category_id: categoryId },
+          path: { issue_category_id: categoryId },
           query: { reassign_to_id: otherCategoryId },
         },
       }
     );
     assertStatus(204, response);
 
-    const issueAfterResponse = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const issueAfterResponse = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
     });
     assertStatus(200, issueAfterResponse);
     assert.strictEqual(

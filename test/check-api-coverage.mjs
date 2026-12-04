@@ -13,39 +13,39 @@ const AUTO_INJECTED = new Set(["401", "403", "412"]);
 
 // Both methods in each pair use the same Redmine controller action.
 const METHOD_ALIASES = new Map([
-  ["PATCH /journals/{journal_id}.{format}", "PUT /journals/{journal_id}.{format}"],
-  ["PATCH /users/{user_id}.{format}", "PUT /users/{user_id}.{format}"],
-  ["PATCH /memberships/{membership_id}.{format}", "PUT /memberships/{membership_id}.{format}"],
+  ["PATCH /journals/{journal_id}.json", "PUT /journals/{journal_id}.json"],
+  ["PATCH /users/{user_id}.json", "PUT /users/{user_id}.json"],
+  ["PATCH /memberships/{membership_id}.json", "PUT /memberships/{membership_id}.json"],
   [
-    "PATCH /issue_categories/{issue_category_id}.{format}",
-    "PUT /issue_categories/{issue_category_id}.{format}",
+    "PATCH /issue_categories/{issue_category_id}.json",
+    "PUT /issue_categories/{issue_category_id}.json",
   ],
   [
-    "PATCH /projects/{project_id}/wiki/{wiki_page_title}.{format}",
-    "PUT /projects/{project_id}/wiki/{wiki_page_title}.{format}",
+    "PATCH /projects/{project_id}/wiki/{wiki_page_title}.json",
+    "PUT /projects/{project_id}/wiki/{wiki_page_title}.json",
   ],
-  ["PATCH /projects/{project_id}.{format}", "PUT /projects/{project_id}.{format}"],
-  ["PATCH /issues/{issue_id}.{format}", "PUT /issues/{issue_id}.{format}"],
-  ["PATCH /news/{news_id}.{format}", "PUT /news/{news_id}.{format}"],
-  ["PATCH /versions/{version_id}.{format}", "PUT /versions/{version_id}.{format}"],
-  ["PATCH /time_entries/{time_entry_id}.{format}", "PUT /time_entries/{time_entry_id}.{format}"],
-  ["PATCH /groups/{group_id}.{format}", "PUT /groups/{group_id}.{format}"],
-  ["PUT /attachments/{attachment_id}.{format}", "PATCH /attachments/{attachment_id}.{format}"],
-  ["POST /projects/{project_id}/archive.{format}", "PUT /projects/{project_id}/archive.{format}"],
+  ["PATCH /projects/{project_id}.json", "PUT /projects/{project_id}.json"],
+  ["PATCH /issues/{issue_id}.json", "PUT /issues/{issue_id}.json"],
+  ["PATCH /news/{news_id}.json", "PUT /news/{news_id}.json"],
+  ["PATCH /versions/{version_id}.json", "PUT /versions/{version_id}.json"],
+  ["PATCH /time_entries/{time_entry_id}.json", "PUT /time_entries/{time_entry_id}.json"],
+  ["PATCH /groups/{group_id}.json", "PUT /groups/{group_id}.json"],
+  ["PUT /attachments/{attachment_id}.json", "PATCH /attachments/{attachment_id}.json"],
+  ["POST /projects/{project_id}/archive.json", "PUT /projects/{project_id}/archive.json"],
   [
-    "POST /projects/{project_id}/unarchive.{format}",
-    "PUT /projects/{project_id}/unarchive.{format}",
+    "POST /projects/{project_id}/unarchive.json",
+    "PUT /projects/{project_id}/unarchive.json",
   ],
-  ["POST /projects/{project_id}/close.{format}", "PUT /projects/{project_id}/close.{format}"],
-  ["POST /projects/{project_id}/reopen.{format}", "PUT /projects/{project_id}/reopen.{format}"],
+  ["POST /projects/{project_id}/close.json", "PUT /projects/{project_id}/close.json"],
+  ["POST /projects/{project_id}/reopen.json", "PUT /projects/{project_id}/reopen.json"],
 ]);
 
 // These routes share query-parameter processing.
 const QUERY_OPERATION_ALIASES = new Map([
-  ["GET /projects/{project_id}/issues.{format}", "GET /issues.{format}"],
-  ["GET /projects/{project_id}/time_entries.{format}", "GET /time_entries.{format}"],
-  ["POST /projects/{project_id}/issues.{format}", "POST /issues.{format}"],
-  ["DELETE /issues.{format}", "DELETE /issues/{issue_id}.{format}"],
+  ["GET /projects/{project_id}/issues.json", "GET /issues.json"],
+  ["GET /projects/{project_id}/time_entries.json", "GET /time_entries.json"],
+  ["POST /projects/{project_id}/issues.json", "POST /issues.json"],
+  ["DELETE /issues.json", "DELETE /issues/{issue_id}.json"],
 ]);
 
 // Only these shared definitions use the common pagination helpers.
@@ -64,13 +64,13 @@ const SHARED_FILTER_PARAMETERS = new Set([
 
 const UNREACHABLE = [
   {
-    operation: "DELETE /time_entries/destroy.{format}",
+    operation: "DELETE /time_entries/destroy.json",
     status: "422",
     reason:
       "Deletion can fail only through a callback abort, which the stock API cannot trigger",
   },
   {
-    operation: "DELETE /time_entries/{time_entry_id}.{format}",
+    operation: "DELETE /time_entries/{time_entry_id}.json",
     status: "422",
     reason:
       "Deletion can fail only through a callback abort, which the stock API cannot trigger",

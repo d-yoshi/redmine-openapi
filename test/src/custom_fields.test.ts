@@ -12,9 +12,7 @@ import {
 
 describe("Custom Fields", async () => {
   test("GET /custom_fields.json", async () => {
-    const response = await client.GET("/custom_fields.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const response = await client.GET("/custom_fields.json");
     assertStatus(200, response);
 
     const customFields = response.data!.custom_fields;
@@ -95,8 +93,7 @@ describe("Custom Fields", async () => {
 
     before(async () => {
       const projectName = `cf-test-${Date.now()}`;
-      const projectRes = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const projectRes = await client.POST("/projects.json", {
         body: {
           project: {
             name: projectName,
@@ -110,9 +107,9 @@ describe("Custom Fields", async () => {
 
       // The user custom field's possible values are the project's members
       const memberRes = await client.POST(
-        "/projects/{project_id}/memberships.{format}",
+        "/projects/{project_id}/memberships.json",
         {
-          params: { path: { format: "json", project_id: projectId } },
+          params: { path: { project_id: projectId } },
           body: {
             membership: {
               user_id: await currentUserId(),
@@ -124,18 +121,16 @@ describe("Custom Fields", async () => {
       assertStatus(201, memberRes);
 
       const versionRes = await client.POST(
-        "/projects/{project_id}/versions.{format}",
+        "/projects/{project_id}/versions.json",
         {
-          params: { path: { format: "json", project_id: projectId } },
+          params: { path: { project_id: projectId } },
           body: { version: { name: "v1.0" } },
         }
       );
       assertStatus(201, versionRes);
       versionId = versionRes.data!.version.id;
 
-      const cfRes = await client.GET("/custom_fields.{format}", {
-        params: { path: { format: "json" } },
-      });
+      const cfRes = await client.GET("/custom_fields.json");
       assertStatus(200, cfRes);
       cfIds = {};
       for (const cf of cfRes.data!.custom_fields) {
@@ -145,15 +140,14 @@ describe("Custom Fields", async () => {
 
     after(async () => {
       if (!projectId) return;
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     });
 
     test("POST /issues.json with various custom field types (custom_fields format)", async () => {
-      const response = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -205,8 +199,8 @@ describe("Custom Fields", async () => {
     });
 
     test("GET /issues/{issue_id}.json returns custom fields", async () => {
-      const response = await client.GET("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      const response = await client.GET("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId } },
       });
       assertStatus(200, response);
 
@@ -222,8 +216,8 @@ describe("Custom Fields", async () => {
     });
 
     test("PUT /issues/{issue_id}.json update custom fields (custom_field_values format)", async () => {
-      const response = await client.PUT("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      const response = await client.PUT("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId } },
         body: {
           issue: {
             custom_field_values: {
@@ -237,8 +231,8 @@ describe("Custom Fields", async () => {
       });
       assertStatus(204, response);
 
-      const getRes = await client.GET("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      const getRes = await client.GET("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId } },
       });
       assertStatus(200, getRes);
 
@@ -256,7 +250,7 @@ describe("Custom Fields", async () => {
     test("attachment custom fields accept upload token objects in both request forms", async () => {
       const fieldId = cfIds["CF Attachment"];
       assert(fieldId, "Expected the attachment custom field");
-      const params = { path: { format: "json" as const, issue_id: issueId } };
+      const params = { path: { issue_id: issueId } };
 
       for (const form of ["custom_fields", "custom_field_values"]) {
         const upload = await uploadFile(`${form}.txt`, "attachment custom field");
@@ -264,19 +258,19 @@ describe("Custom Fields", async () => {
         const issue = form === "custom_fields"
           ? { custom_fields: [{ id: fieldId, value }] }
           : { custom_field_values: { [fieldId]: value } };
-        const updated = await client.PUT("/issues/{issue_id}.{format}", {
+        const updated = await client.PUT("/issues/{issue_id}.json", {
           params,
           body: { issue },
         });
         assertStatus(204, updated);
 
-        const readback = await client.GET("/issues/{issue_id}.{format}", { params });
+        const readback = await client.GET("/issues/{issue_id}.json", { params });
         assertStatus(200, readback);
         const field = readback.data?.issue.custom_fields?.find((item) => item.id === fieldId);
         assert.equal(field?.value, String(upload.id), `Expected the attachment ID for ${form}`);
       }
 
-      const invalid = await client.PUT("/issues/{issue_id}.{format}", {
+      const invalid = await client.PUT("/issues/{issue_id}.json", {
         params,
         body: { issue: { custom_field_values: { [fieldId]: { token: "missing" } } } },
       });
@@ -284,8 +278,7 @@ describe("Custom Fields", async () => {
     });
 
     test("POST /issues.json with null/empty custom field values", async () => {
-      const response = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -324,9 +317,7 @@ describe("Custom Fields", async () => {
     let cfId: number;
 
     before(async () => {
-      const cfRes = await client.GET("/custom_fields.{format}", {
-        params: { path: { format: "json" } },
-      });
+      const cfRes = await client.GET("/custom_fields.json");
       assertStatus(200, cfRes);
       const cf = cfRes.data!.custom_fields.find(
         (cf) => cf.name === "CF Project String"
@@ -337,8 +328,8 @@ describe("Custom Fields", async () => {
 
     after(async () => {
       if (projectId) {
-        const response = await client.DELETE("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: projectId } },
+        const response = await client.DELETE("/projects/{project_id}.json", {
+          params: { path: { project_id: projectId } },
         });
         assertStatus(204, response);
       }
@@ -346,8 +337,7 @@ describe("Custom Fields", async () => {
 
     test("POST /projects.json with custom_fields", async () => {
       const projectName = `cf-proj-${Date.now()}`;
-      const response = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/projects.json", {
         body: {
           project: {
             name: projectName,
@@ -366,8 +356,8 @@ describe("Custom Fields", async () => {
     });
 
     test("GET /projects/{project_id}.json returns custom fields", async () => {
-      const response = await client.GET("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.GET("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(200, response);
 
@@ -386,9 +376,7 @@ describe("Custom Fields", async () => {
     let cfId: number;
 
     before(async () => {
-      const cfRes = await client.GET("/custom_fields.{format}", {
-        params: { path: { format: "json" } },
-      });
+      const cfRes = await client.GET("/custom_fields.json");
       assertStatus(200, cfRes);
       const cf = cfRes.data!.custom_fields.find(
         (cf) => cf.name === "CF TimeEntry String"
@@ -397,8 +385,7 @@ describe("Custom Fields", async () => {
       cfId = cf!.id;
 
       const projectName = `cf-time-${Date.now()}`;
-      const projectRes = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const projectRes = await client.POST("/projects.json", {
         body: {
           project: {
             name: projectName,
@@ -410,8 +397,7 @@ describe("Custom Fields", async () => {
       assertStatus(201, projectRes);
       projectId = projectRes.data!.project.id;
 
-      const issueRes = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const issueRes = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -424,24 +410,21 @@ describe("Custom Fields", async () => {
       issueId = issueRes.data!.issue.id;
 
       const actRes = await client.GET(
-        "/enumerations/time_entry_activities.{format}",
-        { params: { path: { format: "json" } } }
-      );
+        "/enumerations/time_entry_activities.json");
       assertStatus(200, actRes);
       activityId = actRes.data!.time_entry_activities[0].id;
     });
 
     after(async () => {
       if (!projectId) return;
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     });
 
     test("POST /time_entries.json with custom_fields", async () => {
-      const response = await client.POST("/time_entries.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/time_entries.json", {
         body: {
           time_entry: {
             issue_id: issueId,
@@ -462,10 +445,10 @@ describe("Custom Fields", async () => {
 
     test("GET /time_entries/{time_entry_id}.json returns custom fields", async () => {
       const response = await client.GET(
-        "/time_entries/{time_entry_id}.{format}",
+        "/time_entries/{time_entry_id}.json",
         {
           params: {
-            path: { format: "json", time_entry_id: timeEntryId },
+            path: { time_entry_id: timeEntryId },
           },
         }
       );

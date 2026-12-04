@@ -27,15 +27,15 @@ describe("Groups", () => {
     await runCleanup([
       async () => {
         if (!groupId) return;
-        const response = await client.DELETE("/groups/{group_id}.{format}", {
-          params: { path: { format: "json", group_id: groupId } },
+        const response = await client.DELETE("/groups/{group_id}.json", {
+          params: { path: { group_id: groupId } },
         });
         assertStatus(204, response);
       },
       ...[userId, extraUserId, ...bulkUserIds].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: id } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: id } },
         });
         assertStatus(204, response);
       }),
@@ -43,9 +43,8 @@ describe("Groups", () => {
   });
 
   test("POST /groups.json", async () => {
-    const response = await client.POST("/groups.{format}", {
+    const response = await client.POST("/groups.json", {
       params: {
-        path: { format: "json" },
         query: { include: ["users", "memberships"] },
       },
       body: {
@@ -65,9 +64,9 @@ describe("Groups", () => {
   });
 
   test("GET /groups/{group_id}.json with include=users,memberships", async () => {
-    const response = await client.GET("/groups/{group_id}.{format}", {
+    const response = await client.GET("/groups/{group_id}.json", {
       params: {
-        path: { format: "json", group_id: groupId },
+        path: { group_id: groupId },
         query: { include: ["users", "memberships"] },
       },
     });
@@ -78,8 +77,8 @@ describe("Groups", () => {
 
   test("PUT /groups/{group_id}.json", async () => {
     const name = `test-group-updated-${Date.now()}`;
-    const response = await client.PUT("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const response = await client.PUT("/groups/{group_id}.json", {
+      params: { path: { group_id: groupId } },
       body: {
         group: {
           name,
@@ -92,8 +91,8 @@ describe("Groups", () => {
     });
     assertStatus(204, response);
 
-    const readback = await client.GET("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: groupId }, query: { include: ["users"] } },
+    const readback = await client.GET("/groups/{group_id}.json", {
+      params: { path: { group_id: groupId }, query: { include: ["users"] } },
     });
     assertStatus(200, readback);
     assert.strictEqual(readback.data!.group.name, name);
@@ -102,9 +101,9 @@ describe("Groups", () => {
 
   test("POST /groups/{group_id}/users.json (add user)", async () => {
     const response = await client.POST(
-      "/groups/{group_id}/users.{format}",
+      "/groups/{group_id}/users.json",
       {
-        params: { path: { format: "json", group_id: groupId } },
+        params: { path: { group_id: groupId } },
         body: { user_id: userId },
       }
     );
@@ -113,10 +112,10 @@ describe("Groups", () => {
 
   test("DELETE /groups/{group_id}/users/{user_id}.json (remove user)", async () => {
     const response = await client.DELETE(
-      "/groups/{group_id}/users/{user_id}.{format}",
+      "/groups/{group_id}/users/{user_id}.json",
       {
         params: {
-          path: { format: "json", group_id: groupId, user_id: userId },
+          path: { group_id: groupId, user_id: userId },
         },
       }
     );
@@ -124,9 +123,9 @@ describe("Groups", () => {
   });
 
   const groupUserIds = async () => {
-    const response = await client.GET("/groups/{group_id}.{format}", {
+    const response = await client.GET("/groups/{group_id}.json", {
       params: {
-        path: { format: "json", group_id: groupId },
+        path: { group_id: groupId },
         query: { include: ["users"] },
       },
     });
@@ -137,8 +136,8 @@ describe("Groups", () => {
   };
 
   test("DELETE /groups/{group_id}/users.json (bulk remove)", async () => {
-    const added = await client.POST("/groups/{group_id}/users.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const added = await client.POST("/groups/{group_id}/users.json", {
+      params: { path: { group_id: groupId } },
       body: { user_ids: bulkUserIds },
     });
     assertStatus(204, added);
@@ -150,9 +149,9 @@ describe("Groups", () => {
       );
     }
 
-    const response = await client.DELETE("/groups/{group_id}/users.{format}", {
+    const response = await client.DELETE("/groups/{group_id}/users.json", {
       params: {
-        path: { format: "json", group_id: groupId },
+        path: { group_id: groupId },
         query: { "user_ids[]": bulkUserIds },
       },
       querySerializer: serializeRepeatedArrays,
@@ -175,14 +174,14 @@ describe("Groups", () => {
   test("DELETE /groups/{group_id}/users.json returns 404 when no given user is a member", async () => {
     // A missing group produces the same 404, so confirm the group exists first;
     // otherwise this test passes even when the group was never created
-    const groupResponse = await client.GET("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const groupResponse = await client.GET("/groups/{group_id}.json", {
+      params: { path: { group_id: groupId } },
     });
     assertStatus(200, groupResponse);
 
-    const response = await client.DELETE("/groups/{group_id}/users.{format}", {
+    const response = await client.DELETE("/groups/{group_id}/users.json", {
       params: {
-        path: { format: "json", group_id: groupId },
+        path: { group_id: groupId },
         query: { "user_ids[]": [999999] },
       },
       querySerializer: serializeRepeatedArrays,
@@ -191,9 +190,9 @@ describe("Groups", () => {
   });
 
   test("DELETE /groups/{group_id}/users.json returns 404 for nonexistent group", async () => {
-    const response = await client.DELETE("/groups/{group_id}/users.{format}", {
+    const response = await client.DELETE("/groups/{group_id}/users.json", {
       params: {
-        path: { format: "json", group_id: 999999 },
+        path: { group_id: 999999 },
         query: { "user_ids[]": [userId] },
       },
       querySerializer: serializeRepeatedArrays,
@@ -202,9 +201,7 @@ describe("Groups", () => {
   });
 
   test("GET /groups.json", async () => {
-    const response = await client.GET("/groups.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const response = await client.GET("/groups.json");
     assertStatus(200, response);
     assert(
       response.data!.groups.some((group) => group.id === groupId),
@@ -214,9 +211,8 @@ describe("Groups", () => {
   });
 
   test("GET /groups.json with builtin", async () => {
-    const response = await client.GET("/groups.{format}", {
+    const response = await client.GET("/groups.json", {
       params: {
-        path: { format: "json" },
         query: { builtin: "1" },
       },
     });
@@ -229,23 +225,23 @@ describe("Groups", () => {
   });
 
   test("POST /groups/{group_id}/users.json returns 422 for a user already in the group", async () => {
-    const firstResponse = await client.POST("/groups/{group_id}/users.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const firstResponse = await client.POST("/groups/{group_id}/users.json", {
+      params: { path: { group_id: groupId } },
       body: { user_id: userId },
     });
     assertStatus(204, firstResponse);
 
-    const response = await client.POST("/groups/{group_id}/users.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const response = await client.POST("/groups/{group_id}/users.json", {
+      params: { path: { group_id: groupId } },
       body: { user_id: userId },
     });
     assertStatus(422, response);
   });
 
   test("GET /users/{user_id}.json with include=groups returns the group", async () => {
-    const response = await client.GET("/users/{user_id}.{format}", {
+    const response = await client.GET("/users/{user_id}.json", {
       params: {
-        path: { format: "json", user_id: userId },
+        path: { user_id: userId },
         query: { include: ["groups"] },
       },
     });
@@ -257,46 +253,45 @@ describe("Groups", () => {
   });
 
   test("POST /groups.json returns 422 for invalid data", async () => {
-    const response = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/groups.json", {
       body: { group: { name: "" } },
     });
     assertStatus(422, response);
   });
 
   test("GET /groups/{group_id}.json returns 404", async () => {
-    const response = await client.GET("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: 999999 } },
+    const response = await client.GET("/groups/{group_id}.json", {
+      params: { path: { group_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /groups/{group_id}.json returns 404", async () => {
-    const response = await client.PUT("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: 999999 } },
+    const response = await client.PUT("/groups/{group_id}.json", {
+      params: { path: { group_id: 999999 } },
       body: { group: { name: "missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /groups/{group_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const response = await client.PUT("/groups/{group_id}.json", {
+      params: { path: { group_id: groupId } },
       body: { group: { name: "" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /groups/{group_id}.json returns 404", async () => {
-    const response = await client.DELETE("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: 999999 } },
+    const response = await client.DELETE("/groups/{group_id}.json", {
+      params: { path: { group_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("POST /groups/{group_id}/users.json returns 404 for nonexistent group", async () => {
-    const response = await client.POST("/groups/{group_id}/users.{format}", {
-      params: { path: { format: "json", group_id: 999999 } },
+    const response = await client.POST("/groups/{group_id}/users.json", {
+      params: { path: { group_id: 999999 } },
       body: { user_id: userId },
     });
     assertStatus(404, response);
@@ -304,30 +299,30 @@ describe("Groups", () => {
 
   test("DELETE /groups/{group_id}/users/{user_id}.json returns 404 for nonexistent group", async () => {
     const response = await client.DELETE(
-      "/groups/{group_id}/users/{user_id}.{format}",
+      "/groups/{group_id}/users/{user_id}.json",
       {
-        params: { path: { format: "json", group_id: 999999, user_id: userId } },
+        params: { path: { group_id: 999999, user_id: userId } },
       }
     );
     assertStatus(404, response);
   });
 
   test("PATCH updates a group", async () => {
-    const params = { path: { format: "json" as const, group_id: groupId } };
-    const updated = await client.PATCH("/groups/{group_id}.{format}", {
+    const params = { path: { group_id: groupId } };
+    const updated = await client.PATCH("/groups/{group_id}.json", {
       params,
       body: { group: { name: "Group via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/groups/{group_id}.{format}", { params });
+    const current = await client.GET("/groups/{group_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.group.name, "Group via PATCH");
   });
 
 
   test("DELETE /groups/{group_id}.json", async () => {
-    const response = await client.DELETE("/groups/{group_id}.{format}", {
-      params: { path: { format: "json", group_id: groupId } },
+    const response = await client.DELETE("/groups/{group_id}.json", {
+      params: { path: { group_id: groupId } },
     });
     assertStatus(204, response);
     groupId = 0;

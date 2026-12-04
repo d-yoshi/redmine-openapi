@@ -11,8 +11,7 @@ describe("Users", () => {
 
   before(async () => {
     for (const name of ["original", "filter"]) {
-      const response = await client.POST("/groups.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/groups.json", {
         body: { group: { name: `user-${name}-group-${Date.now()}` } },
       });
       assertStatus(201, response);
@@ -25,15 +24,15 @@ describe("Users", () => {
     await runCleanup([
       async () => {
         if (!userId) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: userId } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: userId } },
         });
         assertStatus(204, response);
       },
       ...[originalGroupId, filterGroupId].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/groups/{group_id}.{format}", {
-          params: { path: { format: "json", group_id: id } },
+        const response = await client.DELETE("/groups/{group_id}.json", {
+          params: { path: { group_id: id } },
         });
         assertStatus(204, response);
       }),
@@ -43,9 +42,8 @@ describe("Users", () => {
   test("POST /users.json", async () => {
     const ts = Date.now();
     userLogin = `user-${ts}`;
-    const response = await client.POST("/users.{format}", {
+    const response = await client.POST("/users.json", {
       params: {
-        path: { format: "json" },
         query: { include: ["groups", "auth_source"] },
       },
       body: {
@@ -91,14 +89,14 @@ describe("Users", () => {
   });
 
   test("GET /users/{user_id}.json with all includes", async () => {
-    const addResponse = await client.POST("/groups/{group_id}/users.{format}", {
-      params: { path: { format: "json", group_id: originalGroupId } },
+    const addResponse = await client.POST("/groups/{group_id}/users.json", {
+      params: { path: { group_id: originalGroupId } },
       body: { user_id: userId },
     });
     assertStatus(204, addResponse);
-    const response = await client.GET("/users/{user_id}.{format}", {
+    const response = await client.GET("/users/{user_id}.json", {
       params: {
-        path: { format: "json", user_id: userId },
+        path: { user_id: userId },
         query: {
           include: ["memberships", "groups", "auth_source"],
         },
@@ -113,8 +111,8 @@ describe("Users", () => {
   test("PUT /users/{user_id}.json", async () => {
     const ts = Date.now();
     userLogin = `user-upd-${ts}`;
-    const response = await client.PUT("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const response = await client.PUT("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
       body: {
         user: {
           login: userLogin,
@@ -154,8 +152,8 @@ describe("Users", () => {
     });
     assertStatus(204, response);
 
-    const readback = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId }, query: { include: ["groups"] } },
+    const readback = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: userId }, query: { include: ["groups"] } },
     });
     assertStatus(200, readback);
     assert.strictEqual(readback.data!.user.login, userLogin);
@@ -165,9 +163,8 @@ describe("Users", () => {
   });
 
   test("GET /users/current.json with all includes", async () => {
-    const response = await client.GET("/users/current.{format}", {
+    const response = await client.GET("/users/current.json", {
       params: {
-        path: { format: "json" },
         query: {
           include: ["memberships", "groups", "auth_source"],
         },
@@ -178,8 +175,8 @@ describe("Users", () => {
 
   test("user reads and creation return the configured auth_source when requested", async (t) => {
     const query = { name: "api-ldap-fixture" };
-    const list = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { ...query, include: ["auth_source"] } },
+    const list = await client.GET("/users.json", {
+      params: { query: { ...query, include: ["auth_source"] } },
     });
     assertStatus(200, list);
     assert.strictEqual(list.data!.users.length, 1);
@@ -188,15 +185,15 @@ describe("Users", () => {
     assert(user.auth_source, "Expected the seeded LDAP authentication source");
     assert.strictEqual(user.auth_source.name, "API test LDAP");
 
-    const detail = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: user.id }, query: { include: ["auth_source"] } },
+    const detail = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: user.id }, query: { include: ["auth_source"] } },
     });
     assertStatus(200, detail);
     assert.deepStrictEqual(detail.data!.user.auth_source, user.auth_source);
 
     const login = `api-auth-source-${Date.now()}`;
-    const created = await client.POST("/users.{format}", {
-      params: { path: { format: "json" }, query: { include: ["auth_source"] } },
+    const created = await client.POST("/users.json", {
+      params: { query: { include: ["auth_source"] } },
       body: {
         user: {
           login,
@@ -211,32 +208,31 @@ describe("Users", () => {
     const createdUser = created.data?.user;
     assert(createdUser);
     t.after(async () => {
-      const deleted = await client.DELETE("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: createdUser.id } },
+      const deleted = await client.DELETE("/users/{user_id}.json", {
+        params: { path: { user_id: createdUser.id } },
       });
       assertStatus(204, deleted);
     });
     assert.deepStrictEqual(createdUser.auth_source, user.auth_source);
 
-    const withoutInclude = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query },
+    const withoutInclude = await client.GET("/users.json", {
+      params: { query },
     });
     assertStatus(200, withoutInclude);
     assert.strictEqual(withoutInclude.data!.users.length, 1);
     assert.strictEqual(withoutInclude.data!.users[0].id, user.id);
     assert(!Object.hasOwn(withoutInclude.data!.users[0], "auth_source"));
 
-    const detailWithoutInclude = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: user.id } },
+    const detailWithoutInclude = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: user.id } },
     });
     assertStatus(200, detailWithoutInclude);
     assert(!Object.hasOwn(detailWithoutInclude.data!.user, "auth_source"));
   });
 
   test("GET /users.json with filters", async () => {
-    const response = await client.GET("/users.{format}", {
+    const response = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: {
           status: "1",
           name: userLogin.slice("user-".length),
@@ -251,9 +247,8 @@ describe("Users", () => {
   });
 
   test("GET /users.json name treats an operator prefix as literal text", async () => {
-    const response = await client.GET("/users.{format}", {
+    const response = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { name: `~${userLogin.slice("user-".length)}` },
       },
     });
@@ -262,9 +257,8 @@ describe("Users", () => {
   });
 
   test("GET /users.json with remaining filters", async () => {
-    const response = await client.GET("/users.{format}", {
+    const response = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: {
           login: "~user",
           firstname: "~Ali",
@@ -280,9 +274,8 @@ describe("Users", () => {
     });
     assertStatus(200, response);
 
-    const groupFilterResponse = await client.GET("/users.{format}", {
+    const groupFilterResponse = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { group_id: String(filterGroupId) },
       },
     });
@@ -291,9 +284,8 @@ describe("Users", () => {
   });
 
   test("GET /users.json returns 422 for invalid filter value", async () => {
-    const response = await client.GET("/users.{format}", {
+    const response = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { created_on: "invalid-date" },
       },
     });
@@ -301,8 +293,7 @@ describe("Users", () => {
   });
 
   test("POST /users.json returns 422 for invalid data", async () => {
-    const response = await client.POST("/users.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/users.json", {
       body: {
         user: {
           login: userLogin,
@@ -316,31 +307,31 @@ describe("Users", () => {
   });
 
   test("GET /users/{user_id}.json returns 404", async () => {
-    const response = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: 999999 } },
+    const response = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /users/{user_id}.json returns 404", async () => {
-    const response = await client.PUT("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: 999999 } },
+    const response = await client.PUT("/users/{user_id}.json", {
+      params: { path: { user_id: 999999 } },
       body: { user: { firstname: "Missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /users/{user_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const response = await client.PUT("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
       body: { user: { mail: "not-an-email" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /users/{user_id}.json returns 404", async () => {
-    const response = await client.DELETE("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: 999999 } },
+    const response = await client.DELETE("/users/{user_id}.json", {
+      params: { path: { user_id: 999999 } },
     });
     assertStatus(404, response);
   });
@@ -349,9 +340,8 @@ describe("Users", () => {
     // This test relies on the default Setting.unsubscribe being enabled.
     // Check the last-admin precondition before risking deletion of the API account.
     const ownId = await currentUserId();
-    const adminsResponse = await client.GET("/users.{format}", {
+    const adminsResponse = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { status: "1", admin: "1" },
       },
     });
@@ -363,28 +353,28 @@ describe("Users", () => {
         "active administrator; another active admin would make Redmine delete it"
     );
 
-    const response = await client.DELETE("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: ownId } },
+    const response = await client.DELETE("/users/{user_id}.json", {
+      params: { path: { user_id: ownId } },
     });
     assertStatus(422, response);
   });
 
   test("native group membership filters support negation", async () => {
-    const included = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { is_member_of_group: String(filterGroupId) } },
+    const included = await client.GET("/users.json", {
+      params: { query: { is_member_of_group: String(filterGroupId) } },
     });
     assertStatus(200, included);
     assert(included.data!.users.some((u) => u.id === userId));
-    const excluded = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { is_member_of_group: `!${filterGroupId}` } },
+    const excluded = await client.GET("/users.json", {
+      params: { query: { is_member_of_group: `!${filterGroupId}` } },
     });
     assertStatus(200, excluded);
     assert(!excluded.data!.users.some((u) => u.id === userId));
   });
 
   test("user string shortcuts use equality unless an operator is supplied", async () => {
-    const equal = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { login: userLogin } },
+    const equal = await client.GET("/users.json", {
+      params: { query: { login: userLogin } },
     });
     assertStatus(200, equal);
     assert.deepEqual(
@@ -392,34 +382,34 @@ describe("Users", () => {
       [userId]
     );
     const partial = userLogin.slice(2);
-    const unmatched = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { login: partial } },
+    const unmatched = await client.GET("/users.json", {
+      params: { query: { login: partial } },
     });
     assertStatus(200, unmatched);
     assert(!unmatched.data!.users.some((u) => u.id === userId));
-    const substring = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { login: `~${partial}` } },
+    const substring = await client.GET("/users.json", {
+      params: { query: { login: `~${partial}` } },
     });
     assertStatus(200, substring);
     assert(substring.data!.users.some((u) => u.id === userId));
   });
 
   test("PATCH updates a user", async () => {
-    const params = { path: { format: "json" as const, user_id: userId } };
-    const updated = await client.PATCH("/users/{user_id}.{format}", {
+    const params = { path: { user_id: userId } };
+    const updated = await client.PATCH("/users/{user_id}.json", {
       params,
       body: { user: { firstname: "PATCH firstname" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/users/{user_id}.{format}", { params });
+    const current = await client.GET("/users/{user_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.user.firstname, "PATCH firstname");
   });
 
 
   test("DELETE /users/{user_id}.json", async () => {
-    const response = await client.DELETE("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const response = await client.DELETE("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
     });
     assertStatus(204, response);
     userId = 0;

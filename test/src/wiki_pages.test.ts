@@ -8,8 +8,7 @@ describe("Wiki Pages", () => {
   let projectId: number;
 
   before(async () => {
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -24,8 +23,8 @@ describe("Wiki Pages", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
@@ -34,11 +33,10 @@ describe("Wiki Pages", () => {
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (create)", async () => {
     const upload = await uploadFile("wiki-attachment.txt", "file content");
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
@@ -70,11 +68,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (create with parent)", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "ChildPage",
           },
@@ -94,11 +91,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (update)", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
@@ -116,11 +112,10 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/{wiki_page_title}.json with include=attachments", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
@@ -144,11 +139,10 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
             version_id: 1,
@@ -167,11 +161,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json returns 409 on version conflict", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
@@ -188,9 +181,9 @@ describe("Wiki Pages", () => {
   });
 
   test("deleted_attachment_ids requires the Wiki Delete attachments permission", async (t) => {
-    const path = { format: "json", project_id: projectIdentifier, wiki_page_title: "TestPage" } as const;
+    const path = { project_id: projectIdentifier, wiki_page_title: "TestPage" };
     const readPage = async () => {
-      const response = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+      const response = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
         params: { path, query: { include: ["attachments"] } },
       });
       assertStatus(200, response);
@@ -202,22 +195,22 @@ describe("Wiki Pages", () => {
 
     const editorId = await createTestUser("wiki-editor");
     t.after(async () => {
-      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: editorId } },
+      assertStatus(204, await client.DELETE("/users/{user_id}.json", {
+        params: { path: { user_id: editorId } },
       }));
     });
-    const editor = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: editorId } },
+    const editor = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: editorId } },
     });
     assertStatus(200, editor);
     assert(editor.data);
-    assertStatus(201, await client.POST("/projects/{project_id}/memberships.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    assertStatus(201, await client.POST("/projects/{project_id}/memberships.json", {
+      params: { path: { project_id: projectId } },
       body: { membership: { user_id: editorId, role_ids: [await fixtureRoleId("API wiki editor")] } },
     }));
 
     const updatePage = (api: typeof client, text: string) =>
-      api.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+      api.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
         params: { path },
         body: {
           wiki_page: { text, deleted_attachment_ids: [attachment.id] },
@@ -239,11 +232,10 @@ describe("Wiki Pages", () => {
 
   test("renaming without a redirect makes the old title return 404", async () => {
     const createResponse = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "RenameSource",
           },
@@ -254,11 +246,10 @@ describe("Wiki Pages", () => {
     assertStatus(201, createResponse);
 
     const renameResponse = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "RenameSource",
           },
@@ -275,11 +266,10 @@ describe("Wiki Pages", () => {
     assertStatus(204, renameResponse);
 
     const newTitleResponse = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "RenameTarget",
           },
@@ -290,11 +280,10 @@ describe("Wiki Pages", () => {
     assert.strictEqual(newTitleResponse.data!.wiki_page.title, "RenameTarget");
 
     const oldTitleResponse = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "RenameSource",
           },
@@ -306,17 +295,16 @@ describe("Wiki Pages", () => {
 
   test("old wiki titles return 302 for reads and DELETE without deleting the page", async () => {
     const path = {
-      format: "json" as const,
       project_id: projectIdentifier,
       wiki_page_title: "RedirectSource",
     };
     const text = "Page retained behind an old-title redirect";
-    const created = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const created = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: { path },
       body: { wiki_page: { text, is_start_page: true } },
     });
     assertStatus(201, created);
-    const renamed = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const renamed = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: { path },
       body: {
         wiki_page: {
@@ -332,28 +320,28 @@ describe("Wiki Pages", () => {
     const requests = [
       {
         request: () =>
-          client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+          client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
             params: { path, query: { include: ["attachments"] } },
           }),
         suffix: "",
       },
       {
         request: () =>
-          client.GET("/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.{format}", {
+          client.GET("/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json", {
             params: { path: { ...path, version_id: 1 } },
           }),
         suffix: "/1",
       },
       {
         request: () =>
-          client.GET("/projects/{project_id}/wiki.{format}", {
-            params: { path: { format: "json", project_id: projectIdentifier } },
+          client.GET("/projects/{project_id}/wiki.json", {
+            params: { path: { project_id: projectIdentifier } },
           }),
         suffix: "",
       },
       {
         request: () =>
-          client.DELETE("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+          client.DELETE("/projects/{project_id}/wiki/{wiki_page_title}.json", {
             params: { path },
           }),
         suffix: "",
@@ -371,7 +359,7 @@ describe("Wiki Pages", () => {
       );
       assert.equal(target.search, "");
     }
-    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: { path: { ...path, wiki_page_title: "RedirectTarget" } },
     });
     assertStatus(200, current);
@@ -381,11 +369,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (set start page)", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
           },
@@ -396,9 +383,9 @@ describe("Wiki Pages", () => {
       }
     );
     assertStatus(204, response);
-    const start = await client.GET("/projects/{project_id}/wiki.{format}", {
+    const start = await client.GET("/projects/{project_id}/wiki.json", {
       params: {
-        path: { format: "json", project_id: projectIdentifier },
+        path: { project_id: projectIdentifier },
         query: { include: ["attachments"] },
       },
     });
@@ -409,11 +396,10 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/index.json", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/index.{format}",
+      "/projects/{project_id}/wiki/index.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
           },
         },
@@ -436,9 +422,9 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/index.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/index.{format}",
+      "/projects/{project_id}/wiki/index.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -446,11 +432,10 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/{wiki_page_title}.json returns 404 for nonexistent page", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "NoSuchPage",
           },
@@ -462,11 +447,10 @@ describe("Wiki Pages", () => {
 
   test("GET /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json returns 404 for nonexistent version", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "TestPage",
             version_id: 999,
@@ -479,11 +463,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json returns 404 for nonexistent project", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: "nonexistent-project",
             wiki_page_title: "TestPage",
           },
@@ -496,11 +479,10 @@ describe("Wiki Pages", () => {
 
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json returns 422 for invalid data", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "InvalidPage",
           },
@@ -515,11 +497,10 @@ describe("Wiki Pages", () => {
 
   test("DELETE /projects/{project_id}/wiki/{wiki_page_title}.json returns 404 for nonexistent page", async () => {
     const response = await client.DELETE(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "NoSuchPage",
           },
@@ -532,38 +513,38 @@ describe("Wiki Pages", () => {
   test("the start-page route returns 404 for an unknown project", async () => {
     assertStatus(
       404,
-      await client.GET("/projects/{project_id}/wiki.{format}", {
-        params: { path: { format: "json", project_id: "missing-project" } },
+      await client.GET("/projects/{project_id}/wiki.json", {
+        params: { path: { project_id: "missing-project" } },
       })
     );
   });
 
   test("the version query selects historical content", async () => {
-    const result = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const result = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: {
-        path: { format: "json", project_id: projectIdentifier, wiki_page_title: "TestPage" },
+        path: { project_id: projectIdentifier, wiki_page_title: "TestPage" },
         query: { version: 1 },
       },
     });
     assertStatus(200, result);
     assert.equal(result.data!.wiki_page.version, 1);
-    const start = await client.GET("/projects/{project_id}/wiki.{format}", {
-      params: { path: { format: "json", project_id: projectIdentifier }, query: { version: 1 } },
+    const start = await client.GET("/projects/{project_id}/wiki.json", {
+      params: { path: { project_id: projectIdentifier }, query: { version: 1 } },
     });
     assertStatus(200, start);
     assert.equal(start.data!.wiki_page.version, 1);
   });
 
   test("unchanged wiki text does not conflict with a stale content version", async () => {
-    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: {
-        path: { format: "json", project_id: projectIdentifier, wiki_page_title: "TestPage" },
+        path: { project_id: projectIdentifier, wiki_page_title: "TestPage" },
       },
     });
     assertStatus(200, current);
-    const result = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const result = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: {
-        path: { format: "json", project_id: projectIdentifier, wiki_page_title: "TestPage" },
+        path: { project_id: projectIdentifier, wiki_page_title: "TestPage" },
       },
       body: { wiki_page: { text: current.data!.wiki_page.text, version: 0 } },
     });
@@ -572,11 +553,10 @@ describe("Wiki Pages", () => {
 
   test("DELETE /projects/{project_id}/wiki/{wiki_page_title}.json", async () => {
     const response = await client.DELETE(
-      "/projects/{project_id}/wiki/{wiki_page_title}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectIdentifier,
             wiki_page_title: "ChildPage",
           },
@@ -588,12 +568,11 @@ describe("Wiki Pages", () => {
   test("PATCH creates and updates wiki content", async () => {
     const params = {
       path: {
-        format: "json" as const,
         project_id: projectIdentifier,
         wiki_page_title: "PatchPage",
       },
     };
-    const created = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const created = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params: { ...params, query: { include: ["attachments"] } },
       body: {
         wiki_page: {
@@ -605,12 +584,12 @@ describe("Wiki Pages", () => {
     assertStatus(201, created);
     assert.equal(created.data!.wiki_page.text, "Content created via PATCH");
     assert.deepEqual(created.data?.wiki_page.attachments, []);
-    const updated = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const updated = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params,
       body: { wiki_page: { text: "Content updated via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
+    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
       params,
     });
     assertStatus(200, current);

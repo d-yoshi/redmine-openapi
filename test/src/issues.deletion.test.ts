@@ -5,16 +5,14 @@ import { assertStatus, client, serializeRepeatedArrays } from "./helpers.js";
 describe("Issue and time-entry batch deletion", () => {
   let projectId: number;
   const createIssue = async () => {
-    const result = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const result = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "deletion target" } },
     });
     assertStatus(201, result);
     return result.data!.issue.id;
   };
   const createEntry = async (issueId: number) => {
-    const result = await client.POST("/time_entries.{format}", {
-      params: { path: { format: "json" } },
+    const result = await client.POST("/time_entries.json", {
       body: { time_entry: { issue_id: issueId, hours: 1 } },
     });
     assertStatus(201, result);
@@ -23,8 +21,7 @@ describe("Issue and time-entry batch deletion", () => {
 
   before(async () => {
     const name = `batch-delete-${Date.now()}`;
-    const result = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const result = await client.POST("/projects.json", {
       body: {
         project: {
           name,
@@ -40,8 +37,8 @@ describe("Issue and time-entry batch deletion", () => {
     if (projectId)
       assertStatus(
         204,
-        await client.DELETE("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: projectId } },
+        await client.DELETE("/projects/{project_id}.json", {
+          params: { path: { project_id: projectId } },
         })
       );
   });
@@ -49,16 +46,16 @@ describe("Issue and time-entry batch deletion", () => {
   test("the batch time-entry route deletes every selected entry", async () => {
     const issueId = await createIssue();
     const ids = [await createEntry(issueId), await createEntry(issueId)];
-    const result = await client.DELETE("/time_entries/destroy.{format}", {
-      params: { path: { format: "json" }, query: { "ids[]": [...ids, 999999] } },
+    const result = await client.DELETE("/time_entries/destroy.json", {
+      params: { query: { "ids[]": [...ids, 999999] } },
       querySerializer: serializeRepeatedArrays,
     });
     assertStatus(204, result);
     for (const time_entry_id of ids)
       assertStatus(
         404,
-        await client.GET("/time_entries/{time_entry_id}.{format}", {
-          params: { path: { format: "json", time_entry_id } },
+        await client.GET("/time_entries/{time_entry_id}.json", {
+          params: { path: { time_entry_id } },
         })
       );
   });
@@ -67,9 +64,8 @@ describe("Issue and time-entry batch deletion", () => {
     const targetId = await createIssue();
     const ids = [await createIssue(), await createIssue()];
     const entries = [await createEntry(ids[0]), await createEntry(ids[1])];
-    const result = await client.DELETE("/issues.{format}", {
+    const result = await client.DELETE("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { "ids[]": [...ids, 999999], todo: "reassign", reassign_to_id: targetId },
       },
       querySerializer: serializeRepeatedArrays,
@@ -78,13 +74,13 @@ describe("Issue and time-entry batch deletion", () => {
     for (const issue_id of ids)
       assertStatus(
         404,
-        await client.GET("/issues/{issue_id}.{format}", {
-          params: { path: { format: "json", issue_id } },
+        await client.GET("/issues/{issue_id}.json", {
+          params: { path: { issue_id } },
         })
       );
     for (const time_entry_id of entries) {
-      const entry = await client.GET("/time_entries/{time_entry_id}.{format}", {
-        params: { path: { format: "json", time_entry_id } },
+      const entry = await client.GET("/time_entries/{time_entry_id}.json", {
+        params: { path: { time_entry_id } },
       });
       assertStatus(200, entry);
       assert.equal(entry.data!.time_entry.issue?.id, targetId);
@@ -94,12 +90,12 @@ describe("Issue and time-entry batch deletion", () => {
   test("single-issue deletion can keep time entries without their issue", async () => {
     const issueId = await createIssue();
     const entryId = await createEntry(issueId);
-    const result = await client.DELETE("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId }, query: { todo: "nullify" } },
+    const result = await client.DELETE("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId }, query: { todo: "nullify" } },
     });
     assertStatus(204, result);
-    const entry = await client.GET("/time_entries/{time_entry_id}.{format}", {
-      params: { path: { format: "json", time_entry_id: entryId } },
+    const entry = await client.GET("/time_entries/{time_entry_id}.json", {
+      params: { path: { time_entry_id: entryId } },
     });
     assertStatus(200, entry);
     assert(!Object.hasOwn(entry.data!.time_entry, "issue"));
@@ -108,15 +104,15 @@ describe("Issue and time-entry batch deletion", () => {
   test("batch routes return 404 for nonexistent records", async () => {
     assertStatus(
       404,
-      await client.DELETE("/issues.{format}", {
-        params: { path: { format: "json" }, query: { "ids[]": [999999] } },
+      await client.DELETE("/issues.json", {
+        params: { query: { "ids[]": [999999] } },
         querySerializer: serializeRepeatedArrays,
       })
     );
     assertStatus(
       404,
-      await client.DELETE("/time_entries/destroy.{format}", {
-        params: { path: { format: "json" }, query: { "ids[]": [999999] } },
+      await client.DELETE("/time_entries/destroy.json", {
+        params: { query: { "ids[]": [999999] } },
         querySerializer: serializeRepeatedArrays,
       })
     );

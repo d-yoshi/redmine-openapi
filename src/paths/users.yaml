@@ -6,7 +6,6 @@ get:
   summary: List users
   operationId: getUsers
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/query/offset.yaml
     - $ref: ../components/parameters/query/limit.yaml
     - $ref: ../components/parameters/query/nometa.yaml
@@ -203,7 +202,6 @@ post:
   summary: Create user
   operationId: createUser
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: include
       in: query

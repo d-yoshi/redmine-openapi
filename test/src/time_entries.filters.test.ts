@@ -10,8 +10,7 @@ describe("Time entry filter representations", () => {
   const entryIds: number[] = [];
 
   before(async () => {
-    const project = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const project = await client.POST("/projects.json", {
       body: {
         project: {
           name: fixtureName,
@@ -23,17 +22,14 @@ describe("Time entry filter representations", () => {
     assertStatus(201, project);
     projectId = project.data!.project.id;
 
-    const activities = await client.GET("/enumerations/time_entry_activities.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const activities = await client.GET("/enumerations/time_entry_activities.json");
     assertStatus(200, activities);
     const activity = activities.data!.time_entry_activities[0];
     assert(activity, "Expected at least one time entry activity");
     activityId = activity.id;
 
     for (const [index, spentOn] of ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"].entries()) {
-      const response = await client.POST("/time_entries.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/time_entries.json", {
         body: {
           time_entry: {
             project_id: projectId,
@@ -51,8 +47,8 @@ describe("Time entry filter representations", () => {
 
   after(async () => {
     if (!projectId) return;
-    const response = await client.DELETE("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const response = await client.DELETE("/projects/{project_id}.json", {
+      params: { path: { project_id: projectId } },
     });
     assertStatus(204, response);
   });
@@ -100,11 +96,11 @@ describe("Time entry filter representations", () => {
       test(`${scoped ? "Project-scoped" : "Global"} time entries: ${example.name}`, async () => {
         const query = { sort: "spent_on:asc", ...example.query };
         const response = scoped
-          ? await client.GET("/projects/{project_id}/time_entries.{format}", {
-              params: { path: { format: "json", project_id: projectId }, query },
+          ? await client.GET("/projects/{project_id}/time_entries.json", {
+              params: { path: { project_id: projectId }, query },
             })
-          : await client.GET("/time_entries.{format}", {
-              params: { path: { format: "json" }, query: { ...query, project_id: String(projectId) } },
+          : await client.GET("/time_entries.json", {
+              params: { query: { ...query, project_id: String(projectId) } },
             });
         assertStatus(200, response);
         assert.deepStrictEqual(
@@ -116,11 +112,9 @@ describe("Time entry filter representations", () => {
   }
 
   test("Time entry category and subproject filters depend on project context", async () => {
-    const format = "json";
-    const scopedPath = { format, project_id: projectId } as const;
+    const scopedPath = { project_id: projectId };
     const childName = "time-filters-child-" + projectId;
-    const child = await client.POST("/projects.{format}", {
-      params: { path: { format } },
+    const child = await client.POST("/projects.json", {
       body: {
         project: {
           name: childName,
@@ -133,22 +127,20 @@ describe("Time entry filter representations", () => {
     assertStatus(201, child);
     const childProjectId = child.data!.project.id;
 
-    const category = await client.POST("/projects/{project_id}/issue_categories.{format}", {
+    const category = await client.POST("/projects/{project_id}/issue_categories.json", {
       params: { path: scopedPath },
       body: { issue_category: { name: "Time entry category" } },
     });
     assertStatus(201, category);
     const categoryId = category.data!.issue_category.id;
 
-    const issue = await client.POST("/issues.{format}", {
-      params: { path: { format } },
+    const issue = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "Categorized issue", category_id: categoryId } },
     });
     assertStatus(201, issue);
 
     const createEntry = async (project: number, spentOn: string, issueId?: number) => {
-      const response = await client.POST("/time_entries.{format}", {
-        params: { path: { format } },
+      const response = await client.POST("/time_entries.json", {
         body: {
           time_entry: {
             project_id: project,
@@ -177,26 +169,26 @@ describe("Time entry filter representations", () => {
     ] as const) {
       const query = { ...baseQuery, ...filter };
       const label = JSON.stringify(filter);
-      const global = await client.GET("/time_entries.{format}", { params: { path: { format }, query } });
+      const global = await client.GET("/time_entries.json", { params: { query } });
       assertStatus(200, global);
       assert.deepEqual(global.data!.time_entries.map((entry) => entry.id), unfiltered, label);
 
-      const selected = await client.GET("/time_entries.{format}", {
-        params: { path: { format }, query: { ...query, project_id: String(projectId) } },
+      const selected = await client.GET("/time_entries.json", {
+        params: { query: { ...query, project_id: String(projectId) } },
       });
       assertStatus(200, selected);
       assert.deepEqual(selected.data!.time_entries.map((entry) => entry.id), expected, label);
 
-      const scoped = await client.GET("/projects/{project_id}/time_entries.{format}", {
+      const scoped = await client.GET("/projects/{project_id}/time_entries.json", {
         params: { path: scopedPath, query },
       });
       assertStatus(200, scoped);
       assert.deepEqual(scoped.data!.time_entries.map((entry) => entry.id), expected, label);
     }
 
-    const leaf = await client.GET("/projects/{project_id}/time_entries.{format}", {
+    const leaf = await client.GET("/projects/{project_id}/time_entries.json", {
       params: {
-        path: { format, project_id: childProjectId },
+        path: { project_id: childProjectId },
         query: { ...baseQuery, subproject_id: String(projectId) },
       },
     });

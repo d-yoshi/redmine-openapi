@@ -5,7 +5,6 @@ delete:
   operationId: deleteTimeEntries
   description: Deletes the selected time entries. Unknown IDs are ignored if at least one entry is found. The current user must be allowed to delete every found entry.
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: ids[]
       in: query

@@ -21,8 +21,7 @@ describe("Attachments", () => {
 
   before(async () => {
     const projectIdentifier = `att-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -34,9 +33,8 @@ describe("Attachments", () => {
     assertStatus(201, projectResponse);
     projectId = projectResponse.data!.project.id;
 
-    const uploadResponse = await client.POST("/uploads.{format}", {
+    const uploadResponse = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "test.txt", content_type: "text/plain" },
       },
       body: "file content",
@@ -52,9 +50,8 @@ describe("Attachments", () => {
       { filename: "test.jpg", contentType: "image/jpeg", bytes: MINIMAL_JPEG },
       { filename: "custom-type.png", contentType: "text/plain", bytes: MINIMAL_PNG },
     ]) {
-      const response = await client.POST("/uploads.{format}", {
+      const response = await client.POST("/uploads.json", {
         params: {
-          path: { format: "json" },
           query: { filename: image.filename },
         },
         // The generated body type is string; fetch accepts a Buffer at runtime.
@@ -70,8 +67,7 @@ describe("Attachments", () => {
       });
     }
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -91,10 +87,10 @@ describe("Attachments", () => {
     assertStatus(201, issueResponse);
 
     const getIssueResponse = await client.GET(
-      "/issues/{issue_id}.{format}",
+      "/issues/{issue_id}.json",
       {
         params: {
-          path: { format: "json", issue_id: issueResponse.data!.issue.id },
+          path: { issue_id: issueResponse.data!.issue.id },
           query: { include: ["attachments"] },
         },
       }
@@ -109,17 +105,16 @@ describe("Attachments", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
   });
 
   test("POST /uploads.json", async () => {
-    const response = await client.POST("/uploads.{format}", {
+    const response = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "another.txt" },
       },
       body: "another file",
@@ -131,10 +126,10 @@ describe("Attachments", () => {
 
   test("GET /attachments/{attachment_id}.json", async () => {
     const response = await client.GET(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
         params: {
-          path: { format: "json", attachment_id: attachmentId },
+          path: { attachment_id: attachmentId },
         },
       }
     );
@@ -189,10 +184,10 @@ describe("Attachments", () => {
 
   test("PATCH /attachments/{attachment_id}.json", async () => {
     const response = await client.PATCH(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
         params: {
-          path: { format: "json", attachment_id: attachmentId },
+          path: { attachment_id: attachmentId },
         },
         body: {
           attachment: {
@@ -206,9 +201,9 @@ describe("Attachments", () => {
     assertStatus(204, response);
 
     const getResponse = await client.GET(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
-        params: { path: { format: "json", attachment_id: attachmentId } },
+        params: { path: { attachment_id: attachmentId } },
       }
     );
     assertStatus(200, getResponse);
@@ -220,10 +215,10 @@ describe("Attachments", () => {
 
   test("GET /attachments/{attachment_id}.json for a thumbnailable attachment", async () => {
     const response = await client.GET(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
         params: {
-          path: { format: "json", attachment_id: imageAttachmentId },
+          path: { attachment_id: imageAttachmentId },
         },
       }
     );
@@ -235,9 +230,8 @@ describe("Attachments", () => {
   });
 
   test("POST /uploads.json returns 406 for wrong content type", async () => {
-    const response = await client.POST("/uploads.{format}", {
+    const response = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "wrong-content-type.txt" },
       },
       body: "file content",
@@ -249,9 +243,8 @@ describe("Attachments", () => {
 
   test("POST /uploads.json returns 422 for invalid data", async () => {
     // Redmine rejects filenames longer than 255 characters.
-    const response = await client.POST("/uploads.{format}", {
+    const response = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: `${"a".repeat(300)}.txt` },
       },
       body: "file content",
@@ -263,9 +256,9 @@ describe("Attachments", () => {
 
   test("GET /attachments/{attachment_id}.json returns 404", async () => {
     const response = await client.GET(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
-        params: { path: { format: "json", attachment_id: 999999 } },
+        params: { path: { attachment_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -299,9 +292,9 @@ describe("Attachments", () => {
 
   test("PATCH /attachments/{attachment_id}.json returns 404", async () => {
     const response = await client.PATCH(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
-        params: { path: { format: "json", attachment_id: 999999 } },
+        params: { path: { attachment_id: 999999 } },
         body: { attachment: { filename: "missing.txt" } },
       }
     );
@@ -310,9 +303,9 @@ describe("Attachments", () => {
 
   test("PATCH /attachments/{attachment_id}.json returns 422 for invalid data", async () => {
     const response = await client.PATCH(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
-        params: { path: { format: "json", attachment_id: attachmentId } },
+        params: { path: { attachment_id: attachmentId } },
         body: { attachment: { filename: "" } },
       }
     );
@@ -321,22 +314,22 @@ describe("Attachments", () => {
 
   test("DELETE /attachments/{attachment_id}.json returns 404", async () => {
     const response = await client.DELETE(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
-        params: { path: { format: "json", attachment_id: 999999 } },
+        params: { path: { attachment_id: 999999 } },
       }
     );
     assertStatus(404, response);
   });
 
   test("PUT updates an attachment", async () => {
-    const params = { path: { format: "json" as const, attachment_id: attachmentId } };
-    const updated = await client.PUT("/attachments/{attachment_id}.{format}", {
+    const params = { path: { attachment_id: attachmentId } };
+    const updated = await client.PUT("/attachments/{attachment_id}.json", {
       params,
       body: { attachment: { description: "Attachment via PUT" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/attachments/{attachment_id}.{format}", { params });
+    const current = await client.GET("/attachments/{attachment_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.attachment.description, "Attachment via PUT");
   });
@@ -344,10 +337,10 @@ describe("Attachments", () => {
 
   test("DELETE /attachments/{attachment_id}.json", async () => {
     const response = await client.DELETE(
-      "/attachments/{attachment_id}.{format}",
+      "/attachments/{attachment_id}.json",
       {
         params: {
-          path: { format: "json", attachment_id: attachmentId },
+          path: { attachment_id: attachmentId },
         },
       }
     );
@@ -406,8 +399,8 @@ describe("Attachments", () => {
   test("attachment error representations depend on the route and Accept header", async () => {
     const userId = await createTestUser("attachment-outsider");
     try {
-      const user = await client.GET("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: userId } },
+      const user = await client.GET("/users/{user_id}.json", {
+        params: { path: { user_id: userId } },
       });
       assertStatus(200, user);
       const outsider = createTestClient(user.data!.user.login);
@@ -447,16 +440,16 @@ describe("Attachments", () => {
     } finally {
       assertStatus(
         204,
-        await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: userId } },
+        await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: userId } },
         })
       );
     }
   });
 
   test("the filename-free download route returns file bytes on success and empty error bodies", async () => {
-    const params = { path: { format: "json" as const, attachment_id: imageAttachmentId } };
-    const result = await client.GET("/attachments/download/{attachment_id}.{format}", {
+    const params = { path: { attachment_id: imageAttachmentId } };
+    const result = await client.GET("/attachments/download/{attachment_id}.json", {
       params,
       parseAs: "blob",
     });
@@ -465,7 +458,7 @@ describe("Attachments", () => {
     assert(etag);
     assertStatus(
       304,
-      await client.GET("/attachments/download/{attachment_id}.{format}", {
+      await client.GET("/attachments/download/{attachment_id}.json", {
         params,
         headers: { "If-None-Match": etag },
         parseAs: "blob",
@@ -473,15 +466,15 @@ describe("Attachments", () => {
     );
     assertStatus(
       404,
-      await client.GET("/attachments/download/{attachment_id}.{format}", {
-        params: { path: { format: "json", attachment_id: 999999 } },
+      await client.GET("/attachments/download/{attachment_id}.json", {
+        params: { path: { attachment_id: 999999 } },
         parseAs: "blob",
       })
     );
     const anonymous = createTestClient(undefined, { anonymous: true });
     assertStatus(
       401,
-      await anonymous.GET("/attachments/download/{attachment_id}.{format}", {
+      await anonymous.GET("/attachments/download/{attachment_id}.json", {
         params,
         parseAs: "blob",
       })

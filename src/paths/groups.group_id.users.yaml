@@ -6,7 +6,6 @@ post:
   summary: Add user to group
   operationId: addUserToGroup
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/group_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   requestBody:
@@ -49,7 +48,6 @@ delete:
   summary: Remove users from group
   operationId: removeUsersFromGroup
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/group_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: user_ids[]

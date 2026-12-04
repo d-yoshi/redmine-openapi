@@ -20,9 +20,8 @@ describe("Projects", () => {
   before(async () => {
     const trackerId = await someTrackerId();
     mainProjectIdentifier = `proj-${Date.now()}`;
-    const response = await client.POST("/projects.{format}", {
+    const response = await client.POST("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           include: ["trackers", "issue_categories", "time_entry_activities", "enabled_modules", "issue_custom_fields"],
         },
@@ -51,26 +50,26 @@ describe("Projects", () => {
     assert(Array.isArray(project.issue_custom_fields));
 
     const categoryResponse = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: mainProjectId } },
+        params: { path: { project_id: mainProjectId } },
         body: { issue_category: { name: "category-1" } },
       }
     );
     assertStatus(201, categoryResponse);
 
     const versionResponse = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: mainProjectId } },
+        params: { path: { project_id: mainProjectId } },
         body: { version: { name: "v1.0" } },
       }
     );
     assertStatus(201, versionResponse);
     const versionId = versionResponse.data!.version.id;
 
-    const putResponse = await client.PUT("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: mainProjectId } },
+    const putResponse = await client.PUT("/projects/{project_id}.json", {
+      params: { path: { project_id: mainProjectId } },
       body: {
         project: {
           default_version_id: versionId,
@@ -83,8 +82,7 @@ describe("Projects", () => {
     // Fixture for the "not archivable" test: a project cannot be archived while
     // an issue from outside its tree is assigned to one of its shared versions
     const ts = Date.now();
-    const sharedResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const sharedResponse = await client.POST("/projects.json", {
       body: {
         project: { name: `arch-shared-${ts}`, identifier: `arch-shared-${ts}` },
       },
@@ -93,16 +91,15 @@ describe("Projects", () => {
     sharedProjectId = sharedResponse.data!.project.id;
 
     const sharedVersionResponse = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: sharedProjectId } },
+        params: { path: { project_id: sharedProjectId } },
         body: { version: { name: "shared-version", sharing: "system" } },
       }
     );
     assertStatus(201, sharedVersionResponse);
 
-    const otherResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const otherResponse = await client.POST("/projects.json", {
       body: {
         project: { name: `arch-other-${ts}`, identifier: `arch-other-${ts}` },
       },
@@ -110,8 +107,7 @@ describe("Projects", () => {
     assertStatus(201, otherResponse);
     otherProjectId = otherResponse.data!.project.id;
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: otherProjectId,
@@ -127,8 +123,8 @@ describe("Projects", () => {
     await runCleanup(
       [otherProjectId, sharedProjectId, mainProjectId].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: id } },
+        const response = await client.DELETE("/projects/{project_id}.json", {
+          params: { path: { project_id: id } },
         });
         assertStatus(204, response);
       })
@@ -137,8 +133,7 @@ describe("Projects", () => {
 
   test("POST /projects.json", async () => {
     const projectName = `proj-post-${Date.now()}`;
-    const response = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectName,
@@ -162,9 +157,9 @@ describe("Projects", () => {
   });
 
   test("GET /projects/{project_id}.json with all includes", async () => {
-    const response = await client.GET("/projects/{project_id}.{format}", {
+    const response = await client.GET("/projects/{project_id}.json", {
       params: {
-        path: { format: "json", project_id: mainProjectId },
+        path: { project_id: mainProjectId },
         query: {
           include: [
             "trackers",
@@ -183,8 +178,8 @@ describe("Projects", () => {
   });
 
   test("PUT /projects/{project_id}.json", async () => {
-    const response = await client.PUT("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: mainProjectId } },
+    const response = await client.PUT("/projects/{project_id}.json", {
+      params: { path: { project_id: mainProjectId } },
       body: {
         project: {
           name: "proj-updated",
@@ -205,8 +200,8 @@ describe("Projects", () => {
     });
     assertStatus(204, response);
 
-    const getResponse = await client.GET("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: mainProjectId } },
+    const getResponse = await client.GET("/projects/{project_id}.json", {
+      params: { path: { project_id: mainProjectId } },
     });
     assertStatus(200, getResponse);
     assert.strictEqual(getResponse.data!.project.name, "proj-updated");
@@ -218,9 +213,8 @@ describe("Projects", () => {
   });
 
   test("GET /projects.json with filters", async () => {
-    const response = await client.GET("/projects.{format}", {
+    const response = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           status: "1",
           is_public: "1",
@@ -233,9 +227,8 @@ describe("Projects", () => {
   });
 
   test("GET /projects.json with all includes", async () => {
-    const response = await client.GET("/projects.{format}", {
+    const response = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           id: String(mainProjectId),
           include: [
@@ -258,10 +251,10 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/close.json", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/close.{format}",
+      "/projects/{project_id}/close.json",
       {
         params: {
-          path: { format: "json", project_id: postProjectId },
+          path: { project_id: postProjectId },
         },
       }
     );
@@ -269,9 +262,8 @@ describe("Projects", () => {
   });
 
   test("GET /projects.json with multiple status values", async () => {
-    const response = await client.GET("/projects.{format}", {
+    const response = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           status: "1|5",
           id: `${mainProjectId}|${postProjectId}`,
@@ -289,10 +281,10 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/reopen.json", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/reopen.{format}",
+      "/projects/{project_id}/reopen.json",
       {
         params: {
-          path: { format: "json", project_id: postProjectId },
+          path: { project_id: postProjectId },
         },
       }
     );
@@ -301,10 +293,10 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/archive.json", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/archive.{format}",
+      "/projects/{project_id}/archive.json",
       {
         params: {
-          path: { format: "json", project_id: postProjectId },
+          path: { project_id: postProjectId },
         },
       }
     );
@@ -313,10 +305,10 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/unarchive.json", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/unarchive.{format}",
+      "/projects/{project_id}/unarchive.json",
       {
         params: {
-          path: { format: "json", project_id: postProjectId },
+          path: { project_id: postProjectId },
         },
       }
     );
@@ -324,9 +316,8 @@ describe("Projects", () => {
   });
 
   test("GET /projects.json with remaining filters", async () => {
-    const response = await client.GET("/projects.{format}", {
+    const response = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           id: String(mainProjectId),
           name: "~proj",
@@ -341,8 +332,7 @@ describe("Projects", () => {
   });
 
   test("POST /projects.json returns 422 for invalid data", async () => {
-    const response = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/projects.json", {
       body: {
         project: { name: "invalid-identifier", identifier: "INVALID IDENTIFIER" },
       },
@@ -351,47 +341,47 @@ describe("Projects", () => {
   });
 
   test("GET /projects/{project_id}.json returns 404", async () => {
-    const response = await client.GET("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: 999999 } },
+    const response = await client.GET("/projects/{project_id}.json", {
+      params: { path: { project_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /projects/{project_id}.json returns 404", async () => {
-    const response = await client.PUT("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: 999999 } },
+    const response = await client.PUT("/projects/{project_id}.json", {
+      params: { path: { project_id: 999999 } },
       body: { project: { name: "missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /projects/{project_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: mainProjectId } },
+    const response = await client.PUT("/projects/{project_id}.json", {
+      params: { path: { project_id: mainProjectId } },
       body: { project: { name: "" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /projects/{project_id}.json returns 404", async () => {
-    const response = await client.DELETE("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: 999999 } },
+    const response = await client.DELETE("/projects/{project_id}.json", {
+      params: { path: { project_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /projects/{project_id}/close.json returns 404", async () => {
-    const response = await client.PUT("/projects/{project_id}/close.{format}", {
-      params: { path: { format: "json", project_id: 999999 } },
+    const response = await client.PUT("/projects/{project_id}/close.json", {
+      params: { path: { project_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /projects/{project_id}/reopen.json returns 404", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/reopen.{format}",
+      "/projects/{project_id}/reopen.json",
       {
-        params: { path: { format: "json", project_id: 999999 } },
+        params: { path: { project_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -399,9 +389,9 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/archive.json returns 404", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/archive.{format}",
+      "/projects/{project_id}/archive.json",
       {
-        params: { path: { format: "json", project_id: 999999 } },
+        params: { path: { project_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -409,9 +399,9 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/unarchive.json returns 404", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/unarchive.{format}",
+      "/projects/{project_id}/unarchive.json",
       {
-        params: { path: { format: "json", project_id: 999999 } },
+        params: { path: { project_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -419,36 +409,35 @@ describe("Projects", () => {
 
   test("PUT /projects/{project_id}/archive.json returns 422 when not archivable", async () => {
     const response = await client.PUT(
-      "/projects/{project_id}/archive.{format}",
+      "/projects/{project_id}/archive.json",
       {
-        params: { path: { format: "json", project_id: sharedProjectId } },
+        params: { path: { project_id: sharedProjectId } },
       }
     );
     assertStatus(422, response);
   });
 
   test("PATCH updates a project", async () => {
-    const params = { path: { format: "json" as const, project_id: mainProjectId } };
-    const updated = await client.PATCH("/projects/{project_id}.{format}", {
+    const params = { path: { project_id: mainProjectId } };
+    const updated = await client.PATCH("/projects/{project_id}.json", {
       params,
       body: { project: { name: "Project updated via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/projects/{project_id}.{format}", { params });
+    const current = await client.GET("/projects/{project_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.project.name, "Project updated via PATCH");
   });
 
 
   test("DELETE /projects/{project_id}.json", async () => {
-    const response = await client.DELETE("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: postProjectId } },
+    const response = await client.DELETE("/projects/{project_id}.json", {
+      params: { path: { project_id: postProjectId } },
     });
     assertStatus(204, response);
   });
   test("project creation can omit identifier when sequential identifiers are enabled", async () => {
-    const result = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const result = await client.POST("/projects.json", {
       body: { project: { name: "Generated identifier" } },
     });
     assertStatus(201, result);
@@ -458,8 +447,8 @@ describe("Projects", () => {
     } finally {
       assertStatus(
         204,
-        await client.DELETE("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: project.id } },
+        await client.DELETE("/projects/{project_id}.json", {
+          params: { path: { project_id: project.id } },
         })
       );
     }
@@ -467,34 +456,33 @@ describe("Projects", () => {
 
   test("POST archives, unarchives, closes, and reopens a project", async () => {
     const name = `project-state-alias-${Date.now()}`;
-    const created = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const created = await client.POST("/projects.json", {
       body: { project: { name, identifier: name } },
     });
     assertStatus(201, created);
-    const params = { path: { format: "json" as const, project_id: created.data!.project.id } };
+    const params = { path: { project_id: created.data!.project.id } };
     try {
       const transitions = [
         {
-          request: () => client.POST("/projects/{project_id}/close.{format}", { params }),
+          request: () => client.POST("/projects/{project_id}/close.json", { params }),
           status: 5,
         },
         {
-          request: () => client.POST("/projects/{project_id}/reopen.{format}", { params }),
+          request: () => client.POST("/projects/{project_id}/reopen.json", { params }),
           status: 1,
         },
         {
-          request: () => client.POST("/projects/{project_id}/archive.{format}", { params }),
+          request: () => client.POST("/projects/{project_id}/archive.json", { params }),
           status: 9,
         },
         {
-          request: () => client.POST("/projects/{project_id}/unarchive.{format}", { params }),
+          request: () => client.POST("/projects/{project_id}/unarchive.json", { params }),
           status: 1,
         },
       ];
       for (const transition of transitions) {
         assertStatus(204, await transition.request());
-        const current = await client.GET("/projects/{project_id}.{format}", { params });
+        const current = await client.GET("/projects/{project_id}.json", { params });
         if (transition.status === 9) {
           assertStatus(403, current);
         } else {
@@ -503,7 +491,7 @@ describe("Projects", () => {
         }
       }
     } finally {
-      assertStatus(204, await client.DELETE("/projects/{project_id}.{format}", { params }));
+      assertStatus(204, await client.DELETE("/projects/{project_id}.json", { params }));
     }
   });
 

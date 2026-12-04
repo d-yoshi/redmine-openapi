@@ -22,8 +22,7 @@ describe("Memberships", () => {
   let groupId: number;
 
   before(async () => {
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -39,8 +38,7 @@ describe("Memberships", () => {
     putUserId = await createTestUser("memputuser");
     groupUserId = await createTestUser("memgrpuser");
 
-    const groupResponse = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+    const groupResponse = await client.POST("/groups.json", {
       body: {
         group: { name: `mem-group-${Date.now()}`, user_ids: [groupUserId] },
       },
@@ -57,15 +55,15 @@ describe("Memberships", () => {
       },
       async () => {
         if (!groupId) return;
-        const response = await client.DELETE("/groups/{group_id}.{format}", {
-          params: { path: { format: "json", group_id: groupId } },
+        const response = await client.DELETE("/groups/{group_id}.json", {
+          params: { path: { group_id: groupId } },
         });
         assertStatus(204, response);
       },
       ...[userId, roleLessUserId, putUserId, groupUserId].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: id } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: id } },
         });
         assertStatus(204, response);
       }),
@@ -74,10 +72,10 @@ describe("Memberships", () => {
 
   test("POST /projects/{project_id}/memberships.json", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: {
           membership: {
@@ -93,10 +91,10 @@ describe("Memberships", () => {
 
   test("GET /memberships/{membership_id}.json", async () => {
     const response = await client.GET(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
         params: {
-          path: { format: "json", membership_id: membershipId },
+          path: { membership_id: membershipId },
         },
       }
     );
@@ -104,9 +102,7 @@ describe("Memberships", () => {
   });
 
   test("PUT /memberships/{membership_id}.json", async () => {
-    const rolesResponse = await client.GET("/roles.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const rolesResponse = await client.GET("/roles.json");
     assertStatus(200, rolesResponse);
     const currentRoleId = await someRoleId();
     const otherRole = rolesResponse.data!.roles.find(
@@ -115,10 +111,10 @@ describe("Memberships", () => {
     assert(otherRole, "Expected at least two givable roles to exist");
 
     const response = await client.PUT(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
         params: {
-          path: { format: "json", membership_id: membershipId },
+          path: { membership_id: membershipId },
         },
         body: {
           membership: {
@@ -130,9 +126,9 @@ describe("Memberships", () => {
     assertStatus(204, response);
 
     const getResponse = await client.GET(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: membershipId } },
+        params: { path: { membership_id: membershipId } },
       }
     );
     assertStatus(200, getResponse);
@@ -145,10 +141,10 @@ describe("Memberships", () => {
 
   test("GET /projects/{project_id}/memberships.json with pagination", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
           query: { offset: 0, limit: 25 },
         },
       }
@@ -158,18 +154,18 @@ describe("Memberships", () => {
 
   test("GET /projects/{project_id}/memberships.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
   });
 
   test("GET /users/{user_id}.json with include=memberships returns the membership", async () => {
-    const response = await client.GET("/users/{user_id}.{format}", {
+    const response = await client.GET("/users/{user_id}.json", {
       params: {
-        path: { format: "json", user_id: userId },
+        path: { user_id: userId },
         query: { include: ["memberships"] },
       },
     });
@@ -182,9 +178,9 @@ describe("Memberships", () => {
 
   test("POST /projects/{project_id}/memberships.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: {
           membership: { user_id: userId, role_ids: [await someRoleId()] },
         },
@@ -195,9 +191,9 @@ describe("Memberships", () => {
 
   test("POST /projects/{project_id}/memberships.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { membership: { user_id: roleLessUserId, role_ids: [] } },
       }
     );
@@ -206,9 +202,9 @@ describe("Memberships", () => {
 
   test("GET /memberships/{membership_id}.json returns 404", async () => {
     const response = await client.GET(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: 999999 } },
+        params: { path: { membership_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -216,9 +212,9 @@ describe("Memberships", () => {
 
   test("PUT /memberships/{membership_id}.json returns 404", async () => {
     const response = await client.PUT(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: 999999 } },
+        params: { path: { membership_id: 999999 } },
         body: { membership: { role_ids: [await someRoleId()] } },
       }
     );
@@ -229,9 +225,9 @@ describe("Memberships", () => {
     // Empty role_ids deletes the membership despite the 422 response, so use
     // a dedicated membership for this request.
     const createResponse = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: {
           membership: { user_id: putUserId, role_ids: [await someRoleId()] },
         },
@@ -241,18 +237,18 @@ describe("Memberships", () => {
     const putMembershipId = createResponse.data!.membership.id;
 
     const response = await client.PUT(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: putMembershipId } },
+        params: { path: { membership_id: putMembershipId } },
         body: { membership: { role_ids: [] } },
       }
     );
     assertStatus(422, response);
 
     const getResponse = await client.GET(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: putMembershipId } },
+        params: { path: { membership_id: putMembershipId } },
       }
     );
     assertStatus(404, getResponse);
@@ -260,9 +256,9 @@ describe("Memberships", () => {
 
   test("DELETE /memberships/{membership_id}.json returns 404", async () => {
     const response = await client.DELETE(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
-        params: { path: { format: "json", membership_id: 999999 } },
+        params: { path: { membership_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -270,9 +266,9 @@ describe("Memberships", () => {
 
   test("inherited membership roles survive empty updates and prevent direct deletion", async () => {
     const groupMembershipResponse = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: {
           membership: { user_id: groupId, role_ids: [await someRoleId()] },
         },
@@ -280,8 +276,8 @@ describe("Memberships", () => {
     );
     assertStatus(201, groupMembershipResponse);
 
-    const listResponse = await client.GET("/projects/{project_id}/memberships.{format}", {
-      params: { path: { format: "json", project_id: projectIdentifier } },
+    const listResponse = await client.GET("/projects/{project_id}/memberships.json", {
+      params: { path: { project_id: projectIdentifier } },
     });
     assertStatus(200, listResponse);
     const inheritedMembership = listResponse.data!.memberships.find(
@@ -289,41 +285,41 @@ describe("Memberships", () => {
     );
     assert(inheritedMembership, "Expected an inherited membership for the group user");
 
-    const updated = await client.PATCH("/memberships/{membership_id}.{format}", {
-      params: { path: { format: "json", membership_id: inheritedMembership.id } },
+    const updated = await client.PATCH("/memberships/{membership_id}.json", {
+      params: { path: { membership_id: inheritedMembership.id } },
       body: { membership: { role_ids: [] } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/memberships/{membership_id}.{format}", {
-      params: { path: { format: "json", membership_id: inheritedMembership.id } },
+    const current = await client.GET("/memberships/{membership_id}.json", {
+      params: { path: { membership_id: inheritedMembership.id } },
     });
     assertStatus(200, current);
     assert.deepEqual(current.data!.membership.roles, inheritedMembership.roles);
 
-    const response = await client.DELETE("/memberships/{membership_id}.{format}", {
+    const response = await client.DELETE("/memberships/{membership_id}.json", {
       params: {
-        path: { format: "json", membership_id: inheritedMembership.id },
+        path: { membership_id: inheritedMembership.id },
       },
     });
     assertStatus(422, response);
   });
 
   test("PATCH updates membership roles", async () => {
-    const params = { path: { format: "json" as const, membership_id: membershipId } };
-    const before = await client.GET("/memberships/{membership_id}.{format}", { params });
+    const params = { path: { membership_id: membershipId } };
+    const before = await client.GET("/memberships/{membership_id}.json", { params });
     assertStatus(200, before);
-    const roles = await client.GET("/roles.{format}", { params: { path: { format: "json" } } });
+    const roles = await client.GET("/roles.json");
     assertStatus(200, roles);
     const alternative = roles.data!.roles.find(
       (role) => !before.data!.membership.roles.some((current) => current.id === role.id)
     );
     assert(alternative, "Expected an alternative assignable role");
-    const updated = await client.PATCH("/memberships/{membership_id}.{format}", {
+    const updated = await client.PATCH("/memberships/{membership_id}.json", {
       params,
       body: { membership: { role_ids: [alternative.id] } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/memberships/{membership_id}.{format}", { params });
+    const current = await client.GET("/memberships/{membership_id}.json", { params });
     assertStatus(200, current);
     assert.deepEqual(
       current.data!.membership.roles.map((role) => role.id),
@@ -334,18 +330,18 @@ describe("Memberships", () => {
 
   test("DELETE /memberships/{membership_id}.json", async () => {
     const response = await client.DELETE(
-      "/memberships/{membership_id}.{format}",
+      "/memberships/{membership_id}.json",
       {
         params: {
-          path: { format: "json", membership_id: membershipId },
+          path: { membership_id: membershipId },
         },
       }
     );
     assertStatus(204, response);
   });
   test("built-in group memberships use distinct principal keys and can grant anonymous permissions", async () => {
-    const groups = await client.GET("/groups.{format}", {
-      params: { path: { format: "json" }, query: { builtin: "1" } },
+    const groups = await client.GET("/groups.json", {
+      params: { query: { builtin: "1" } },
     });
     assertStatus(200, groups);
     const anonymous = createTestClient(undefined, { anonymous: true });
@@ -354,33 +350,32 @@ describe("Memberships", () => {
       for (const builtin of ["anonymous", "non_member"]) {
         const group = groups.data!.groups.find((g) => g.builtin === builtin);
         assert(group);
-        const created = await client.POST("/projects/{project_id}/memberships.{format}", {
-          params: { path: { format: "json", project_id: projectId } },
+        const created = await client.POST("/projects/{project_id}/memberships.json", {
+          params: { path: { project_id: projectId } },
           body: { membership: { user_id: group.id, role_ids: [await someRoleId()] } },
         });
         assertStatus(201, created);
         memberships.push(created.data!.membership.id);
         const key = builtin === "anonymous" ? "group_anonymous" : "group_non_member";
         assert.equal(created.data!.membership[key]?.id, group.id);
-        const detail = await client.GET("/memberships/{membership_id}.{format}", {
-          params: { path: { format: "json", membership_id: created.data!.membership.id } },
+        const detail = await client.GET("/memberships/{membership_id}.json", {
+          params: { path: { membership_id: created.data!.membership.id } },
         });
         assertStatus(200, detail);
         assert.equal(detail.data!.membership[key]?.id, group.id);
       }
-      const list = await client.GET("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const list = await client.GET("/projects/{project_id}/memberships.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(200, list);
       for (const id of memberships) assert(list.data!.memberships.some((m) => m.id === id));
       assertStatus(
         200,
-        await anonymous.GET("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: projectId } },
+        await anonymous.GET("/projects/{project_id}.json", {
+          params: { path: { project_id: projectId } },
         })
       );
-      const issue = await anonymous.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const issue = await anonymous.POST("/issues.json", {
         body: { issue: { project_id: projectId, subject: "Anonymous permission fixture" } },
       });
       assertStatus(201, issue);
@@ -390,8 +385,8 @@ describe("Memberships", () => {
           (membership_id) => async () =>
             assertStatus(
               204,
-              await client.DELETE("/memberships/{membership_id}.{format}", {
-                params: { path: { format: "json", membership_id } },
+              await client.DELETE("/memberships/{membership_id}.json", {
+                params: { path: { membership_id } },
               })
             )
         )
@@ -403,14 +398,14 @@ describe("Memberships", () => {
     const ids: number[] = [];
     try {
       for (const name of ["member-batch-a", "member-batch-b"]) ids.push(await createTestUser(name));
-      const created = await client.POST("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const created = await client.POST("/projects/{project_id}/memberships.json", {
+        params: { path: { project_id: projectId } },
         body: { membership: { user_ids: ids, role_ids: [await someRoleId()] } },
       });
       assertStatus(201, created);
       assert.equal(created.data!.membership.user?.id, ids[0]);
-      const list = await client.GET("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const list = await client.GET("/projects/{project_id}/memberships.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(200, list);
       for (const id of ids) assert(list.data!.memberships.some((m) => m.user?.id === id));
@@ -420,8 +415,8 @@ describe("Memberships", () => {
           (user_id) => async () =>
             assertStatus(
               204,
-              await client.DELETE("/users/{user_id}.{format}", {
-                params: { path: { format: "json", user_id } },
+              await client.DELETE("/users/{user_id}.json", {
+                params: { path: { user_id } },
               })
             )
         )

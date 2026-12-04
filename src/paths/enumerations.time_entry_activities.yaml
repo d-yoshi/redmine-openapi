@@ -6,7 +6,6 @@ get:
   summary: List time entry activities
   operationId: getTimeEntryActivities
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   responses:
     200:

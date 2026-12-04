@@ -18,8 +18,7 @@ describe("Search", () => {
     token = `searchtoken${ts}`;
     secondToken = `searchother${ts}`;
 
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -32,8 +31,7 @@ describe("Search", () => {
     projectId = projectResponse.data!.project.id;
 
     const createIssue = async (subject: string, description = "") => {
-      const response = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/issues.json", {
         body: { issue: { project_id: projectId, subject, description } },
       });
       assertStatus(201, response);
@@ -58,17 +56,16 @@ describe("Search", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
   });
 
   test("GET /search.json", async () => {
-    const response = await client.GET("/search.{format}", {
+    const response = await client.GET("/search.json", {
       params: {
-        path: { format: "json" },
         query: { q: token },
       },
     });
@@ -82,9 +79,8 @@ describe("Search", () => {
       ["", [issueId, partialMatchId]],
       ["0", [issueId]],
     ] as const) {
-      const response = await client.GET("/search.{format}", {
+      const response = await client.GET("/search.json", {
         params: {
-          path: { format: "json" },
           query: { q: `${token} ${secondToken}`, titles_only: "1", all_words: allWords },
         },
       });
@@ -99,9 +95,8 @@ describe("Search", () => {
       ["", [issueId, partialMatchId, descriptionMatchId]],
       ["0", [issueId, partialMatchId]],
     ] as const) {
-      const response = await client.GET("/search.{format}", {
+      const response = await client.GET("/search.json", {
         params: {
-          path: { format: "json" },
           query: { q: token, titles_only: titlesOnly },
         },
       });
@@ -111,9 +106,8 @@ describe("Search", () => {
   });
 
   test("GET /search.json with all params", async () => {
-    const response = await client.GET("/search.{format}", {
+    const response = await client.GET("/search.json", {
       params: {
-        path: { format: "json" },
         query: {
           q: token,
           scope: "all",
@@ -139,10 +133,10 @@ describe("Search", () => {
 
   test("GET /projects/{project_id}/search.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/search.{format}",
+      "/projects/{project_id}/search.json",
       {
         params: {
-          path: { format: "json", project_id: "nonexistent-project" },
+          path: { project_id: "nonexistent-project" },
           query: { q: token },
         },
       }
@@ -152,10 +146,10 @@ describe("Search", () => {
 
   test("GET /projects/{project_id}/search.json with all params", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/search.{format}",
+      "/projects/{project_id}/search.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: {
             q: token,
             scope: "subprojects",
@@ -180,8 +174,8 @@ describe("Search", () => {
   });
   test("queries without searchable tokens have null total_count", async () => {
     for (const q of [undefined, "", "a", '""']) {
-      const result = await client.GET("/search.{format}", {
-        params: { path: { format: "json" }, query: { q } },
+      const result = await client.GET("/search.json", {
+        params: { query: { q } },
       });
       assertStatus(200, result);
       assert.deepEqual(result.data!.results, []);
@@ -191,34 +185,32 @@ describe("Search", () => {
 
   test("project search scopes can expand beyond the project in the path", async () => {
     const name = `outside${Date.now()}`;
-    const project = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const project = await client.POST("/projects.json", {
       body: { project: { name, identifier: name } },
     });
     assertStatus(201, project);
     const otherId = project.data!.project.id;
     try {
-      const issue = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const issue = await client.POST("/issues.json", {
         body: { issue: { project_id: otherId, subject: token } },
       });
       assertStatus(201, issue);
-      const local = await client.GET("/projects/{project_id}/search.{format}", {
-        params: { path: { format: "json", project_id: projectId }, query: { q: token, issues: 1 } },
+      const local = await client.GET("/projects/{project_id}/search.json", {
+        params: { path: { project_id: projectId }, query: { q: token, issues: 1 } },
       });
       assertStatus(200, local);
       assert(!local.data!.results.some((r) => r.id === issue.data!.issue.id));
-      const global = await client.GET("/projects/{project_id}/search.{format}", {
+      const global = await client.GET("/projects/{project_id}/search.json", {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: { q: token, issues: 1, scope: "all" },
         },
       });
       assertStatus(200, global);
       assert(global.data!.results.some((r) => r.id === issue.data!.issue.id));
-      const projects = await client.GET("/projects/{project_id}/search.{format}", {
+      const projects = await client.GET("/projects/{project_id}/search.json", {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: { q: name, projects: 1, scope: "all" },
         },
       });
@@ -227,8 +219,8 @@ describe("Search", () => {
     } finally {
       assertStatus(
         204,
-        await client.DELETE("/projects/{project_id}.{format}", {
-          params: { path: { format: "json", project_id: otherId } },
+        await client.DELETE("/projects/{project_id}.json", {
+          params: { path: { project_id: otherId } },
         })
       );
     }
@@ -238,8 +230,7 @@ describe("Search", () => {
     const metadata = `metadata${Date.now()}`;
     const bytes = `filebytes${Date.now()}`;
     const upload = await uploadFile(`${metadata}.txt`, bytes);
-    const issue = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issue = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -256,8 +247,8 @@ describe("Search", () => {
       [{ q: metadata, attachments: "only", titles_only: "1" }, true],
       [{ q: bytes, attachments: "1" }, false],
     ] as const) {
-      const result = await client.GET("/projects/{project_id}/search.{format}", {
-        params: { path: { format: "json", project_id: projectId }, query: { ...query, issues: 1 } },
+      const result = await client.GET("/projects/{project_id}/search.json", {
+        params: { path: { project_id: projectId }, query: { ...query, issues: 1 } },
       });
       assertStatus(200, result);
       assert.equal(

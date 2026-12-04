@@ -23,9 +23,7 @@ describe("Shared query parameters", () => {
   };
 
   before(async () => {
-    const customFields = await client.GET("/custom_fields.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const customFields = await client.GET("/custom_fields.json");
     assertStatus(200, customFields);
     for (const item of customFields.data!.custom_fields) fields.set(item.name, item.id);
     for (const type of [
@@ -35,8 +33,8 @@ describe("Shared query parameters", () => {
       "UserQuery",
       "ProjectAdminQuery",
     ] as const) {
-      const result = await client.GET("/queries.{format}", {
-        params: { path: { format: "json" }, query: { type } },
+      const result = await client.GET("/queries.json", {
+        params: { query: { type } },
       });
       assertStatus(200, result);
       const item = result.data!.queries.find(
@@ -46,8 +44,7 @@ describe("Shared query parameters", () => {
       queries.set(type, item.id);
     }
     for (const [index, value] of [marker, `${marker}other`].entries()) {
-      const project = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const project = await client.POST("/projects.json", {
         body: {
           project: {
             name: `${marker}-${index}`,
@@ -61,14 +58,13 @@ describe("Shared query parameters", () => {
       projectIds.push(project.data!.project.id);
       const userId = await createTestUser(`${marker}-${index}`);
       userIds.push(userId);
-      const user = await client.PUT("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: userId } },
+      const user = await client.PUT("/users/{user_id}.json", {
+        params: { path: { user_id: userId } },
         body: { user: { custom_fields: [{ id: field("CF User String"), value }] } },
       });
       assertStatus(204, user);
     }
-    const parent = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const parent = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectIds[0],
@@ -81,8 +77,7 @@ describe("Shared query parameters", () => {
     assertStatus(201, parent);
     assert.equal(parent.data!.issue.estimated_hours, 1.5);
     issueIds.push(parent.data!.issue.id);
-    const child = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const child = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectIds[0],
@@ -96,8 +91,7 @@ describe("Shared query parameters", () => {
     for (const [index, issueId] of issueIds.entries()) {
       const date = new Date();
       date.setUTCDate(date.getUTCDate() - index * 10);
-      const entry = await client.POST("/time_entries.{format}", {
-        params: { path: { format: "json" } },
+      const entry = await client.POST("/time_entries.json", {
         body: {
           time_entry: {
             issue_id: issueId,
@@ -121,8 +115,8 @@ describe("Shared query parameters", () => {
         (user_id) => async () =>
           assertStatus(
             204,
-            await client.DELETE("/users/{user_id}.{format}", {
-              params: { path: { format: "json", user_id } },
+            await client.DELETE("/users/{user_id}.json", {
+              params: { path: { user_id } },
             })
           )
       ),
@@ -130,9 +124,8 @@ describe("Shared query parameters", () => {
   );
 
   test("project and user custom-field filters select matching records", async () => {
-    const projects = await client.GET("/projects.{format}", {
+    const projects = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: { cf_x: { [`cf_${field("CF Project String")}`]: `=${marker}` }, sort: "name:desc" },
       },
     });
@@ -141,9 +134,8 @@ describe("Shared query parameters", () => {
       projects.data!.projects.map((p) => p.id),
       [projectIds[0]]
     );
-    const users = await client.GET("/users.{format}", {
+    const users = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { cf_x: { [`cf_${field("CF User String")}`]: `=${marker}` }, sort: "login:desc" },
       },
     });
@@ -155,9 +147,8 @@ describe("Shared query parameters", () => {
   });
 
   test("saved project, user and time queries accept a sort override", async () => {
-    const projects = await client.GET("/projects.{format}", {
+    const projects = await client.GET("/projects.json", {
       params: {
-        path: { format: "json" },
         query: {
           query_id: saved("ProjectQuery"),
           sort: "name:desc",
@@ -173,9 +164,8 @@ describe("Shared query parameters", () => {
       "Saved-query filters take precedence over shortcut filters"
     );
     assert(orderedProjects.indexOf(projectIds[1]) < orderedProjects.indexOf(projectIds[0]));
-    const users = await client.GET("/users.{format}", {
+    const users = await client.GET("/users.json", {
       params: {
-        path: { format: "json" },
         query: { query_id: saved("UserQuery"), sort: "login:desc" },
       },
     });
@@ -183,9 +173,8 @@ describe("Shared query parameters", () => {
     const orderedUsers = users.data!.users.map((u) => u.id);
     assert(orderedUsers.indexOf(userIds[1]) >= 0);
     assert(orderedUsers.indexOf(userIds[0]) > orderedUsers.indexOf(userIds[1]));
-    const entries = await client.GET("/time_entries.{format}", {
+    const entries = await client.GET("/time_entries.json", {
       params: {
-        path: { format: "json" },
         query: { query_id: saved("TimeEntryQuery"), sort: "spent_on:asc" },
       },
     });
@@ -197,9 +186,9 @@ describe("Shared query parameters", () => {
 
   test("saved time-entry queries ignore from and to", async () => {
     for (const dateFilter of [{ from: "2099-01-01" }, { to: "2000-01-01" }]) {
-      const result = await client.GET("/projects/{project_id}/time_entries.{format}", {
+      const result = await client.GET("/projects/{project_id}/time_entries.json", {
         params: {
-          path: { format: "json", project_id: projectIds[0] },
+          path: { project_id: projectIds[0] },
           query: { query_id: saved("TimeEntryQuery"), sort: "spent_on:asc", ...dateFilter },
         },
       });
@@ -209,16 +198,15 @@ describe("Shared query parameters", () => {
   });
 
   test("saved user queries still apply name and group_id", async (t) => {
-    const created = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+    const created = await client.POST("/groups.json", {
       body: { group: { name: marker, user_ids: [userIds[0]] } },
     });
     assertStatus(201, created);
     const groupId = created.data?.group.id;
     assert(groupId);
     t.after(async () => {
-      const deleted = await client.DELETE("/groups/{group_id}.{format}", {
-        params: { path: { format: "json", group_id: groupId } },
+      const deleted = await client.DELETE("/groups/{group_id}.json", {
+        params: { path: { group_id: groupId } },
       });
       assertStatus(204, deleted);
     });
@@ -228,8 +216,8 @@ describe("Shared query parameters", () => {
       { filter: { group_id: String(groupId) }, expected: userIds[0] },
     ];
     for (const { filter, expected } of cases) {
-      const result = await client.GET("/users.{format}", {
-        params: { path: { format: "json" }, query: { query_id: saved("UserQuery"), ...filter } },
+      const result = await client.GET("/users.json", {
+        params: { query: { query_id: saved("UserQuery"), ...filter } },
       });
       assertStatus(200, result);
       assert.deepEqual(result.data?.users.map((user) => user.id), [expected]);
@@ -237,9 +225,8 @@ describe("Shared query parameters", () => {
   });
 
   test("explicit filters encode operators and repeated values without the project shortcut", async () => {
-    const result = await client.GET("/issues.{format}", {
+    const result = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: {
           "f[]": ["project_id", "status_id"],
           op: { project_id: "=", status_id: "*" },
@@ -281,9 +268,8 @@ describe("Shared query parameters", () => {
       [{ cf_x: { [`cf_${field("CF TimeEntry String")}`]: `=${marker}` } }, [entryIds[0]]],
       [{ cf_x: { [`issue.cf_${field("CF String")}`]: `=${marker}` } }, [entryIds[0]]],
     ] as const) {
-      const result = await client.GET("/time_entries.{format}", {
+      const result = await client.GET("/time_entries.json", {
         params: {
-          path: { format: "json" },
           query: { project_id: String(projectIds[0]), sort: "spent_on:desc", ...query },
         },
       });
@@ -297,16 +283,16 @@ describe("Shared query parameters", () => {
 
   test("page computes an offset, while an explicit offset takes precedence", async () => {
     const base = { project_id: String(projectIds[0]), sort: "spent_on:desc", limit: 1 };
-    const page = await client.GET("/time_entries.{format}", {
-      params: { path: { format: "json" }, query: { ...base, page: 2 } },
+    const page = await client.GET("/time_entries.json", {
+      params: { query: { ...base, page: 2 } },
     });
     assertStatus(200, page);
     assert.deepEqual(
       page.data!.time_entries.map((e) => e.id),
       [entryIds[1]]
     );
-    const offset = await client.GET("/time_entries.{format}", {
-      params: { path: { format: "json" }, query: { ...base, page: 2, offset: 0 } },
+    const offset = await client.GET("/time_entries.json", {
+      params: { query: { ...base, page: 2, offset: 0 } },
     });
     assertStatus(200, offset);
     assert.deepEqual(
@@ -318,33 +304,33 @@ describe("Shared query parameters", () => {
   test("unknown projects and saved queries return their declared 404 representations", async () => {
     assertStatus(
       404,
-      await client.GET("/projects.{format}", {
-        params: { path: { format: "json" }, query: { query_id: 999999 } },
+      await client.GET("/projects.json", {
+        params: { query: { query_id: 999999 } },
       })
     );
     assertStatus(
       404,
-      await client.GET("/users.{format}", {
-        params: { path: { format: "json" }, query: { query_id: 999999 } },
+      await client.GET("/users.json", {
+        params: { query: { query_id: 999999 } },
       })
     );
     assertStatus(
       404,
-      await client.GET("/time_entries.{format}", {
-        params: { path: { format: "json" }, query: { project_id: "999999" } },
+      await client.GET("/time_entries.json", {
+        params: { query: { project_id: "999999" } },
       })
     );
     assertStatus(
       404,
-      await client.GET("/time_entries.{format}", {
-        params: { path: { format: "json" }, query: { query_id: 999999 } },
+      await client.GET("/time_entries.json", {
+        params: { query: { query_id: 999999 } },
       })
     );
     assertStatus(
       404,
-      await client.GET("/projects/{project_id}/time_entries.{format}", {
+      await client.GET("/projects/{project_id}/time_entries.json", {
         params: {
-          path: { format: "json", project_id: projectIds[0] },
+          path: { project_id: projectIds[0] },
           query: { query_id: 999999 },
         },
       })
@@ -352,13 +338,13 @@ describe("Shared query parameters", () => {
   });
 
   test("time-entry updates can clear comments and the optional issue reference", async () => {
-    const update = await client.PUT("/time_entries/{time_entry_id}.{format}", {
-      params: { path: { format: "json", time_entry_id: entryIds[0] } },
+    const update = await client.PUT("/time_entries/{time_entry_id}.json", {
+      params: { path: { time_entry_id: entryIds[0] } },
       body: { time_entry: { issue_id: null, comments: null } },
     });
     assertStatus(204, update);
-    const result = await client.GET("/time_entries/{time_entry_id}.{format}", {
-      params: { path: { format: "json", time_entry_id: entryIds[0] } },
+    const result = await client.GET("/time_entries/{time_entry_id}.json", {
+      params: { path: { time_entry_id: entryIds[0] } },
     });
     assertStatus(200, result);
     assert.equal(result.data!.time_entry.comments, null);
@@ -367,19 +353,17 @@ describe("Shared query parameters", () => {
 
   test("equals-prefixed text filters match a literal leading equals sign", async () => {
     const literal = `=${marker}`;
-    const issue = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issue = await client.POST("/issues.json", {
       body: { issue: { project_id: projectIds[0], subject: literal } },
     });
     assertStatus(201, issue);
-    const entry = await client.POST("/time_entries.{format}", {
-      params: { path: { format: "json" } },
+    const entry = await client.POST("/time_entries.json", {
       body: { time_entry: { issue_id: issue.data!.issue.id, hours: 1.5, comments: literal } },
     });
     assertStatus(201, entry);
     for (const query of [{ comments: literal }, { "issue.subject": literal }]) {
-      const result = await client.GET("/time_entries.{format}", {
-        params: { path: { format: "json" }, query: { project_id: String(projectIds[0]), ...query } },
+      const result = await client.GET("/time_entries.json", {
+        params: { query: { project_id: String(projectIds[0]), ...query } },
       });
       assertStatus(200, result);
       assert.deepEqual(result.data!.time_entries.map((item) => item.id), [entry.data!.time_entry.id]);

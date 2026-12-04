@@ -9,8 +9,7 @@ describe("News", () => {
   let newsId: number;
 
   before(async () => {
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -25,8 +24,8 @@ describe("News", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
@@ -35,10 +34,10 @@ describe("News", () => {
   test("POST /projects/{project_id}/news.json", async () => {
     const upload = await uploadFile("news-attachment.txt", "file content");
     const response = await client.POST(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: {
           news: {
@@ -60,10 +59,10 @@ describe("News", () => {
     assertStatus(204, response);
 
     const listResponse = await client.GET(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
       }
     );
@@ -74,9 +73,9 @@ describe("News", () => {
   });
 
   test("GET /news/{news_id}.json with all includes", async () => {
-    const response = await client.GET("/news/{news_id}.{format}", {
+    const response = await client.GET("/news/{news_id}.json", {
       params: {
-        path: { format: "json", news_id: newsId },
+        path: { news_id: newsId },
         query: {
           include: ["attachments", "comments"],
         },
@@ -92,18 +91,18 @@ describe("News", () => {
   });
 
   test("GET /news/{news_id}.json with include=comments returns the seeded comment", async () => {
-    const list = await client.GET("/projects/{project_id}/news.{format}", {
+    const list = await client.GET("/projects/{project_id}/news.json", {
       params: {
-        path: { format: "json", project_id: "news-comment-fixture" },
+        path: { project_id: "news-comment-fixture" },
       },
     });
     assertStatus(200, list);
     const news = list.data!.news.find((item) => item.title === "News with a comment");
     assert(news, "Expected the news comment fixture");
 
-    const response = await client.GET("/news/{news_id}.{format}", {
+    const response = await client.GET("/news/{news_id}.json", {
       params: {
-        path: { format: "json", news_id: news.id },
+        path: { news_id: news.id },
         query: { include: ["comments"] },
       },
     });
@@ -117,9 +116,9 @@ describe("News", () => {
 
   test("PUT /news/{news_id}.json", async () => {
     const upload = await uploadFile("news-update-attachment.txt", "updated");
-    const response = await client.PUT("/news/{news_id}.{format}", {
+    const response = await client.PUT("/news/{news_id}.json", {
       params: {
-        path: { format: "json", news_id: newsId },
+        path: { news_id: newsId },
       },
       body: {
         news: {
@@ -139,9 +138,9 @@ describe("News", () => {
     });
     assertStatus(204, response);
 
-    const readback = await client.GET("/news/{news_id}.{format}", {
+    const readback = await client.GET("/news/{news_id}.json", {
       params: {
-        path: { format: "json", news_id: newsId },
+        path: { news_id: newsId },
         query: { include: ["attachments"] },
       },
     });
@@ -155,39 +154,38 @@ describe("News", () => {
 
   test("empty summaries are present in news lists and omitted from details", async () => {
     const title = "news-with-empty-summary";
-    const create = await client.POST("/projects/{project_id}/news.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const create = await client.POST("/projects/{project_id}/news.json", {
+      params: { path: { project_id: projectId } },
       body: { news: { title, summary: "", description: "Empty summary fixture" } },
     });
     assertStatus(204, create);
 
-    const projectList = await client.GET("/projects/{project_id}/news.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const projectList = await client.GET("/projects/{project_id}/news.json", {
+      params: { path: { project_id: projectId } },
     });
     assertStatus(200, projectList);
     const news = projectList.data!.news.find((item) => item.title === title);
     assert(news, "Expected the news with an empty summary in the project's list");
     assert.strictEqual(news.summary, "");
 
-    const globalList = await client.GET("/news.{format}", {
-      params: { path: { format: "json" }, query: { limit: 100 } },
+    const globalList = await client.GET("/news.json", {
+      params: { query: { limit: 100 } },
     });
     assertStatus(200, globalList);
     const globalNews = globalList.data!.news.find((item) => item.id === news.id);
     assert(globalNews, "Expected the news with an empty summary in the global list");
     assert.strictEqual(globalNews.summary, "");
 
-    const detail = await client.GET("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: news.id } },
+    const detail = await client.GET("/news/{news_id}.json", {
+      params: { path: { news_id: news.id } },
     });
     assertStatus(200, detail);
     assert(!Object.hasOwn(detail.data!.news, "summary"), "Expected a blank summary to be omitted");
   });
 
   test("GET /news.json with pagination", async () => {
-    const response = await client.GET("/news.{format}", {
+    const response = await client.GET("/news.json", {
       params: {
-        path: { format: "json" },
         query: { offset: 0, limit: 25 },
       },
     });
@@ -196,10 +194,10 @@ describe("News", () => {
 
   test("GET /projects/{project_id}/news.json with pagination", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
           query: { offset: 0, limit: 25 },
         },
       }
@@ -209,9 +207,9 @@ describe("News", () => {
 
   test("POST /projects/{project_id}/news.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { news: { title: "missing", description: "missing" } },
       }
     );
@@ -220,9 +218,9 @@ describe("News", () => {
 
   test("POST /projects/{project_id}/news.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { news: { title: "", description: "no title" } },
       }
     );
@@ -231,59 +229,59 @@ describe("News", () => {
 
   test("GET /projects/{project_id}/news.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/news.{format}",
+      "/projects/{project_id}/news.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
   });
 
   test("GET /news/{news_id}.json returns 404", async () => {
-    const response = await client.GET("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: 999999 } },
+    const response = await client.GET("/news/{news_id}.json", {
+      params: { path: { news_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /news/{news_id}.json returns 404", async () => {
-    const response = await client.PUT("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: 999999 } },
+    const response = await client.PUT("/news/{news_id}.json", {
+      params: { path: { news_id: 999999 } },
       body: { news: { title: "missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /news/{news_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: newsId } },
+    const response = await client.PUT("/news/{news_id}.json", {
+      params: { path: { news_id: newsId } },
       body: { news: { title: "" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /news/{news_id}.json returns 404", async () => {
-    const response = await client.DELETE("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: 999999 } },
+    const response = await client.DELETE("/news/{news_id}.json", {
+      params: { path: { news_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("cleared news summaries are null in lists and omitted from details", async () => {
-    const update = await client.PUT("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: newsId } },
+    const update = await client.PUT("/news/{news_id}.json", {
+      params: { path: { news_id: newsId } },
       body: { news: { summary: null } },
     });
     assertStatus(204, update);
-    const list = await client.GET("/news.{format}", {
-      params: { path: { format: "json" }, query: { project_id: projectId } },
+    const list = await client.GET("/news.json", {
+      params: { query: { project_id: projectId } },
     });
     assertStatus(200, list);
     const item = list.data!.news.find((n) => n.id === newsId);
     assert(item);
     assert.equal(item.summary, null);
-    const detail = await client.GET("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: newsId } },
+    const detail = await client.GET("/news/{news_id}.json", {
+      params: { path: { news_id: newsId } },
     });
     assertStatus(200, detail);
     assert(!Object.hasOwn(detail.data!.news, "summary"));
@@ -292,29 +290,29 @@ describe("News", () => {
   test("news project filtering returns 404 for an unknown project", async () => {
     assertStatus(
       404,
-      await client.GET("/news.{format}", {
-        params: { path: { format: "json" }, query: { project_id: 999999 } },
+      await client.GET("/news.json", {
+        params: { query: { project_id: 999999 } },
       })
     );
   });
 
   test("PATCH updates a news item", async () => {
-    const params = { path: { format: "json" as const, news_id: newsId } };
-    const updated = await client.PATCH("/news/{news_id}.{format}", {
+    const params = { path: { news_id: newsId } };
+    const updated = await client.PATCH("/news/{news_id}.json", {
       params,
       body: { news: { title: "News via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/news/{news_id}.{format}", { params });
+    const current = await client.GET("/news/{news_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.news.title, "News via PATCH");
   });
 
 
   test("DELETE /news/{news_id}.json", async () => {
-    const response = await client.DELETE("/news/{news_id}.{format}", {
+    const response = await client.DELETE("/news/{news_id}.json", {
       params: {
-        path: { format: "json", news_id: newsId },
+        path: { news_id: newsId },
       },
     });
     assertStatus(204, response);

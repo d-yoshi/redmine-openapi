@@ -23,15 +23,14 @@ describe("Membership visibility", () => {
   before(async () => {
     viewerId = await createTestUser("memberships-vis-viewer");
     memberId = await createTestUser("memberships-vis-member");
-    const viewerResponse = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: viewerId } },
+    const viewerResponse = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: viewerId } },
     });
     assertStatus(200, viewerResponse);
     viewerLogin = viewerResponse.data!.user.login;
 
     const roleId = await visibilityRoleId();
-    const groupResponse = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+    const groupResponse = await client.POST("/groups.json", {
       body: {
         group: {
           name: `memberships-visibility-${Date.now()}`,
@@ -44,8 +43,7 @@ describe("Membership visibility", () => {
 
     const prefix = `memberships-visibility-${Date.now()}`;
     for (const name of ["visible", "closed", "private", "archived"]) {
-      const projectResponse = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const projectResponse = await client.POST("/projects.json", {
         body: {
           project: {
             name: `${prefix}-${name}`,
@@ -62,9 +60,9 @@ describe("Membership visibility", () => {
       if (name === "private") privateProjectId = projectId;
 
       const groupMembership = await client.POST(
-        "/projects/{project_id}/memberships.{format}",
+        "/projects/{project_id}/memberships.json",
         {
-          params: { path: { format: "json", project_id: projectId } },
+          params: { path: { project_id: projectId } },
           body: {
             membership: { user_id: groupId, role_ids: [roleId] },
           },
@@ -74,9 +72,9 @@ describe("Membership visibility", () => {
 
       if (name !== "private") {
         const viewerMembership = await client.POST(
-          "/projects/{project_id}/memberships.{format}",
+          "/projects/{project_id}/memberships.json",
           {
-            params: { path: { format: "json", project_id: projectId } },
+            params: { path: { project_id: projectId } },
             body: {
               membership: { user_id: viewerId, role_ids: [roleId] },
             },
@@ -88,14 +86,14 @@ describe("Membership visibility", () => {
       if (name === "closed" || name === "archived") {
         const stateResponse = await client.PUT(
           name === "closed"
-            ? "/projects/{project_id}/close.{format}"
-            : "/projects/{project_id}/archive.{format}",
-          { params: { path: { format: "json", project_id: projectId } } }
+            ? "/projects/{project_id}/close.json"
+            : "/projects/{project_id}/archive.json",
+          { params: { path: { project_id: projectId } } }
         );
         assertStatus(204, stateResponse);
         if (name === "closed") {
-          const readback = await client.GET("/projects/{project_id}.{format}", {
-            params: { path: { format: "json", project_id: projectId } },
+          const readback = await client.GET("/projects/{project_id}.json", {
+            params: { path: { project_id: projectId } },
           });
           assertStatus(200, readback);
           assert.strictEqual(
@@ -113,15 +111,15 @@ describe("Membership visibility", () => {
       ...[...projectIds].reverse().map((id) => () => deleteTestProject(id)),
       async () => {
         if (!groupId) return;
-        const response = await client.DELETE("/groups/{group_id}.{format}", {
-          params: { path: { format: "json", group_id: groupId } },
+        const response = await client.DELETE("/groups/{group_id}.json", {
+          params: { path: { group_id: groupId } },
         });
         assertStatus(204, response);
       },
       ...[viewerId, memberId].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: id } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: id } },
         });
         assertStatus(204, response);
       }),
@@ -130,9 +128,9 @@ describe("Membership visibility", () => {
 
   test("group memberships exclude invisible and archived projects but include closed projects", async () => {
     for (const login of [undefined, viewerLogin]) {
-      const response = await client.GET("/groups/{group_id}.{format}", {
+      const response = await client.GET("/groups/{group_id}.json", {
         params: {
-          path: { format: "json", group_id: groupId },
+          path: { group_id: groupId },
           header: { "X-Redmine-Switch-User": login },
           query: { include: ["memberships"] },
         },
@@ -151,9 +149,9 @@ describe("Membership visibility", () => {
 
   test("user memberships exclude invisible and archived projects but include closed projects", async () => {
     for (const login of [undefined, viewerLogin]) {
-      const response = await client.GET("/users/{user_id}.{format}", {
+      const response = await client.GET("/users/{user_id}.json", {
         params: {
-          path: { format: "json", user_id: memberId },
+          path: { user_id: memberId },
           header: { "X-Redmine-Switch-User": login },
           query: { include: ["memberships"] },
         },
@@ -171,9 +169,8 @@ describe("Membership visibility", () => {
   });
 
   test("current user memberships exclude archived projects but include closed projects", async () => {
-    const response = await client.GET("/users/current.{format}", {
+    const response = await client.GET("/users/current.json", {
       params: {
-        path: { format: "json" },
         header: { "X-Redmine-Switch-User": viewerLogin },
         query: { include: ["memberships"] },
       },

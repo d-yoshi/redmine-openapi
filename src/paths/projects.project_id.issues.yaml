@@ -6,7 +6,6 @@ get:
   summary: List issues by project
   operationId: getIssuesByProject
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/query/offset.yaml
     - $ref: ../components/parameters/query/limit.yaml
@@ -468,7 +467,6 @@ post:
   summary: Create issue under project
   operationId: createIssueUnderProject
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - $ref: ../components/parameters/query/issue_create_include.yaml

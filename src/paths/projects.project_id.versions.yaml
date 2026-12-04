@@ -6,7 +6,6 @@ get:
   summary: List versions by project
   operationId: getVersionsByProject
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/query/nometa.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
@@ -40,7 +39,6 @@ post:
   summary: Create version
   operationId: createVersion
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   requestBody:

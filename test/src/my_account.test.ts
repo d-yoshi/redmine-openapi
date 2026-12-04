@@ -16,15 +16,13 @@ describe("My Account", () => {
 
   before(async () => {
     accountId = await createTestUser("my-account", { admin: true });
-    const userResponse = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: accountId } },
+    const userResponse = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: accountId } },
     });
     assertStatus(200, userResponse);
     accountClient = createTestClient(userResponse.data!.user.login);
 
-    const response = await accountClient.GET("/my/account.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const response = await accountClient.GET("/my/account.json");
     assertStatus(200, response);
     const user = response.data!.user;
     assert.strictEqual(user.id, accountId);
@@ -38,23 +36,20 @@ describe("My Account", () => {
 
   after(async () => {
     if (!accountId) return;
-    const response = await client.DELETE("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: accountId } },
+    const response = await client.DELETE("/users/{user_id}.json", {
+      params: { path: { user_id: accountId } },
     });
     assertStatus(204, response);
   });
 
   test("GET /my/account.json", async () => {
-    const response = await accountClient.GET("/my/account.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const response = await accountClient.GET("/my/account.json");
     assertStatus(200, response);
     assert.strictEqual(response.data!.user.id, accountId);
   });
 
   test("PUT /my/account.json", async () => {
-    const response = await accountClient.PUT("/my/account.{format}", {
-      params: { path: { format: "json" } },
+    const response = await accountClient.PUT("/my/account.json", {
       body: {
         user: {
           login: original.login,
@@ -92,9 +87,7 @@ describe("My Account", () => {
     });
     assertStatus(204, response);
 
-    const verifyResponse = await accountClient.GET("/my/account.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const verifyResponse = await accountClient.GET("/my/account.json");
     assertStatus(200, verifyResponse);
     assert.strictEqual(
       verifyResponse.data!.user.firstname,
@@ -104,8 +97,7 @@ describe("My Account", () => {
   });
 
   test("PUT /my/account.json returns 422 for invalid data", async () => {
-    const response = await accountClient.PUT("/my/account.{format}", {
-      params: { path: { format: "json" } },
+    const response = await accountClient.PUT("/my/account.json", {
       body: { user: { mail: "not-an-email" } },
     });
     assertStatus(422, response);

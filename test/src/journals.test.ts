@@ -9,9 +9,9 @@ describe("Journals", () => {
   let journalId: number;
 
   const readJournals = async (api = client) => {
-    const response = await api.GET("/issues/{issue_id}.{format}", {
+    const response = await api.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: { include: ["journals"] },
       },
     });
@@ -25,8 +25,8 @@ describe("Journals", () => {
 
   const addNote = async (notes: string) => {
     const existing = await journalIds();
-    const putResponse = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const putResponse = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: { issue: { notes } },
     });
     assertStatus(204, putResponse);
@@ -38,8 +38,7 @@ describe("Journals", () => {
 
   before(async () => {
     const projectName = `journal-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: { name: projectName, identifier: projectName },
       },
@@ -47,8 +46,7 @@ describe("Journals", () => {
     assertStatus(201, projectResponse);
     projectId = projectResponse.data!.project.id;
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: { project_id: projectId, subject: "journal-test" },
       },
@@ -61,16 +59,16 @@ describe("Journals", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
   });
 
   test("include=journals returns property change details", async () => {
-    const update = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const update = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: { issue: { subject: "journal-test-updated" } },
     });
     assertStatus(204, update);
@@ -84,16 +82,15 @@ describe("Journals", () => {
   });
 
   test("include=journals returns subtask IDs in the parent's change details", async () => {
-    const child = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const child = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "Subtask", parent_issue_id: issueId } },
     });
     assertStatus(201, child);
     const issue = child.data?.issue;
     assert(issue);
 
-    const update = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issue.id } },
+    const update = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issue.id } },
       body: { issue: { parent_issue_id: null } },
     });
     assertStatus(204, update);
@@ -113,8 +110,8 @@ describe("Journals", () => {
   });
 
   test("PUT /journals/{journal_id}.json", async () => {
-    const response = await client.PUT("/journals/{journal_id}.{format}", {
-      params: { path: { format: "json", journal_id: journalId } },
+    const response = await client.PUT("/journals/{journal_id}.json", {
+      params: { path: { journal_id: journalId } },
       body: {
         journal: {
           notes: "updated note",
@@ -124,9 +121,9 @@ describe("Journals", () => {
     });
     assertStatus(204, response);
 
-    const getResponse = await client.GET("/issues/{issue_id}.{format}", {
+    const getResponse = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: { include: ["journals"] },
       },
     });
@@ -142,8 +139,8 @@ describe("Journals", () => {
   test("PUT /journals/{journal_id}.json with empty notes hides the journal", async () => {
     const emptiedJournalId = await addNote("note to be emptied");
 
-    const response = await client.PUT("/journals/{journal_id}.{format}", {
-      params: { path: { format: "json", journal_id: emptiedJournalId } },
+    const response = await client.PUT("/journals/{journal_id}.json", {
+      params: { path: { journal_id: emptiedJournalId } },
       body: { journal: { notes: "" } },
     });
     assertStatus(204, response);
@@ -153,8 +150,8 @@ describe("Journals", () => {
       "Expected the emptied journal to be omitted from include=journals"
     );
 
-    const refillResponse = await client.PUT("/journals/{journal_id}.{format}", {
-      params: { path: { format: "json", journal_id: emptiedJournalId } },
+    const refillResponse = await client.PUT("/journals/{journal_id}.json", {
+      params: { path: { journal_id: emptiedJournalId } },
       body: { journal: { notes: "refilled note" } },
     });
     assertStatus(204, refillResponse);
@@ -166,8 +163,8 @@ describe("Journals", () => {
   });
 
   test("PUT /journals/{journal_id}.json returns 404", async () => {
-    const response = await client.PUT("/journals/{journal_id}.{format}", {
-      params: { path: { format: "json", journal_id: 999999 } },
+    const response = await client.PUT("/journals/{journal_id}.json", {
+      params: { path: { journal_id: 999999 } },
       body: { journal: { notes: "missing" } },
     });
     assertStatus(404, response);
@@ -176,24 +173,24 @@ describe("Journals", () => {
   test("private_notes is ignored without the Set notes as private permission", async () => {
     const userId = await createTestUser("public-note-author");
     try {
-      const user = await client.GET("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: userId } },
+      const user = await client.GET("/users/{user_id}.json", {
+        params: { path: { user_id: userId } },
       });
       assertStatus(200, user);
-      const member = await client.POST("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const member = await client.POST("/projects/{project_id}/memberships.json", {
+        params: { path: { project_id: projectId } },
         body: { membership: { user_id: userId, role_ids: [await fixtureRoleId("API note author")] } },
       });
       assertStatus(201, member);
       const header = { "X-Redmine-Switch-User": user.data!.user.login };
       const notes = "Notes without permission to mark them private";
-      assertStatus(204, await client.PUT("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId }, header },
+      assertStatus(204, await client.PUT("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId }, header },
         body: { issue: { notes, private_notes: true } },
       }));
       const readNote = async () => {
-        const result = await client.GET("/issues/{issue_id}.{format}", {
-          params: { path: { format: "json", issue_id: issueId }, query: { include: ["journals"] } },
+        const result = await client.GET("/issues/{issue_id}.json", {
+          params: { path: { issue_id: issueId }, query: { include: ["journals"] } },
         });
         assertStatus(200, result);
         const note = result.data!.issue.journals?.find((item) => item.notes === notes);
@@ -202,21 +199,21 @@ describe("Journals", () => {
         return note.id;
       };
       const id = await readNote();
-      assertStatus(204, await client.PATCH("/journals/{journal_id}.{format}", {
-        params: { path: { format: "json", journal_id: id }, header },
+      assertStatus(204, await client.PATCH("/journals/{journal_id}.json", {
+        params: { path: { journal_id: id }, header },
         body: { journal: { private_notes: true } },
       }));
       await readNote();
     } finally {
-      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: userId } },
+      assertStatus(204, await client.DELETE("/users/{user_id}.json", {
+        params: { path: { user_id: userId } },
       }));
     }
   });
   test("include=journals keeps visible changes and omits private notes the user cannot see", async (t) => {
     const ids = await journalIds();
-    const update = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const update = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: {
         issue: {
           subject: "Property change with private notes",
@@ -234,17 +231,17 @@ describe("Journals", () => {
 
     const userId = await createTestUser("journal-viewer");
     t.after(async () => {
-      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
-        params: { path: { format: "json", user_id: userId } },
+      assertStatus(204, await client.DELETE("/users/{user_id}.json", {
+        params: { path: { user_id: userId } },
       }));
     });
-    const user = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const user = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
     });
     assertStatus(200, user);
     assert(user.data);
-    assertStatus(201, await client.POST("/projects/{project_id}/memberships.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    assertStatus(201, await client.POST("/projects/{project_id}/memberships.json", {
+      params: { path: { project_id: projectId } },
       body: { membership: { user_id: userId, role_ids: [await visibilityRoleId()] } },
     }));
     const visible = await readJournals(createTestClient(user.data.user.login));
@@ -254,13 +251,13 @@ describe("Journals", () => {
 
   test("PATCH updates journal notes", async () => {
     const id = await addNote("Notes before PATCH");
-    const updated = await client.PATCH("/journals/{journal_id}.{format}", {
-      params: { path: { format: "json", journal_id: id } },
+    const updated = await client.PATCH("/journals/{journal_id}.json", {
+      params: { path: { journal_id: id } },
       body: { journal: { notes: "Notes after PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId }, query: { include: ["journals"] } },
+    const current = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId }, query: { include: ["journals"] } },
     });
     assertStatus(200, current);
     assert.equal(

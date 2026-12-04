@@ -8,9 +8,9 @@ describe("Watchers", () => {
   let issueId: number;
 
   const watcherIds = async (targetIssueId = issueId) => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: targetIssueId },
+        path: { issue_id: targetIssueId },
         query: { include: ["watchers"] },
       },
     });
@@ -22,8 +22,7 @@ describe("Watchers", () => {
 
   before(async () => {
     const projectName = `watcher-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: { name: projectName, identifier: projectName },
       },
@@ -31,8 +30,7 @@ describe("Watchers", () => {
     assertStatus(201, projectResponse);
     projectId = projectResponse.data!.project.id;
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: { project_id: projectId, subject: "watcher-test" },
       },
@@ -42,11 +40,10 @@ describe("Watchers", () => {
 
     // Account preferences can add the author as a watcher automatically.
     const resetResponse = await client.DELETE(
-      "/issues/{issue_id}/watchers/{user_id}.{format}",
+      "/issues/{issue_id}/watchers/{user_id}.json",
       {
         params: {
           path: {
-            format: "json",
             issue_id: issueId,
             user_id: await currentUserId(),
           },
@@ -58,8 +55,8 @@ describe("Watchers", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
@@ -73,9 +70,9 @@ describe("Watchers", () => {
     );
 
     const response = await client.POST(
-      "/issues/{issue_id}/watchers.{format}",
+      "/issues/{issue_id}/watchers.json",
       {
-        params: { path: { format: "json", issue_id: issueId } },
+        params: { path: { issue_id: issueId } },
         body: { user_id: userId },
       }
     );
@@ -89,10 +86,10 @@ describe("Watchers", () => {
   test("DELETE /issues/{issue_id}/watchers/{user_id}.json", async () => {
     const userId = await currentUserId();
     const response = await client.DELETE(
-      "/issues/{issue_id}/watchers/{user_id}.{format}",
+      "/issues/{issue_id}/watchers/{user_id}.json",
       {
         params: {
-          path: { format: "json", issue_id: issueId, user_id: userId },
+          path: { issue_id: issueId, user_id: userId },
         },
       }
     );
@@ -104,8 +101,7 @@ describe("Watchers", () => {
   });
 
   test("issue and generic watcher routes accept regular group IDs", async () => {
-    const created = await client.POST("/groups.{format}", {
-      params: { path: { format: "json" } },
+    const created = await client.POST("/groups.json", {
       body: { group: { name: `group-watcher-${Date.now()}` } },
     });
     assertStatus(201, created);
@@ -113,17 +109,16 @@ describe("Watchers", () => {
     const userId = await currentUserId();
     try {
       assert(!(await watcherIds()).includes(userId));
-      const added = await client.POST("/issues/{issue_id}/watchers.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      const added = await client.POST("/issues/{issue_id}/watchers.json", {
+        params: { path: { issue_id: issueId } },
         body: { watcher: { user_ids: [groupId, userId] } },
       });
       assertStatus(204, added);
       const addedIds = await watcherIds();
       assert(addedIds.includes(groupId));
       assert(addedIds.includes(userId));
-      const removed = await client.DELETE("/watchers.{format}", {
+      const removed = await client.DELETE("/watchers.json", {
         params: {
-          path: { format: "json" },
           query: { object_type: "issue", "object_id[]": [issueId], user_id: groupId },
         },
         querySerializer: serializeRepeatedArrays,
@@ -131,17 +126,17 @@ describe("Watchers", () => {
       assertStatus(204, removed);
       assert(!(await watcherIds()).includes(groupId));
     } finally {
-      assertStatus(204, await client.DELETE("/groups/{group_id}.{format}", {
-        params: { path: { format: "json", group_id: groupId } },
+      assertStatus(204, await client.DELETE("/groups/{group_id}.json", {
+        params: { path: { group_id: groupId } },
       }));
     }
   });
 
   test("POST /issues/{issue_id}/watchers.json returns 403 for nonexistent issue", async () => {
     const response = await client.POST(
-      "/issues/{issue_id}/watchers.{format}",
+      "/issues/{issue_id}/watchers.json",
       {
-        params: { path: { format: "json", issue_id: 999999 } },
+        params: { path: { issue_id: 999999 } },
         body: { user_id: await currentUserId() },
       }
     );
@@ -150,31 +145,29 @@ describe("Watchers", () => {
 
   test("DELETE /issues/{issue_id}/watchers/{user_id}.json returns 404 for nonexistent user", async () => {
     const response = await client.DELETE(
-      "/issues/{issue_id}/watchers/{user_id}.{format}",
+      "/issues/{issue_id}/watchers/{user_id}.json",
       {
         params: {
-          path: { format: "json", issue_id: issueId, user_id: 999999 },
+          path: { issue_id: issueId, user_id: 999999 },
         },
       }
     );
     assertStatus(404, response);
   });
   test("generic watcher routes accept resource arrays and can remove the added watcher", async () => {
-    const second = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const second = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "Second watched issue" } },
     });
     assertStatus(201, second);
     const secondId = second.data!.issue.id;
     const userId = await currentUserId();
     for (const targetId of [issueId, secondId]) {
-      assertStatus(204, await client.DELETE("/issues/{issue_id}/watchers/{user_id}.{format}", {
-        params: { path: { format: "json", issue_id: targetId, user_id: userId } },
+      assertStatus(204, await client.DELETE("/issues/{issue_id}/watchers/{user_id}.json", {
+        params: { path: { issue_id: targetId, user_id: userId } },
       }));
       assert(!(await watcherIds(targetId)).includes(userId));
     }
-    const added = await client.POST("/watchers.{format}", {
-      params: { path: { format: "json" } },
+    const added = await client.POST("/watchers.json", {
       body: {
         object_type: "issue",
         object_id: [issueId, secondId],
@@ -184,9 +177,8 @@ describe("Watchers", () => {
     assertStatus(204, added);
     assert((await watcherIds()).includes(userId));
     assert((await watcherIds(secondId)).includes(userId));
-    const removed = await client.DELETE("/watchers.{format}", {
+    const removed = await client.DELETE("/watchers.json", {
       params: {
-        path: { format: "json" },
         query: { object_type: "issue", "object_id[]": [issueId, secondId], user_id: userId },
       },
       querySerializer: serializeRepeatedArrays,
@@ -197,9 +189,8 @@ describe("Watchers", () => {
   });
 
   test("generic watcher deletion returns 404 for an unknown user", async () => {
-    const result = await client.DELETE("/watchers.{format}", {
+    const result = await client.DELETE("/watchers.json", {
       params: {
-        path: { format: "json" },
         query: { object_type: "issue", "object_id[]": [issueId], user_id: 999999 },
       },
     });

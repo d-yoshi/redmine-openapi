@@ -10,14 +10,14 @@ describe("Authentication", () => {
   let apiKey: string;
 
   before(async () => {
-    const users = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { login } },
+    const users = await client.GET("/users.json", {
+      params: { query: { login } },
     });
     assertStatus(200, users);
     assert.equal(users.data!.users.length, 1);
     userId = users.data!.users[0].id;
-    const user = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const user = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
     });
     assertStatus(200, user);
     assert.equal(user.data!.user.twofa_scheme, "totp");
@@ -40,8 +40,7 @@ describe("Authentication", () => {
     },
   ]) {
     test(`public tracker metadata is available ${name}`, async () => {
-      const result = await requestClient.GET("/trackers.{format}", {
-        params: { path: { format: "json" } },
+      const result = await requestClient.GET("/trackers.json", {
         headers,
       });
       assertStatus(200, result);
@@ -52,15 +51,13 @@ describe("Authentication", () => {
   test("two-factor accounts reject password-based Basic but accept their API key", async () => {
     const password = process.env.REDMINE_ADMIN_PASSWORD;
     assert(password, "Expected the test runner's fixture password");
-    const denied = await requestClient.GET("/users/current.{format}", {
-      params: { path: { format: "json" } },
+    const denied = await requestClient.GET("/users/current.json", {
       headers: {
         Authorization: `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`,
       },
     });
     assertStatus(401, denied);
-    const allowed = await requestClient.GET("/users/current.{format}", {
-      params: { path: { format: "json" } },
+    const allowed = await requestClient.GET("/users/current.json", {
       headers: { "X-Redmine-API-Key": apiKey },
     });
     assertStatus(200, allowed);

@@ -24,8 +24,7 @@ describe("Issue filter representations", () => {
 
   before(async () => {
     const name = `issue-filters-${Date.now()}`;
-    const project = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const project = await client.POST("/projects.json", {
       body: { project: { name, identifier: name, enabled_module_names: ["issue_tracking", "time_tracking"] } },
     });
     assertStatus(201, project);
@@ -34,25 +33,21 @@ describe("Issue filter representations", () => {
     userId = await currentUserId();
     otherUserId = await createTestUser("filter-assignee");
     for (const memberId of [userId, otherUserId]) {
-      const membership = await client.POST("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const membership = await client.POST("/projects/{project_id}/memberships.json", {
+        params: { path: { project_id: projectId } },
         body: { membership: { user_id: memberId, role_ids: [await someRoleId()] } },
       });
       assertStatus(201, membership);
     }
 
-    const customFields = await client.GET("/custom_fields.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const customFields = await client.GET("/custom_fields.json");
     assertStatus(200, customFields);
     const customField = customFields.data!.custom_fields.find((cf) => cf.name === "CF String");
     assert(customField, "Expected the seeded 'CF String' custom field");
     assert.strictEqual(customField.is_filter, true);
     cfId = customField.id;
 
-    const activities = await client.GET("/enumerations/time_entry_activities.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const activities = await client.GET("/enumerations/time_entry_activities.json");
     assertStatus(200, activities);
     const activity = activities.data!.time_entry_activities[0];
     assert(activity, "Expected at least one time entry activity");
@@ -62,8 +57,7 @@ describe("Issue filter representations", () => {
       ["dated", "2024-02-01", otherUserId, 2.5],
       ["empty", null, undefined, undefined],
     ] as const) {
-      const response = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -80,8 +74,7 @@ describe("Issue filter representations", () => {
       if (subject === "dated") datedId = response.data!.issue.id;
       if (subject === "empty") emptyId = response.data!.issue.id;
       if (estimatedHours !== undefined) {
-        const timeEntry = await client.POST("/time_entries.{format}", {
-          params: { path: { format: "json" } },
+        const timeEntry = await client.POST("/time_entries.json", {
           body: {
             time_entry: {
               issue_id: response.data!.issue.id,
@@ -104,8 +97,8 @@ describe("Issue filter representations", () => {
       },
       async () => {
         if (!otherUserId) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: otherUserId } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: otherUserId } },
         });
         assertStatus(204, response);
       },
@@ -188,11 +181,11 @@ describe("Issue filter representations", () => {
           ...example.query(),
         };
         const response = scoped
-          ? await client.GET("/projects/{project_id}/issues.{format}", {
-              params: { path: { format: "json", project_id: projectId }, query },
+          ? await client.GET("/projects/{project_id}/issues.json", {
+              params: { path: { project_id: projectId }, query },
             })
-          : await client.GET("/issues.{format}", {
-              params: { path: { format: "json" }, query: { ...query, project_id: String(projectId) } },
+          : await client.GET("/issues.json", {
+              params: { query: { ...query, project_id: String(projectId) } },
             });
         assertStatus(200, response);
         assert.deepStrictEqual(
@@ -205,8 +198,7 @@ describe("Issue filter representations", () => {
 
   test("Issue relationship filters distinguish immediate relatives from subtree matches", async () => {
     const createChild = async (parentId: number) => {
-      const child = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const child = await client.POST("/issues.json", {
         body: { issue: { project_id: projectId, parent_issue_id: parentId, subject: "Child issue" } },
       });
       assertStatus(201, child);
@@ -226,14 +218,14 @@ describe("Issue filter representations", () => {
     ] as const) {
       const query = { status_id: "*", sort: "id:asc", ...filter };
       const label = JSON.stringify(filter);
-      const global = await client.GET("/issues.{format}", {
-        params: { path: { format: "json" }, query },
+      const global = await client.GET("/issues.json", {
+        params: { query },
       });
       assertStatus(200, global);
       assert.deepEqual(global.data!.issues.map((issue) => issue.id), expected, label);
 
-      const scoped = await client.GET("/projects/{project_id}/issues.{format}", {
-        params: { path: { format: "json", project_id: projectId }, query },
+      const scoped = await client.GET("/projects/{project_id}/issues.json", {
+        params: { path: { project_id: projectId }, query },
       });
       assertStatus(200, scoped);
       assert.deepEqual(scoped.data!.issues.map((issue) => issue.id), expected, label);
@@ -241,8 +233,8 @@ describe("Issue filter representations", () => {
   });
 
   test("An unassigned issue exposes nullable values and omits absent associations", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: emptyId } },
+    const response = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: emptyId } },
     });
     assertStatus(200, response);
     const issue = response.data!.issue;
@@ -260,15 +252,14 @@ describe("Issue filter representations", () => {
       [datedId, "report.txt"],
     ] as const) {
       const upload = await uploadFile(filename, "Attachment filter fixture");
-      const update = await client.PUT("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: id } },
+      const update = await client.PUT("/issues/{issue_id}.json", {
+        params: { path: { issue_id: id } },
         body: { issue: { uploads: [{ token: upload.token }] } },
       });
       assertStatus(204, update);
     }
-    const result = await client.GET("/issues.{format}", {
+    const result = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { project_id: String(projectId), attachment: "$.pdf" },
       },
     });
@@ -286,15 +277,14 @@ describe("Issue timestamp filter representations", () => {
   const issueIds = new Map<string, number>();
 
   before(async () => {
-    const project = await client.GET("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: "timestamp-filter-fixture" } },
+    const project = await client.GET("/projects/{project_id}.json", {
+      params: { path: { project_id: "timestamp-filter-fixture" } },
     });
     assertStatus(200, project);
     projectId = project.data!.project.id;
 
-    const issues = await client.GET("/issues.{format}", {
+    const issues = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { project_id: String(projectId), status_id: "*" },
       },
     });
@@ -306,8 +296,8 @@ describe("Issue timestamp filter representations", () => {
 
   after(async () => {
     if (!projectId) return;
-    const response = await client.DELETE("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const response = await client.DELETE("/projects/{project_id}.json", {
+      params: { path: { project_id: projectId } },
     });
     assertStatus(204, response);
   });
@@ -335,12 +325,11 @@ describe("Issue timestamp filter representations", () => {
       test(`${scoped ? "Project-scoped" : "Global"} issues: ${example.name}`, async () => {
         const query = { status_id: "*", ...example.query };
         const response = scoped
-          ? await client.GET("/projects/{project_id}/issues.{format}", {
-              params: { path: { format: "json", project_id: projectId }, query },
+          ? await client.GET("/projects/{project_id}/issues.json", {
+              params: { path: { project_id: projectId }, query },
             })
-          : await client.GET("/issues.{format}", {
+          : await client.GET("/issues.json", {
               params: {
-                path: { format: "json" },
                 query: { ...query, project_id: String(projectId) },
               },
             });

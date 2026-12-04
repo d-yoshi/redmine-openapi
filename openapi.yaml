@@ -95,7 +95,7 @@ externalDocs:
   description: Redmine API Official Developer Guide
   url: https://www.redmine.org/projects/redmine/wiki/Rest_api
 paths:
-  /issues.{format}:
+  /issues.json:
     get:
       tags:
         - Issues
@@ -104,7 +104,6 @@ paths:
       summary: List issues
       operationId: getIssues
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -574,7 +573,6 @@ paths:
       summary: Create issue
       operationId: createIssue
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - $ref: '#/components/parameters/issue_create_include'
         - name: copy_from
@@ -708,7 +706,6 @@ paths:
       operationId: deleteIssues
       description: Deletes the selected issues and their subtasks. Unknown IDs are ignored if at least one issue is found. The current user must be allowed to delete every found issue.
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: ids[]
           in: query
@@ -734,9 +731,8 @@ paths:
           description: None of the selected issues were found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /issues/{issue_id}.{format}:
+  /issues/{issue_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/issue_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -852,7 +848,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/issues.{format}:
+  /projects/{project_id}/issues.json:
     get:
       tags:
         - Issues
@@ -861,7 +857,6 @@ paths:
       summary: List issues by project
       operationId: getIssuesByProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
@@ -1327,7 +1322,6 @@ paths:
       summary: Create issue under project
       operationId: createIssueUnderProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - $ref: '#/components/parameters/issue_create_include'
@@ -1451,7 +1445,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /issues/{issue_id}/watchers.{format}:
+  /issues/{issue_id}/watchers.json:
     post:
       tags:
         - Issues
@@ -1461,7 +1455,6 @@ paths:
       description: Adds a user or regular group as a watcher. Unknown IDs are ignored and still return 204. A nonexistent issue returns 403.
       operationId: addWatcher
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -1478,7 +1471,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /issues/{issue_id}/watchers/{user_id}.{format}:
+  /issues/{issue_id}/watchers/{user_id}.json:
     delete:
       tags:
         - Issues
@@ -1488,7 +1481,6 @@ paths:
       description: Removes the user or regular group identified by `user_id` as a watcher of the issue.
       operationId: removeWatcher
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_id'
         - $ref: '#/components/parameters/user_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -1503,7 +1495,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects.{format}:
+  /projects.json:
     get:
       tags:
         - Projects
@@ -1512,7 +1504,6 @@ paths:
       summary: List projects
       operationId: getProjects
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -1652,7 +1643,6 @@ paths:
       summary: Create project
       operationId: createProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - $ref: '#/components/parameters/project_include'
       requestBody:
@@ -1752,9 +1742,8 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-  /projects/{project_id}.{format}:
+  /projects/{project_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -1850,9 +1839,8 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/archive.{format}:
+  /projects/{project_id}/archive.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     put:
@@ -1907,9 +1895,8 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
-  /projects/{project_id}/unarchive.{format}:
+  /projects/{project_id}/unarchive.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     put:
@@ -1960,7 +1947,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
-  /projects/{project_id}/memberships.{format}:
+  /projects/{project_id}/memberships.json:
     get:
       tags:
         - Project Memberships
@@ -1969,7 +1956,6 @@ paths:
       summary: List memberships
       operationId: getMemberships
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
@@ -2013,7 +1999,6 @@ paths:
       summary: Create membership
       operationId: createMembership
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -2053,9 +2038,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /memberships/{membership_id}.{format}:
+  /memberships/{membership_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/membership_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -2150,9 +2134,8 @@ paths:
           $ref: '#/components/responses/PreconditionFailed'
         '422':
           $ref: '#/components/responses/ValidationErrors'
-  /projects/{project_id}/close.{format}:
+  /projects/{project_id}/close.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     put:
@@ -2188,9 +2171,8 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/reopen.{format}:
+  /projects/{project_id}/reopen.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     put:
@@ -2226,7 +2208,7 @@ paths:
           $ref: '#/components/responses/ResourceNotFound'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /users.{format}:
+  /users.json:
     get:
       tags:
         - Users
@@ -2235,7 +2217,6 @@ paths:
       summary: List users
       operationId: getUsers
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -2436,7 +2417,6 @@ paths:
       summary: Create user
       operationId: createUser
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: include
           in: query
@@ -2552,9 +2532,8 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Requires an administrator.
-  /users/{user_id}.{format}:
+  /users/{user_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/user_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -2681,7 +2660,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
-  /users/current.{format}:
+  /users/current.json:
     get:
       tags:
         - Users
@@ -2690,7 +2669,6 @@ paths:
       summary: Show current user
       operationId: getCurrentUser
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: include
           in: query
@@ -2729,7 +2707,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-  /time_entries.{format}:
+  /time_entries.json:
     get:
       tags:
         - Time Entries
@@ -2738,7 +2716,6 @@ paths:
       summary: List time entries
       operationId: getTimeEntries
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -2990,7 +2967,6 @@ paths:
       summary: Create time entry
       operationId: createTimeEntry
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
         required: true
@@ -3054,9 +3030,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /time_entries/{time_entry_id}.{format}:
+  /time_entries/{time_entry_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/time_entry_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -3155,7 +3130,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/time_entries.{format}:
+  /projects/{project_id}/time_entries.json:
     get:
       tags:
         - Time Entries
@@ -3164,7 +3139,6 @@ paths:
       summary: List time entries by project
       operationId: getTimeEntriesByProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
@@ -3411,7 +3385,6 @@ paths:
       summary: Create time entry under project
       operationId: createTimeEntryUnderProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -3475,7 +3448,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /issues/{issue_id}/time_entries.{format}:
+  /issues/{issue_id}/time_entries.json:
     post:
       tags:
         - Time Entries
@@ -3484,7 +3457,6 @@ paths:
       summary: Create time entry under issue
       operationId: createTimeEntryUnderIssue
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -3560,7 +3532,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /news.{format}:
+  /news.json:
     get:
       tags:
         - News
@@ -3569,7 +3541,6 @@ paths:
       summary: List news
       operationId: getNewsList
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -3611,9 +3582,8 @@ paths:
           description: The project was not found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /news/{news_id}.{format}:
+  /news/{news_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/news_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -3720,7 +3690,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/news.{format}:
+  /projects/{project_id}/news.json:
     get:
       tags:
         - News
@@ -3729,7 +3699,6 @@ paths:
       summary: List news by project
       operationId: getNewsListByProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
@@ -3773,7 +3742,6 @@ paths:
       summary: Create news
       operationId: createNews
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -3818,7 +3786,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/errors'
       description: The same operation is available at `POST /news.json` with `project_id` in the query string.
-  /issues/{issue_id}/relations.{format}:
+  /issues/{issue_id}/relations.json:
     get:
       tags:
         - Issue Relations
@@ -3827,7 +3795,6 @@ paths:
       summary: List issue relations
       operationId: getIssueRelations
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
@@ -3860,7 +3827,6 @@ paths:
       summary: Create issue relation
       operationId: createIssueRelation
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -3933,7 +3899,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /relations/{issue_relation_id}.{format}:
+  /relations/{issue_relation_id}.json:
     get:
       tags:
         - Issue Relations
@@ -3942,7 +3908,6 @@ paths:
       summary: Show issue relation
       operationId: getIssueRelation
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_relation_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
@@ -3973,7 +3938,6 @@ paths:
       summary: Delete issue relation
       operationId: deleteIssueRelation
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/issue_relation_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
@@ -3987,7 +3951,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/versions.{format}:
+  /projects/{project_id}/versions.json:
     get:
       tags:
         - Versions
@@ -3996,7 +3960,6 @@ paths:
       summary: List versions by project
       operationId: getVersionsByProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/nometa'
         - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -4034,7 +3997,6 @@ paths:
       summary: Create version
       operationId: createVersion
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -4115,9 +4077,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /versions/{version_id}.{format}:
+  /versions/{version_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/version_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -4212,7 +4173,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/wiki/index.{format}:
+  /projects/{project_id}/wiki/index.json:
     get:
       tags:
         - Wiki Pages
@@ -4221,7 +4182,6 @@ paths:
       summary: List wiki pages
       operationId: getWikiPages
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
@@ -4246,9 +4206,8 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/wiki/{wiki_page_title}.{format}:
+  /projects/{project_id}/wiki/{wiki_page_title}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/project_id'
       - $ref: '#/components/parameters/wiki_page_title'
       - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -4377,7 +4336,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.{format}:
+  /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json:
     get:
       tags:
         - Wiki Pages
@@ -4386,7 +4345,6 @@ paths:
       summary: Show wiki page by specific version
       operationId: getWikiPageByVersion
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/wiki_page_title'
         - $ref: '#/components/parameters/version_id'
@@ -4426,7 +4384,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
       description: Returns the requested content version. If the requested title is a redirect, the 302 response has a `Location` header that points to the current title and retains the requested version number.
-  /queries.{format}:
+  /queries.json:
     get:
       tags:
         - Queries
@@ -4435,7 +4393,6 @@ paths:
       summary: List queries
       operationId: getQueries
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/nometa'
@@ -4479,9 +4436,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /attachments/{attachment_id}.{format}:
+  /attachments/{attachment_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/attachment_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -4703,7 +4659,7 @@ paths:
                 format: binary
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /issue_statuses.{format}:
+  /issue_statuses.json:
     get:
       tags:
         - Issue Statuses
@@ -4712,7 +4668,6 @@ paths:
       summary: List issue statuses
       operationId: getIssueStatuses
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -4734,7 +4689,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /trackers.{format}:
+  /trackers.json:
     get:
       tags:
         - Trackers
@@ -4743,7 +4698,6 @@ paths:
       summary: List trackers
       operationId: getTrackers
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -4765,7 +4719,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/issue_categories.{format}:
+  /projects/{project_id}/issue_categories.json:
     get:
       tags:
         - Issue Categories
@@ -4774,7 +4728,6 @@ paths:
       summary: List issue categories
       operationId: getIssueCategories
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/nometa'
         - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -4811,7 +4764,6 @@ paths:
       summary: Create issue category
       operationId: createIssueCategory
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -4858,7 +4810,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /enumerations/issue_priorities.{format}:
+  /enumerations/issue_priorities.json:
     get:
       tags:
         - Enumerations
@@ -4867,7 +4819,6 @@ paths:
       summary: List issue priorities
       operationId: getIssuePriorities
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -4890,7 +4841,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
       description: The same collection is available at `GET /enumerations.json?type=IssuePriority`.
-  /enumerations/time_entry_activities.{format}:
+  /enumerations/time_entry_activities.json:
     get:
       tags:
         - Enumerations
@@ -4899,7 +4850,6 @@ paths:
       summary: List time entry activities
       operationId: getTimeEntryActivities
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -4922,7 +4872,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
       description: The same collection is available at `GET /enumerations.json?type=TimeEntryActivity`.
-  /enumerations/document_categories.{format}:
+  /enumerations/document_categories.json:
     get:
       tags:
         - Enumerations
@@ -4931,7 +4881,6 @@ paths:
       summary: List document categories
       operationId: getDocumentCategories
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -4954,9 +4903,8 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
       description: The same collection is available at `GET /enumerations.json?type=DocumentCategory`.
-  /issue_categories/{issue_category_id}.{format}:
+  /issue_categories/{issue_category_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/issue_category_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -5057,7 +5005,7 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationErrors'
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
-  /roles.{format}:
+  /roles.json:
     get:
       tags:
         - Roles
@@ -5066,7 +5014,6 @@ paths:
       summary: List roles
       operationId: getRoles
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -5088,7 +5035,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /roles/{role_id}.{format}:
+  /roles/{role_id}.json:
     get:
       tags:
         - Roles
@@ -5097,7 +5044,6 @@ paths:
       summary: Show role
       operationId: getRole
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/role_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
@@ -5120,7 +5066,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /groups.{format}:
+  /groups.json:
     get:
       tags:
         - Groups
@@ -5129,7 +5075,6 @@ paths:
       summary: List groups
       operationId: getGroups
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: builtin
           in: query
@@ -5174,7 +5119,6 @@ paths:
       summary: Create group
       operationId: createGroup
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - $ref: '#/components/parameters/group_include'
       requestBody:
@@ -5235,9 +5179,8 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Requires an administrator.
-  /groups/{group_id}.{format}:
+  /groups/{group_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/group_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     get:
@@ -5349,7 +5292,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
-  /groups/{group_id}/users.{format}:
+  /groups/{group_id}/users.json:
     post:
       tags:
         - Groups
@@ -5358,7 +5301,6 @@ paths:
       summary: Add user to group
       operationId: addUserToGroup
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/group_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -5405,7 +5347,6 @@ paths:
       summary: Remove users from group
       operationId: removeUsersFromGroup
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/group_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: user_ids[]
@@ -5432,7 +5373,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Requires an administrator.
-  /groups/{group_id}/users/{user_id}.{format}:
+  /groups/{group_id}/users/{user_id}.json:
     delete:
       tags:
         - Groups
@@ -5441,7 +5382,6 @@ paths:
       summary: Remove user from group
       operationId: removeUserFromGroup
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/group_id'
         - $ref: '#/components/parameters/user_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -5462,7 +5402,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Requires an administrator.
-  /custom_fields.{format}:
+  /custom_fields.json:
     get:
       tags:
         - Custom Fields
@@ -5471,7 +5411,6 @@ paths:
       summary: List custom fields
       operationId: getCustomFields
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -5499,7 +5438,7 @@ paths:
         - ApiKeyInQuery: []
         - OAuth2: []
       description: Requires an administrator.
-  /search.{format}:
+  /search.json:
     get:
       tags:
         - Search
@@ -5508,7 +5447,6 @@ paths:
       summary: Search
       operationId: getSearch
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/nometa'
@@ -5650,7 +5588,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/search.{format}:
+  /projects/{project_id}/search.json:
     get:
       tags:
         - Search
@@ -5659,7 +5597,6 @@ paths:
       summary: Search within project
       operationId: getSearchByProject
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
@@ -5802,7 +5739,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/files.{format}:
+  /projects/{project_id}/files.json:
     get:
       tags:
         - Files
@@ -5811,7 +5748,6 @@ paths:
       summary: List files
       operationId: getFiles
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: sort
@@ -5849,7 +5785,6 @@ paths:
       summary: Create file
       operationId: createFile
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
@@ -5887,7 +5822,7 @@ paths:
           description: The project was not found, or Redmine could not attach the upload because of an invalid token or attachment metadata.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /my/account.{format}:
+  /my/account.json:
     get:
       tags:
         - My Account
@@ -5896,7 +5831,6 @@ paths:
       summary: Show my account
       operationId: getMyAccount
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       responses:
         '200':
@@ -5925,7 +5859,6 @@ paths:
       description: Requests authenticated via OAuth are rejected with 403, regardless of the token's scopes.
       operationId: updateMyAccount
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
         content:
@@ -6008,9 +5941,8 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-  /journals/{journal_id}.{format}:
+  /journals/{journal_id}.json:
     parameters:
-      - $ref: '#/components/parameters/format'
       - $ref: '#/components/parameters/journal_id'
       - $ref: '#/components/parameters/x_redmine_switch_user'
     put:
@@ -6064,7 +5996,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-  /uploads.{format}:
+  /uploads.json:
     post:
       tags:
         - Attachments
@@ -6073,7 +6005,6 @@ paths:
       summary: Upload attachment file
       operationId: uploadAttachmentFile
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: filename
           in: query
@@ -6125,14 +6056,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.{format}:
+  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json:
     post:
       tags:
         - Repositories
       summary: Add related issue
       operationId: addRelatedIssue
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/repository_id'
         - $ref: '#/components/parameters/revision'
@@ -6165,14 +6095,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.{format}:
+  /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.json:
     delete:
       tags:
         - Repositories
       summary: Remove related issue
       operationId: removeRelatedIssue
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/repository_id'
         - $ref: '#/components/parameters/revision'
@@ -6189,7 +6118,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /projects/{project_id}/wiki.{format}:
+  /projects/{project_id}/wiki.json:
     get:
       tags:
         - Wiki Pages
@@ -6198,7 +6127,6 @@ paths:
       summary: Show wiki start page
       operationId: getWikiStartPage
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/project_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: include
@@ -6241,7 +6169,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
       description: Returns the configured start page of the project wiki.
-  /watchers.{format}:
+  /watchers.json:
     post:
       tags:
         - Watchers
@@ -6249,7 +6177,6 @@ paths:
       operationId: addWatchers
       description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Unknown IDs are ignored.
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
       requestBody:
         required: true
@@ -6304,7 +6231,6 @@ paths:
       operationId: removeWatcherFromResources
       description: Removes a user or regular group as a watcher of the selected resources. Requires permission to delete watchers for each resource type and access to the selected projects.
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: object_type
           in: query
@@ -6344,7 +6270,7 @@ paths:
           description: The user or group was not found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-  /time_entries/destroy.{format}:
+  /time_entries/destroy.json:
     delete:
       tags:
         - Time Entries
@@ -6352,7 +6278,6 @@ paths:
       operationId: deleteTimeEntries
       description: Deletes the selected time entries. Unknown IDs are ignored if at least one entry is found. The current user must be allowed to delete every found entry.
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: ids[]
           in: query
@@ -6382,7 +6307,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-  /attachments/download/{attachment_id}.{format}:
+  /attachments/download/{attachment_id}.json:
     get:
       tags:
         - Attachments
@@ -6390,7 +6315,6 @@ paths:
       description: Downloads an attachment by ID without a filename in the path. With `.json`, errors have empty response bodies; successful responses contain the original file bytes.
       operationId: downloadAttachmentById
       parameters:
-        - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/attachment_id'
         - $ref: '#/components/parameters/x_redmine_switch_user'
         - name: If-None-Match
@@ -6964,14 +6888,6 @@ components:
                     description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.
                     type: boolean
   parameters:
-    format:
-      name: format
-      in: path
-      required: true
-      schema:
-        type: string
-        enum:
-          - json
     offset:
       name: offset
       in: query

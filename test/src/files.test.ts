@@ -11,8 +11,7 @@ describe("Files", async () => {
 
   before(async () => {
     projectIdentifier = `file-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -28,9 +27,9 @@ describe("Files", async () => {
     projectId = projectResponse.data!.project.id;
 
     const versionResponse = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: { version: { name: "v1.0" } },
       }
     );
@@ -40,17 +39,16 @@ describe("Files", async () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
   });
 
   test("POST /projects/{project_id}/files.json", async () => {
-    const uploadResponse = await client.POST("/uploads.{format}", {
+    const uploadResponse = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "project-file.txt" },
       },
       body: "file content",
@@ -61,10 +59,10 @@ describe("Files", async () => {
     const token = uploadResponse.data!.upload.token;
 
     const response = await client.POST(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: {
           file: {
@@ -81,9 +79,9 @@ describe("Files", async () => {
   });
 
   test("GET /projects/{project_id}/files.json", async () => {
-    const response = await client.GET("/projects/{project_id}/files.{format}", {
+    const response = await client.GET("/projects/{project_id}/files.json", {
       params: {
-        path: { format: "json", project_id: projectIdentifier },
+        path: { project_id: projectIdentifier },
         query: { sort: "filename:desc" },
       },
     });
@@ -95,9 +93,8 @@ describe("Files", async () => {
   });
 
   test("GET /projects/{project_id}/files.json (null content_type)", async () => {
-    const uploadResponse = await client.POST("/uploads.{format}", {
+    const uploadResponse = await client.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "file-without-extension" },
       },
       body: "file content",
@@ -108,10 +105,10 @@ describe("Files", async () => {
     const token = uploadResponse.data!.upload.token;
 
     const createResponse = await client.POST(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: { file: { token } },
       }
@@ -119,10 +116,10 @@ describe("Files", async () => {
     assertStatus(204, createResponse);
 
     const response = await client.GET(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
       }
     );
@@ -135,9 +132,9 @@ describe("Files", async () => {
 
   test("GET /projects/{project_id}/files.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -145,9 +142,9 @@ describe("Files", async () => {
 
   test("POST /projects/{project_id}/files.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { file: { token: "1.0123456789abcdef" } },
       }
     );
@@ -156,9 +153,9 @@ describe("Files", async () => {
 
   test("POST /projects/{project_id}/files.json returns 404 for an invalid token", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/files.{format}",
+      "/projects/{project_id}/files.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { file: { token: "999999.0123456789abcdef" } },
       }
     );
@@ -167,8 +164,8 @@ describe("Files", async () => {
 
   test("adding a project file with invalid attachment metadata returns 404", async () => {
     const upload = await uploadFile("invalid-file-description.txt", "file content");
-    const response = await client.POST("/projects/{project_id}/files.{format}", {
-      params: { path: { format: "json", project_id: projectIdentifier } },
+    const response = await client.POST("/projects/{project_id}/files.json", {
+      params: { path: { project_id: projectIdentifier } },
       body: { file: { token: upload.token, description: "x".repeat(256) } },
     });
     assertStatus(404, response);

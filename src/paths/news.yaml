@@ -6,7 +6,6 @@ get:
   summary: List news
   operationId: getNewsList
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/query/offset.yaml
     - $ref: ../components/parameters/query/limit.yaml
     - $ref: ../components/parameters/query/nometa.yaml

@@ -11,23 +11,21 @@ describe("Roles", () => {
   });
 
   test("GET /roles.json", async () => {
-    const response = await client.GET("/roles.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const response = await client.GET("/roles.json");
     assertStatus(200, response);
     assert(response.data!.roles.some((role) => role.id === roleId));
   });
 
   test("GET /roles/{role_id}.json", async () => {
-    const response = await client.GET("/roles/{role_id}.{format}", {
-      params: { path: { format: "json", role_id: roleId } },
+    const response = await client.GET("/roles/{role_id}.json", {
+      params: { path: { role_id: roleId } },
     });
     assertStatus(200, response);
   });
 
   test("GET /roles/{role_id}.json returns 404", async () => {
-    const response = await client.GET("/roles/{role_id}.{format}", {
-      params: { path: { format: "json", role_id: 999999 } },
+    const response = await client.GET("/roles/{role_id}.json", {
+      params: { path: { role_id: 999999 } },
     });
     assertStatus(404, response);
   });

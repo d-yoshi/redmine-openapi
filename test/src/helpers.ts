@@ -10,7 +10,7 @@ import { createResponseValidator } from "./response-validator.js";
 import type { paths } from "../dist/openapi-typescript/schema.d.ts";
 
 export type IssuesQuery = NonNullable<
-  paths["/issues.{format}"]["get"]["parameters"]["query"]
+  paths["/issues.json"]["get"]["parameters"]["query"]
 >;
 
 export const serializeRepeatedArrays = createQuerySerializer({
@@ -108,9 +108,8 @@ export const createTestClient = (switchUser?: string, options: { anonymous?: boo
 export const client = createTestClient();
 
 export const uploadFile = async (filename: string, content: string) => {
-  const response = await client.POST("/uploads.{format}", {
+  const response = await client.POST("/uploads.json", {
     params: {
-      path: { format: "json" },
       query: { filename },
     },
     body: content,
@@ -142,8 +141,8 @@ const memoize = <T>(fetch: () => Promise<T>) => {
 };
 
 export const deleteTestProject = async (projectId: number) => {
-  const path = "/projects/{project_id}.{format}";
-  const params = { path: { format: "json", project_id: projectId } } as const;
+  const path = "/projects/{project_id}.json";
+  const params = { path: { project_id: projectId } } as const;
   assertStatus(204, await client.DELETE(path, { params }));
 
   // Redmine schedules project deletion in the background.
@@ -172,17 +171,13 @@ export const runCleanup = async (steps: Array<() => Promise<void>>) => {
 
 // Default data varies between images, so discover fixture ids through the API.
 export const currentUserId = memoize(async () => {
-  const response = await client.GET("/users/current.{format}", {
-    params: { path: { format: "json" } },
-  });
+  const response = await client.GET("/users/current.json");
   assertStatus(200, response);
   return response.data!.user.id;
 });
 
 export const someTrackerId = memoize(async () => {
-  const response = await client.GET("/trackers.{format}", {
-    params: { path: { format: "json" } },
-  });
+  const response = await client.GET("/trackers.json");
   assertStatus(200, response);
   const tracker = response.data!.trackers[0];
   assert(tracker, "Expected at least one tracker to exist");
@@ -190,9 +185,7 @@ export const someTrackerId = memoize(async () => {
 });
 
 const roles = memoize(async () => {
-  const response = await client.GET("/roles.{format}", {
-    params: { path: { format: "json" } },
-  });
+  const response = await client.GET("/roles.json");
   assertStatus(200, response);
   return response.data!.roles;
 });
@@ -212,9 +205,7 @@ export const fixtureRoleId = async (name: string) => {
 export const visibilityRoleId = memoize(() => fixtureRoleId("API visibility viewer"));
 
 export const someStatusId = memoize(async () => {
-  const response = await client.GET("/issue_statuses.{format}", {
-    params: { path: { format: "json" } },
-  });
+  const response = await client.GET("/issue_statuses.json");
   assertStatus(200, response);
   const status = response.data!.issue_statuses[0];
   assert(status, "Expected at least one issue status to exist");
@@ -222,9 +213,7 @@ export const someStatusId = memoize(async () => {
 });
 
 export const somePriorityId = memoize(async () => {
-  const response = await client.GET("/enumerations/issue_priorities.{format}", {
-    params: { path: { format: "json" } },
-  });
+  const response = await client.GET("/enumerations/issue_priorities.json");
   assertStatus(200, response);
   const priority = response.data!.issue_priorities[0];
   assert(priority, "Expected at least one issue priority to exist");
@@ -236,8 +225,7 @@ export const createTestUser = async (
   options: { admin?: boolean } = {}
 ) => {
   const ts = Date.now();
-  const response = await client.POST("/users.{format}", {
-    params: { path: { format: "json" } },
+  const response = await client.POST("/users.json", {
     body: {
       user: {
         login: `${prefix}-${ts}`,

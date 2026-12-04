@@ -5,7 +5,6 @@ get:
   description: Downloads an attachment by ID without a filename in the path. With `.json`, errors have empty response bodies; successful responses contain the original file bytes.
   operationId: downloadAttachmentById
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/attachment_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: If-None-Match

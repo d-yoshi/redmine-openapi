@@ -6,7 +6,6 @@ get:
   summary: Search within project
   operationId: getSearchByProject
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/query/limit.yaml
     - $ref: ../components/parameters/query/offset.yaml

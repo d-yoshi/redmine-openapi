@@ -55,6 +55,7 @@ Follow these schema conventions:
 - Use `*.summary.yaml` for list representations and `*.yaml` for detail representations. Check shared fields in both, including response-specific descriptions and omission conditions.
 - Declare `additionalProperties: false` on response object schemas. The strict bundle retains it; the distribution bundle removes it.
 - Assess `requestBody.required`, required wrapper properties, required nested properties, and `nullable` separately. A required property inside a body does not make the body itself required. Use the maintenance policy's evidence requirements for response properties and omission conditions.
+- Write `.json` directly in paths that select Redmine's JSON format.
 - Declare supported HTTP method aliases as separate operations. Reuse path-level parameters, request bodies under `src/components/request_bodies/`, and shared response definitions for operations with identical contracts.
 - The build plugin supplies default 401, 403, and 412 responses. Declare an operation-specific response only when its representation differs, as with HTML errors on attachment downloads; the plugin preserves explicit declarations.
 - Filters that accept expressions such as `1|5`, `!1`, or `>=2024-01-01` use `type: string`, including ID filters. Verify the parser for the specific parameter. Parameters such as `include`, pagination, and search flags can use different parsing rules.

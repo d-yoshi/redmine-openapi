@@ -9,8 +9,7 @@ describe("Versions", () => {
   let versionId: number;
 
   before(async () => {
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectIdentifier,
@@ -25,8 +24,8 @@ describe("Versions", () => {
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
@@ -34,10 +33,10 @@ describe("Versions", () => {
 
   test("POST /projects/{project_id}/versions.json", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
         body: {
           version: {
@@ -59,18 +58,18 @@ describe("Versions", () => {
   });
 
   test("GET /versions/{version_id}.json", async () => {
-    const response = await client.GET("/versions/{version_id}.{format}", {
+    const response = await client.GET("/versions/{version_id}.json", {
       params: {
-        path: { format: "json", version_id: versionId },
+        path: { version_id: versionId },
       },
     });
     assertStatus(200, response);
   });
 
   test("PUT /versions/{version_id}.json", async () => {
-    const response = await client.PUT("/versions/{version_id}.{format}", {
+    const response = await client.PUT("/versions/{version_id}.json", {
       params: {
-        path: { format: "json", version_id: versionId },
+        path: { version_id: versionId },
       },
       body: {
         version: {
@@ -88,8 +87,8 @@ describe("Versions", () => {
     });
     assertStatus(204, response);
 
-    const readback = await client.GET("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: versionId } },
+    const readback = await client.GET("/versions/{version_id}.json", {
+      params: { path: { version_id: versionId } },
     });
     assertStatus(200, readback);
     const version = readback.data!.version;
@@ -102,10 +101,10 @@ describe("Versions", () => {
 
   test("GET /projects/{project_id}/versions.json", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
         params: {
-          path: { format: "json", project_id: projectIdentifier },
+          path: { project_id: projectIdentifier },
         },
       }
     );
@@ -115,9 +114,9 @@ describe("Versions", () => {
 
   test("GET /projects/{project_id}/versions.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -125,9 +124,9 @@ describe("Versions", () => {
 
   test("POST /projects/{project_id}/versions.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { version: { name: "missing" } },
       }
     );
@@ -136,9 +135,9 @@ describe("Versions", () => {
 
   test("POST /projects/{project_id}/versions.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { version: { name: "" } },
       }
     );
@@ -146,31 +145,31 @@ describe("Versions", () => {
   });
 
   test("GET /versions/{version_id}.json returns 404", async () => {
-    const response = await client.GET("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: 999999 } },
+    const response = await client.GET("/versions/{version_id}.json", {
+      params: { path: { version_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /versions/{version_id}.json returns 404", async () => {
-    const response = await client.PUT("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: 999999 } },
+    const response = await client.PUT("/versions/{version_id}.json", {
+      params: { path: { version_id: 999999 } },
       body: { version: { name: "missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /versions/{version_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: versionId } },
+    const response = await client.PUT("/versions/{version_id}.json", {
+      params: { path: { version_id: versionId } },
       body: { version: { name: "" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /versions/{version_id}.json returns 404", async () => {
-    const response = await client.DELETE("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: 999999 } },
+    const response = await client.DELETE("/versions/{version_id}.json", {
+      params: { path: { version_id: 999999 } },
     });
     assertStatus(404, response);
   });
@@ -178,17 +177,16 @@ describe("Versions", () => {
   test("DELETE /versions/{version_id}.json returns 422 when not deletable", async () => {
     // A version with issues assigned to it cannot be deleted.
     const versionResponse = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: projectIdentifier } },
+        params: { path: { project_id: projectIdentifier } },
         body: { version: { name: "v-in-use" } },
       }
     );
     assertStatus(201, versionResponse);
     const inUseVersionId = versionResponse.data!.version.id;
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -199,42 +197,42 @@ describe("Versions", () => {
     });
     assertStatus(201, issueResponse);
 
-    const response = await client.DELETE("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: inUseVersionId } },
+    const response = await client.DELETE("/versions/{version_id}.json", {
+      params: { path: { version_id: inUseVersionId } },
     });
     assertStatus(422, response);
   });
 
   test("version descriptions can be cleared with null", async () => {
-    const update = await client.PUT("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: versionId } },
+    const update = await client.PUT("/versions/{version_id}.json", {
+      params: { path: { version_id: versionId } },
       body: { version: { description: null } },
     });
     assertStatus(204, update);
-    const result = await client.GET("/versions/{version_id}.{format}", {
-      params: { path: { format: "json", version_id: versionId } },
+    const result = await client.GET("/versions/{version_id}.json", {
+      params: { path: { version_id: versionId } },
     });
     assertStatus(200, result);
     assert.equal(result.data!.version.description, null);
   });
 
   test("PATCH updates a version", async () => {
-    const params = { path: { format: "json" as const, version_id: versionId } };
-    const updated = await client.PATCH("/versions/{version_id}.{format}", {
+    const params = { path: { version_id: versionId } };
+    const updated = await client.PATCH("/versions/{version_id}.json", {
       params,
       body: { version: { name: "Version via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/versions/{version_id}.{format}", { params });
+    const current = await client.GET("/versions/{version_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.version.name, "Version via PATCH");
   });
 
 
   test("DELETE /versions/{version_id}.json", async () => {
-    const response = await client.DELETE("/versions/{version_id}.{format}", {
+    const response = await client.DELETE("/versions/{version_id}.json", {
       params: {
-        path: { format: "json", version_id: versionId },
+        path: { version_id: versionId },
       },
     });
     assertStatus(204, response);

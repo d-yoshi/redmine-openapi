@@ -5,7 +5,6 @@ post:
   operationId: addWatchers
   description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Unknown IDs are ignored.
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   requestBody:
     required: true
@@ -57,7 +56,6 @@ delete:
   operationId: removeWatcherFromResources
   description: Removes a user or regular group as a watcher of the selected resources. Requires permission to delete watchers for each resource type and access to the selected projects.
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: object_type
       in: query

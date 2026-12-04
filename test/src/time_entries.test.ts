@@ -20,8 +20,7 @@ describe("Time Entries", () => {
     trackerId = await someTrackerId();
     userId = await currentUserId();
     const projectName = `time-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: {
         project: {
           name: projectName,
@@ -33,8 +32,7 @@ describe("Time Entries", () => {
     assertStatus(201, projectResponse);
     projectId = projectResponse.data!.project.id;
 
-    const issueResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issueResponse = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -47,25 +45,22 @@ describe("Time Entries", () => {
     issueId = issueResponse.data!.issue.id;
 
     const activitiesResponse = await client.GET(
-      "/enumerations/time_entry_activities.{format}",
-      { params: { path: { format: "json" } } }
-    );
+      "/enumerations/time_entry_activities.json");
     assertStatus(200, activitiesResponse);
     activityId = activitiesResponse.data!.time_entry_activities[0].id;
   });
 
   after(async () => {
     if (projectId) {
-      const response = await client.DELETE("/projects/{project_id}.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      const response = await client.DELETE("/projects/{project_id}.json", {
+        params: { path: { project_id: projectId } },
       });
       assertStatus(204, response);
     }
   });
 
   test("POST /time_entries.json", async () => {
-    const response = await client.POST("/time_entries.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/time_entries.json", {
       body: {
         time_entry: {
           issue_id: issueId,
@@ -89,10 +84,10 @@ describe("Time Entries", () => {
 
   test("GET /time_entries/{time_entry_id}.json", async () => {
     const response = await client.GET(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
         params: {
-          path: { format: "json", time_entry_id: timeEntryId },
+          path: { time_entry_id: timeEntryId },
         },
       }
     );
@@ -101,10 +96,10 @@ describe("Time Entries", () => {
 
   test("PUT /time_entries/{time_entry_id}.json", async () => {
     const response = await client.PUT(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
         params: {
-          path: { format: "json", time_entry_id: timeEntryId },
+          path: { time_entry_id: timeEntryId },
         },
         body: {
           time_entry: {
@@ -123,8 +118,8 @@ describe("Time Entries", () => {
     );
     assertStatus(204, response);
 
-    const readback = await client.GET("/time_entries/{time_entry_id}.{format}", {
-      params: { path: { format: "json", time_entry_id: timeEntryId } },
+    const readback = await client.GET("/time_entries/{time_entry_id}.json", {
+      params: { path: { time_entry_id: timeEntryId } },
     });
     assertStatus(200, readback);
     assert.strictEqual(readback.data!.time_entry.hours, 2.5);
@@ -132,9 +127,8 @@ describe("Time Entries", () => {
   });
 
   test("GET /time_entries.json with project filters", async () => {
-    const response = await client.GET("/time_entries.{format}", {
+    const response = await client.GET("/time_entries.json", {
       params: {
-        path: { format: "json" },
         query: { project_id: String(projectId), "project.status": "1" },
       },
     });
@@ -143,9 +137,8 @@ describe("Time Entries", () => {
   });
 
   test("GET /time_entries.json with filters", async () => {
-    const response = await client.GET("/time_entries.{format}", {
+    const response = await client.GET("/time_entries.json", {
       params: {
-        path: { format: "json" },
         query: {
           "issue.parent_id": "*",
           "issue.subject": "issue-1",
@@ -166,10 +159,10 @@ describe("Time Entries", () => {
 
   test("POST /projects/{project_id}/time_entries.json", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/time_entries.{format}",
+      "/projects/{project_id}/time_entries.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
         },
         body: {
           time_entry: {
@@ -190,10 +183,10 @@ describe("Time Entries", () => {
 
   test("GET /projects/{project_id}/time_entries.json with filters", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/time_entries.{format}",
+      "/projects/{project_id}/time_entries.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: {
             spent_on: ">=2020-01-01",
             user_id: String(userId),
@@ -210,10 +203,10 @@ describe("Time Entries", () => {
 
   test("POST /issues/{issue_id}/time_entries.json", async () => {
     const response = await client.POST(
-      "/issues/{issue_id}/time_entries.{format}",
+      "/issues/{issue_id}/time_entries.json",
       {
         params: {
-          path: { format: "json", issue_id: issueId },
+          path: { issue_id: issueId },
         },
         body: {
           time_entry: {
@@ -233,9 +226,8 @@ describe("Time Entries", () => {
   });
 
   test("GET /time_entries.json with remaining filters", async () => {
-    const response = await client.GET("/time_entries.{format}", {
+    const response = await client.GET("/time_entries.json", {
       params: {
-        path: { format: "json" },
         query: {
           project_id: String(projectId),
           subproject_id: "!*",
@@ -255,8 +247,7 @@ describe("Time Entries", () => {
   });
 
   test("POST /time_entries.json returns 422 for invalid data", async () => {
-    const response = await client.POST("/time_entries.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/time_entries.json", {
       // @ts-expect-error Deliberately omit the required hours field.
       body: { time_entry: { issue_id: issueId } },
     });
@@ -265,9 +256,9 @@ describe("Time Entries", () => {
 
   test("GET /time_entries/{time_entry_id}.json returns 404", async () => {
     const response = await client.GET(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
-        params: { path: { format: "json", time_entry_id: 999999 } },
+        params: { path: { time_entry_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -275,9 +266,9 @@ describe("Time Entries", () => {
 
   test("PUT /time_entries/{time_entry_id}.json returns 404", async () => {
     const response = await client.PUT(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
-        params: { path: { format: "json", time_entry_id: 999999 } },
+        params: { path: { time_entry_id: 999999 } },
         body: { time_entry: { hours: 1 } },
       }
     );
@@ -286,9 +277,9 @@ describe("Time Entries", () => {
 
   test("PUT /time_entries/{time_entry_id}.json returns 422 for invalid data", async () => {
     const response = await client.PUT(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
-        params: { path: { format: "json", time_entry_id: timeEntryId } },
+        params: { path: { time_entry_id: timeEntryId } },
         body: { time_entry: { spent_on: "invalid-date" } },
       }
     );
@@ -297,9 +288,9 @@ describe("Time Entries", () => {
 
   test("DELETE /time_entries/{time_entry_id}.json returns 404", async () => {
     const response = await client.DELETE(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
-        params: { path: { format: "json", time_entry_id: 999999 } },
+        params: { path: { time_entry_id: 999999 } },
       }
     );
     assertStatus(404, response);
@@ -307,9 +298,9 @@ describe("Time Entries", () => {
 
   test("GET /projects/{project_id}/time_entries.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/time_entries.{format}",
+      "/projects/{project_id}/time_entries.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -317,9 +308,9 @@ describe("Time Entries", () => {
 
   test("POST /projects/{project_id}/time_entries.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/time_entries.{format}",
+      "/projects/{project_id}/time_entries.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { time_entry: { hours: 1, activity_id: activityId } },
       }
     );
@@ -328,9 +319,9 @@ describe("Time Entries", () => {
 
   test("POST /projects/{project_id}/time_entries.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/time_entries.{format}",
+      "/projects/{project_id}/time_entries.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         // @ts-expect-error Deliberately omit the required hours field.
         body: { time_entry: {} },
       }
@@ -340,9 +331,9 @@ describe("Time Entries", () => {
 
   test("POST /issues/{issue_id}/time_entries.json returns 404 for nonexistent issue", async () => {
     const response = await client.POST(
-      "/issues/{issue_id}/time_entries.{format}",
+      "/issues/{issue_id}/time_entries.json",
       {
-        params: { path: { format: "json", issue_id: 999999 } },
+        params: { path: { issue_id: 999999 } },
         body: { time_entry: { hours: 1, activity_id: activityId } },
       }
     );
@@ -351,9 +342,9 @@ describe("Time Entries", () => {
 
   test("POST /issues/{issue_id}/time_entries.json returns 422 for invalid data", async () => {
     const response = await client.POST(
-      "/issues/{issue_id}/time_entries.{format}",
+      "/issues/{issue_id}/time_entries.json",
       {
-        params: { path: { format: "json", issue_id: issueId } },
+        params: { path: { issue_id: issueId } },
         // @ts-expect-error Deliberately omit the required hours field.
         body: { time_entry: {} },
       }
@@ -362,13 +353,13 @@ describe("Time Entries", () => {
   });
 
   test("PATCH updates a time entry", async () => {
-    const params = { path: { format: "json" as const, time_entry_id: timeEntryId } };
-    const updated = await client.PATCH("/time_entries/{time_entry_id}.{format}", {
+    const params = { path: { time_entry_id: timeEntryId } };
+    const updated = await client.PATCH("/time_entries/{time_entry_id}.json", {
       params,
       body: { time_entry: { comments: "Comment via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/time_entries/{time_entry_id}.{format}", { params });
+    const current = await client.GET("/time_entries/{time_entry_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.time_entry.comments, "Comment via PATCH");
   });
@@ -376,10 +367,10 @@ describe("Time Entries", () => {
 
   test("DELETE /time_entries/{time_entry_id}.json", async () => {
     const response = await client.DELETE(
-      "/time_entries/{time_entry_id}.{format}",
+      "/time_entries/{time_entry_id}.json",
       {
         params: {
-          path: { format: "json", time_entry_id: timeEntryId },
+          path: { time_entry_id: timeEntryId },
         },
       }
     );

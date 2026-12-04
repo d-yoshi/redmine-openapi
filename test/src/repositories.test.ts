@@ -14,8 +14,7 @@ describe("Repositories", () => {
       throw new Error("REPO_REVISION environment variable is not set");
     }
 
-    const response = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -30,8 +29,8 @@ describe("Repositories", () => {
 
   after(async () => {
     if (issueId) {
-      const response = await client.DELETE("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      const response = await client.DELETE("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId } },
       });
       assertStatus(204, response);
     }
@@ -39,11 +38,10 @@ describe("Repositories", () => {
 
   test("POST /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.{format}",
+      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectId,
             repository_id: repositoryId,
             revision: revision!,
@@ -56,9 +54,9 @@ describe("Repositories", () => {
   });
 
   test("GET /issues/{issue_id}.json with include=changesets returns the changeset", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: { include: ["changesets"] },
       },
     });
@@ -71,11 +69,10 @@ describe("Repositories", () => {
 
   test("POST .../revisions/{revision}/issues.json returns 404 for nonexistent revision", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.{format}",
+      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectId,
             repository_id: repositoryId,
             revision: "deadbeef",
@@ -89,11 +86,10 @@ describe("Repositories", () => {
 
   test("POST .../revisions/{revision}/issues.json returns 422 for nonexistent issue", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.{format}",
+      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectId,
             repository_id: repositoryId,
             revision: revision!,
@@ -107,11 +103,10 @@ describe("Repositories", () => {
 
   test("DELETE .../revisions/{revision}/issues/{issue_id}.json returns 404 for nonexistent revision", async () => {
     const response = await client.DELETE(
-      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.{format}",
+      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectId,
             repository_id: repositoryId,
             revision: "deadbeef",
@@ -125,11 +120,10 @@ describe("Repositories", () => {
 
   test("DELETE /projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.json", async () => {
     const response = await client.DELETE(
-      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.{format}",
+      "/projects/{project_id}/repository/{repository_id}/revisions/{revision}/issues/{issue_id}.json",
       {
         params: {
           path: {
-            format: "json",
             project_id: projectId,
             repository_id: repositoryId,
             revision: revision!,

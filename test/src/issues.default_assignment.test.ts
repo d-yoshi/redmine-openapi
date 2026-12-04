@@ -20,8 +20,7 @@ describe("Issue default assignment", () => {
     categoryAssigneeId = await createTestUser("category-assignee");
     projectAssigneeId = await createTestUser("project-assignee");
     const name = `default-assignment-${Date.now()}`;
-    const projectResponse = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const projectResponse = await client.POST("/projects.json", {
       body: { project: { name, identifier: name } },
     });
     assertStatus(201, projectResponse);
@@ -29,9 +28,9 @@ describe("Issue default assignment", () => {
 
     for (const userId of [categoryAssigneeId, projectAssigneeId]) {
       const response = await client.POST(
-        "/projects/{project_id}/memberships.{format}",
+        "/projects/{project_id}/memberships.json",
         {
-          params: { path: { format: "json", project_id: projectId } },
+          params: { path: { project_id: projectId } },
           body: {
             membership: { user_id: userId, role_ids: [await someRoleId()] },
           },
@@ -39,16 +38,16 @@ describe("Issue default assignment", () => {
       );
       assertStatus(201, response);
     }
-    const projectUpdate = await client.PUT("/projects/{project_id}.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const projectUpdate = await client.PUT("/projects/{project_id}.json", {
+      params: { path: { project_id: projectId } },
       body: { project: { default_assigned_to_id: projectAssigneeId } },
     });
     assertStatus(204, projectUpdate);
 
     const categoryResponse = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: {
           issue_category: {
             name: "Default assignee",
@@ -69,8 +68,8 @@ describe("Issue default assignment", () => {
       },
       ...[categoryAssigneeId, projectAssigneeId].map((id) => async () => {
         if (!id) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: id } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: id } },
         });
         assertStatus(204, response);
       }),
@@ -78,13 +77,13 @@ describe("Issue default assignment", () => {
   });
 
   const lockUser = async (userId: number) => {
-    const response = await client.PUT("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const response = await client.PUT("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
       body: { user: { status: 3 } },
     });
     assertStatus(204, response);
-    const readback = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: userId } },
+    const readback = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: userId } },
     });
     assertStatus(200, readback);
     assert.strictEqual(readback.data!.user.status, 3);
@@ -92,8 +91,7 @@ describe("Issue default assignment", () => {
 
   test("an omitted or null assigned_to_id uses assignable category and project defaults", async () => {
     for (const assignedToId of [undefined, null]) {
-      const categoryResponse = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const categoryResponse = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -110,9 +108,9 @@ describe("Issue default assignment", () => {
       );
 
       const projectResponse = await client.POST(
-        "/projects/{project_id}/issues.{format}",
+        "/projects/{project_id}/issues.json",
         {
-          params: { path: { format: "json", project_id: projectId } },
+          params: { path: { project_id: projectId } },
           body: {
             issue: { subject: "Project default", assigned_to_id: assignedToId },
           },
@@ -128,8 +126,7 @@ describe("Issue default assignment", () => {
 
   test("a locked category default falls back to the assignable project default", async () => {
     await lockUser(categoryAssigneeId);
-    const response = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -145,9 +142,9 @@ describe("Issue default assignment", () => {
   test("a locked project default is skipped when creating a project-scoped issue", async () => {
     await lockUser(projectAssigneeId);
     const response = await client.POST(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: { issue: { subject: "Unassignable project default" } },
       }
     );

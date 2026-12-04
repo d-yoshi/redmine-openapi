@@ -6,7 +6,6 @@ get:
   summary: List time entries
   operationId: getTimeEntries
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/query/offset.yaml
     - $ref: ../components/parameters/query/limit.yaml
     - $ref: ../components/parameters/query/nometa.yaml
@@ -255,7 +254,6 @@ post:
   summary: Create time entry
   operationId: createTimeEntry
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   requestBody:
     required: true

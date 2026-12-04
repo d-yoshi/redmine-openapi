@@ -15,8 +15,7 @@ import {
 
 const createProject = async (options?: { trackerIds?: number[] }) => {
   const projectName = `issues-${Date.now()}`;
-  const response = await client.POST("/projects.{format}", {
-    params: { path: { format: "json" } },
+  const response = await client.POST("/projects.json", {
     body: {
       project: {
         name: projectName,
@@ -30,8 +29,8 @@ const createProject = async (options?: { trackerIds?: number[] }) => {
 };
 
 const deleteProject = async (projectId: number) => {
-  const response = await client.DELETE("/projects/{project_id}.{format}", {
-    params: { path: { format: "json", project_id: projectId } },
+  const response = await client.DELETE("/projects/{project_id}.json", {
+    params: { path: { project_id: projectId } },
   });
   assertStatus(204, response);
 };
@@ -58,18 +57,18 @@ describe("Issues", () => {
     projectId = project.id;
 
     const membershipResponse = await client.POST(
-      "/projects/{project_id}/memberships.{format}",
+      "/projects/{project_id}/memberships.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: { membership: { user_id: userId, role_ids: [await someRoleId()] } },
       }
     );
     assertStatus(201, membershipResponse);
 
     const categoryResponse = await client.POST(
-      "/projects/{project_id}/issue_categories.{format}",
+      "/projects/{project_id}/issue_categories.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: { issue_category: { name: "category-1" } },
       }
     );
@@ -77,17 +76,16 @@ describe("Issues", () => {
     categoryId = categoryResponse.data!.issue_category.id;
 
     const versionResponse = await client.POST(
-      "/projects/{project_id}/versions.{format}",
+      "/projects/{project_id}/versions.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
         body: { version: { name: "v1.0" } },
       }
     );
     assertStatus(201, versionResponse);
     versionId = versionResponse.data!.version.id;
 
-    const parentResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const parentResponse = await client.POST("/issues.json", {
       body: {
         issue: { project_id: projectId, tracker_id: trackerId, subject: "parent" },
       },
@@ -107,9 +105,8 @@ describe("Issues", () => {
 
   test("POST /issues.json", async () => {
     const rejectedUpload = await uploadFile("rejected-attachment.txt", "file content");
-    const response = await client.POST("/issues.{format}", {
+    const response = await client.POST("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { include: ["attachments", "watchers"] },
       },
       body: {
@@ -155,8 +152,8 @@ describe("Issues", () => {
   });
 
   test("GET /issues/{issue_id}.json omits include-only fields without include", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const response = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
     });
     assertStatus(200, response);
     for (const field of ["children", "attachments", "relations", "changesets", "journals", "watchers", "allowed_statuses"]) {
@@ -165,27 +162,26 @@ describe("Issues", () => {
   });
 
   test("GET /issues/{issue_id}.json with all includes", async () => {
-    const noteResponse = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const noteResponse = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: { issue: { notes: "journal-1" } },
     });
     assertStatus(204, noteResponse);
 
-    const relatedResponse = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const relatedResponse = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "related issue" } },
     });
     assertStatus(201, relatedResponse);
-    const relationResponse = await client.POST("/issues/{issue_id}/relations.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const relationResponse = await client.POST("/issues/{issue_id}/relations.json", {
+      params: { path: { issue_id: issueId } },
       body: { relation: { issue_to_id: relatedResponse.data!.issue.id, relation_type: "relates" } },
     });
     assertStatus(201, relationResponse);
     relationId = relationResponse.data!.relation.id;
 
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: {
           include: [
             "children",
@@ -211,9 +207,9 @@ describe("Issues", () => {
   });
 
   test("PUT /issues/{issue_id}.json", async () => {
-    const getRes = await client.GET("/issues/{issue_id}.{format}", {
+    const getRes = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: { include: ["attachments"] },
       },
     });
@@ -222,8 +218,8 @@ describe("Issues", () => {
     assert(originalAttachment);
 
     const updateUpload = await uploadFile("update-attachment.txt", "updated content");
-    const response = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const response = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: {
         issue: {
           project_id: projectId,
@@ -259,9 +255,9 @@ describe("Issues", () => {
     });
     assertStatus(204, response);
 
-    const readback = await client.GET("/issues/{issue_id}.{format}", {
+    const readback = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issueId },
+        path: { issue_id: issueId },
         query: { include: ["attachments", "journals"] },
       },
     });
@@ -289,17 +285,16 @@ describe("Issues", () => {
   });
 
   test("GET /issues.json", async () => {
-    const response = await client.GET("/issues.{format}", {
-      params: { path: { format: "json" }, query: { project_id: String(projectId), status_id: "*" } },
+    const response = await client.GET("/issues.json", {
+      params: { query: { project_id: String(projectId), status_id: "*" } },
     });
     assertStatus(200, response);
     assert(response.data!.issues.some((issue) => issue.id === issueId));
   });
 
   test("GET /issues.json with all includes", async () => {
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { include: ["attachments", "relations"], issue_id: String(issueId), status_id: "*" },
       },
     });
@@ -311,9 +306,8 @@ describe("Issues", () => {
   });
 
   test("GET /issues.json with filters", async () => {
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: {
           sort: "id:desc",
           status_id: "*",
@@ -337,8 +331,8 @@ describe("Issues", () => {
   for (const nometaIn of ["query", "header"] as const) {
     test(`GET /issues.json with pagination and nometa ${nometaIn}`, async () => {
       const page = { project_id: String(projectId), status_id: "*", sort: "id:asc", offset: 1, limit: 1 };
-      const withMeta = await client.GET("/issues.{format}", {
-        params: { path: { format: "json" }, query: page },
+      const withMeta = await client.GET("/issues.json", {
+        params: { query: page },
       });
       assertStatus(200, withMeta);
       assert.deepStrictEqual(withMeta.data!.issues.map((issue) => issue.id), [issueId]);
@@ -346,9 +340,8 @@ describe("Issues", () => {
       assert.strictEqual(withMeta.data!.limit, 1);
       assert.strictEqual(withMeta.data!.total_count, 3);
 
-      const response = await client.GET("/issues.{format}", {
+      const response = await client.GET("/issues.json", {
         params: {
-          path: { format: "json" },
           query: nometaIn === "query" ? { ...page, nometa: 1 } : page,
           header: nometaIn === "header" ? { "X-Redmine-Nometa": 1 } : undefined,
         },
@@ -362,9 +355,7 @@ describe("Issues", () => {
   }
 
   test("GET /issues.json with remaining filters", async () => {
-    const cfResponse = await client.GET("/custom_fields.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const cfResponse = await client.GET("/custom_fields.json");
     assertStatus(200, cfResponse);
     const cfId = cfResponse.data!.custom_fields.find(
       (cf) => cf.name === "CF String"
@@ -409,9 +400,8 @@ describe("Issues", () => {
       cf_x: { [`cf_${cfId}`]: "*" },
     } satisfies IssuesQuery;
 
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: filters,
       },
     });
@@ -419,18 +409,15 @@ describe("Issues", () => {
   });
 
   test("GET /issues.json with query_id", async () => {
-    const queriesResponse = await client.GET("/queries.{format}", {
-      params: { path: { format: "json" } },
-    });
+    const queriesResponse = await client.GET("/queries.json");
     assertStatus(200, queriesResponse);
     const query = queriesResponse.data!.queries.find(
       (q) => q.name === "Seed Query"
     );
     assert(query, "Expected seeded query 'Seed Query' to exist");
 
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { query_id: query!.id },
       },
     });
@@ -438,9 +425,8 @@ describe("Issues", () => {
   });
 
   test("GET /issues.json returns 404 for nonexistent query_id", async () => {
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { query_id: 999999 },
       },
     });
@@ -448,9 +434,8 @@ describe("Issues", () => {
   });
 
   test("GET /issues.json returns 422 for invalid filter value", async () => {
-    const response = await client.GET("/issues.{format}", {
+    const response = await client.GET("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { created_on: "invalid-date" },
       },
     });
@@ -458,9 +443,9 @@ describe("Issues", () => {
   });
 
   test("GET /issues/{issue_id}.json with include=children", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: parentIssueId },
+        path: { issue_id: parentIssueId },
         query: { include: ["children"] },
       },
     });
@@ -472,38 +457,37 @@ describe("Issues", () => {
   });
 
   test("GET /issues/{issue_id}.json returns 404", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: 999999 } },
+    const response = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /issues/{issue_id}.json returns 404", async () => {
-    const response = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: 999999 } },
+    const response = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: 999999 } },
       body: { issue: { subject: "missing" } },
     });
     assertStatus(404, response);
   });
 
   test("PUT /issues/{issue_id}.json returns 422 for invalid data", async () => {
-    const response = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const response = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: { issue: { subject: "" } },
     });
     assertStatus(422, response);
   });
 
   test("DELETE /issues/{issue_id}.json returns 404", async () => {
-    const response = await client.DELETE("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: 999999 } },
+    const response = await client.DELETE("/issues/{issue_id}.json", {
+      params: { path: { issue_id: 999999 } },
     });
     assertStatus(404, response);
   });
 
   test("creating an issue without copy_from requires a subject", async () => {
-    const response = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const response = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -514,8 +498,8 @@ describe("Issues", () => {
   });
 
   test("updating an issue with an invalid upload token returns 422", async () => {
-    const response = await client.PUT("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const response = await client.PUT("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
       body: { issue: { uploads: [{ token: "missing" }] } },
     });
     assertStatus(422, response);
@@ -524,10 +508,10 @@ describe("Issues", () => {
   test("POST /projects/{project_id}/issues.json", async () => {
     const scopedUpload = await uploadFile("scoped-attachment.txt", "scoped content");
     const response = await client.POST(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: { include: ["attachments"] },
         },
         body: {
@@ -567,10 +551,10 @@ describe("Issues", () => {
 
   test("GET /projects/{project_id}/issues.json with filters", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: {
             include: ["attachments", "relations"],
             sort: "id:desc",
@@ -587,9 +571,9 @@ describe("Issues", () => {
 
   test("POST /projects/{project_id}/issues.json returns 404 for nonexistent project", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
         body: { issue: { subject: "missing" } },
       }
     );
@@ -598,9 +582,9 @@ describe("Issues", () => {
 
   test("creating a project-scoped issue without copy_from requires a body", async () => {
     const response = await client.POST(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
-        params: { path: { format: "json", project_id: projectId } },
+        params: { path: { project_id: projectId } },
       }
     );
     assertStatus(422, response);
@@ -608,9 +592,9 @@ describe("Issues", () => {
 
   test("GET /projects/{project_id}/issues.json returns 404 for nonexistent project", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
-        params: { path: { format: "json", project_id: "nonexistent-project" } },
+        params: { path: { project_id: "nonexistent-project" } },
       }
     );
     assertStatus(404, response);
@@ -618,10 +602,10 @@ describe("Issues", () => {
 
   test("GET /projects/{project_id}/issues.json returns 422 for invalid filter value", async () => {
     const response = await client.GET(
-      "/projects/{project_id}/issues.{format}",
+      "/projects/{project_id}/issues.json",
       {
         params: {
-          path: { format: "json", project_id: projectId },
+          path: { project_id: projectId },
           query: { created_on: "invalid-date" },
         },
       }
@@ -631,8 +615,7 @@ describe("Issues", () => {
 
   test("copy options inherit the subject, attachments and subtasks and link the source", async () => {
     const upload = await uploadFile("copy-source.txt", "copy content");
-    const source = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const source = await client.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -643,23 +626,21 @@ describe("Issues", () => {
     });
     assertStatus(201, source);
     const sourceId = source.data!.issue.id;
-    const child = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const child = await client.POST("/issues.json", {
       body: { issue: { project_id: projectId, subject: "Copy child", parent_issue_id: sourceId } },
     });
     assertStatus(201, child);
-    const copy = await client.POST("/issues.{format}", {
+    const copy = await client.POST("/issues.json", {
       params: {
-        path: { format: "json" },
         query: { copy_from: sourceId, link_copy: 1, copy_attachments: 1, copy_subtasks: 1 },
       },
       body: { issue: { project_id: projectId } },
     });
     assertStatus(201, copy);
     assert.equal(copy.data!.issue.subject, source.data!.issue.subject);
-    const detail = await client.GET("/issues/{issue_id}.{format}", {
+    const detail = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: copy.data!.issue.id },
+        path: { issue_id: copy.data!.issue.id },
         query: { include: ["attachments", "children", "relations"] },
       },
     });
@@ -675,11 +656,11 @@ describe("Issues", () => {
 
   test("project-scoped copies accept an omitted body or an override without a subject", async () => {
     const params = {
-      path: { format: "json" as const, project_id: projectId },
+      path: { project_id: projectId },
       query: { copy_from: parentIssueId },
     };
     for (const description of [undefined, "Description override"]) {
-      const copy = await client.POST("/projects/{project_id}/issues.{format}", {
+      const copy = await client.POST("/projects/{project_id}/issues.json", {
         params,
         body: description === undefined ? undefined : { issue: { description } },
       });
@@ -692,36 +673,36 @@ describe("Issues", () => {
   });
 
   test("PATCH updates an issue", async () => {
-    const params = { path: { format: "json" as const, issue_id: issueId } };
-    const updated = await client.PATCH("/issues/{issue_id}.{format}", {
+    const params = { path: { issue_id: issueId } };
+    const updated = await client.PATCH("/issues/{issue_id}.json", {
       params,
       body: { issue: { subject: "Issue updated via PATCH" } },
     });
     assertStatus(204, updated);
-    const current = await client.GET("/issues/{issue_id}.{format}", { params });
+    const current = await client.GET("/issues/{issue_id}.json", { params });
     assertStatus(200, current);
     assert.equal(current.data!.issue.subject, "Issue updated via PATCH");
   });
 
 
   test("An empty string clears the assignee and null keeps it", async () => {
-    const params = { path: { format: "json" as const, issue_id: issueId } };
+    const params = { path: { issue_id: issueId } };
     for (const [assignee, expectedId] of [[null, userId], ["", undefined]] as const) {
-      const update = await client.PUT("/issues/{issue_id}.{format}", {
+      const update = await client.PUT("/issues/{issue_id}.json", {
         params,
         body: { issue: { assigned_to_id: assignee } },
       });
       assertStatus(204, update);
 
-      const readback = await client.GET("/issues/{issue_id}.{format}", { params });
+      const readback = await client.GET("/issues/{issue_id}.json", { params });
       assertStatus(200, readback);
       assert.equal(readback.data!.issue.assigned_to?.id, expectedId);
     }
   });
 
   test("DELETE /issues/{issue_id}.json", async () => {
-    const response = await client.DELETE("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId } },
+    const response = await client.DELETE("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId } },
     });
     assertStatus(204, response);
   });

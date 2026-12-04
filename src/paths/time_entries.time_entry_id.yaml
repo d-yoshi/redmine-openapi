@@ -1,5 +1,4 @@
 parameters:
-  - $ref: ../components/parameters/path/format.yaml
   - $ref: ../components/parameters/path/time_entry_id.yaml
   - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
 

@@ -4,7 +4,6 @@ post:
   summary: Add related issue
   operationId: addRelatedIssue
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/path/repository_id.yaml
     - $ref: ../components/parameters/path/revision.yaml

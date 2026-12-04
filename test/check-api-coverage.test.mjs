@@ -13,7 +13,7 @@ const get = (...parameters) => ({
 });
 const request = (schemaPath, values = {}) => {
   const url = new URL(
-    schemaPath.replace(".{format}", ".json").replace(/\{[^}]+\}/g, "1"),
+    schemaPath.replace(/\{[^}]+\}/g, "1"),
     "http://redmine.test"
   );
   url.search = new URLSearchParams(values).toString();
@@ -28,7 +28,7 @@ const check = (t, paths, requests, parameters = {}) => {
     info: { title: "Coverage fixture", version: "1" },
     paths: {
       // The CLI requires its unreachable-response entry to remain declared.
-      "/time_entries/{time_entry_id}.{format}": {
+      "/time_entries/{time_entry_id}.json": {
         delete: {
           responses: {
             204: { description: "Deleted" },
@@ -36,7 +36,7 @@ const check = (t, paths, requests, parameters = {}) => {
           },
         },
       },
-      "/time_entries/destroy.{format}": {
+      "/time_entries/destroy.json": {
         delete: {
           responses: { 204: { description: "Deleted" }, 422: { description: "Unreachable" } },
         },
@@ -51,8 +51,8 @@ const check = (t, paths, requests, parameters = {}) => {
   fs.writeFileSync(
     logPath,
     [
-      "DELETE /time_entries/{time_entry_id}.{format} 204 http://redmine.test/time_entries/1.json",
-      "DELETE /time_entries/destroy.{format} 204 http://redmine.test/time_entries/destroy.json",
+      "DELETE /time_entries/{time_entry_id}.json 204 http://redmine.test/time_entries/1.json",
+      "DELETE /time_entries/destroy.json 204 http://redmine.test/time_entries/destroy.json",
       ...requests,
     ].join("\n")
   );
@@ -66,23 +66,23 @@ test("the same query name on a different resource does not satisfy coverage", (t
   const result = check(
     t,
     {
-      "/issues.{format}": get(query("project.status")),
-      "/time_entries.{format}": get(query("project.status")),
+      "/issues.json": get(query("project.status")),
+      "/time_entries.json": get(query("project.status")),
     },
-    [request("/issues.{format}", { "project.status": "1" }), request("/time_entries.{format}")]
+    [request("/issues.json", { "project.status": "1" }), request("/time_entries.json")]
   );
   assert.equal(result.status, 1);
   assert.match(
     result.stderr,
-    /no test sends the declared query parameter GET \/time_entries\.\{format\} \?project\.status/
+    /no test sends the declared query parameter GET \/time_entries\.json \?project\.status/
   );
-  assert.doesNotMatch(result.stderr, /GET \/issues\.\{format\} \?project\.status/);
+  assert.doesNotMatch(result.stderr, /GET \/issues\.json \?project\.status/);
 });
 
 for (const resource of ["issues", "time_entries"]) {
   test(`${resource} filters are shared between global and project-scoped lists`, (t) => {
-    const global = `/${resource}.{format}`;
-    const scoped = `/projects/{project_id}/${resource}.{format}`;
+    const global = `/${resource}.json`;
+    const scoped = `/projects/{project_id}/${resource}.json`;
     for (const source of [global, scoped]) {
       const result = check(
         t,
@@ -103,16 +103,16 @@ test("only a parameter declared on the called operation can satisfy coverage", (
   const result = check(
     t,
     {
-      "/issues.{format}": get(),
-      "/projects/{project_id}/issues.{format}": get(query("subject")),
+      "/issues.json": get(),
+      "/projects/{project_id}/issues.json": get(query("subject")),
     },
     [
-      request("/issues.{format}", { subject: "fixture" }),
-      request("/projects/{project_id}/issues.{format}"),
+      request("/issues.json", { subject: "fixture" }),
+      request("/projects/{project_id}/issues.json"),
     ]
   );
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /GET \/issues\.\{format\} \?subject/);
+  assert.match(result.stderr, /GET \/issues\.json \?subject/);
 });
 
 test("common pagination definitions share coverage across resources", (t) => {
@@ -125,12 +125,12 @@ test("common pagination definitions share coverage across resources", (t) => {
   const result = check(
     t,
     {
-      "/issues.{format}": get(...references),
-      "/projects.{format}": get(...references),
+      "/issues.json": get(...references),
+      "/projects.json": get(...references),
     },
     [
-      request("/issues.{format}", { offset: "0", limit: "1", page: "2", nometa: "1" }),
-      request("/projects.{format}"),
+      request("/issues.json", { offset: "0", limit: "1", page: "2", nometa: "1" }),
+      request("/projects.json"),
     ],
     parameters
   );
@@ -141,21 +141,21 @@ test("an inline parameter named like pagination remains operation-specific", (t)
   const result = check(
     t,
     {
-      "/issues.{format}": get({ $ref: "#/components/parameters/offset" }),
-      "/projects.{format}": get(query("offset")),
+      "/issues.json": get({ $ref: "#/components/parameters/offset" }),
+      "/projects.json": get(query("offset")),
     },
-    [request("/issues.{format}", { offset: "0" }), request("/projects.{format}")],
+    [request("/issues.json", { offset: "0" }), request("/projects.json")],
     {
       offset: query("offset"),
     }
   );
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /GET \/projects\.\{format\} \?offset/);
+  assert.match(result.stderr, /GET \/projects\.json \?offset/);
 });
 
 test("equivalent methods share response checks while each method must be called", (t) => {
   const responses = { 204: { description: "Updated" }, 404: { description: "Not found" } };
-  const route = "/issues/{issue_id}.{format}";
+  const route = "/issues/{issue_id}.json";
   const paths = { [route]: { put: { responses }, patch: { responses } } };
   const canonical = [
     `PUT ${route} 204 http://redmine.test/issues/1.json`,
@@ -178,7 +178,7 @@ test("equivalent methods share response checks while each method must be called"
 });
 
 test("method aliases with different contracts cannot share response checks", (t) => {
-  const route = "/issues/{issue_id}.{format}";
+  const route = "/issues/{issue_id}.json";
   const result = check(
     t,
     {
@@ -210,16 +210,16 @@ test("shared explicit-filter encoding recognizes bracketed operator and value ke
   const result = check(
     t,
     {
-      "/issues.{format}": get(...references),
-      "/users.{format}": get(...references),
+      "/issues.json": get(...references),
+      "/users.json": get(...references),
     },
     [
-      request("/issues.{format}", {
+      request("/issues.json", {
         "f[]": "project_id",
         "op[project_id]": "=",
         "v[project_id][]": "1",
       }),
-      request("/users.{format}"),
+      request("/users.json"),
     ],
     parameters
   );
@@ -230,37 +230,37 @@ test("associated custom-field keys count only for a declared filter family", (t)
   const result = check(
     t,
     {
-      "/issues.{format}": get(query("cf_x")),
-      "/time_entries.{format}": get(query("cf_x")),
+      "/issues.json": get(query("cf_x")),
+      "/time_entries.json": get(query("cf_x")),
     },
     [
-      request("/issues.{format}", { "project.cf_12": "value" }),
-      request("/time_entries.{format}", { "issue.cf_12": "value" }),
+      request("/issues.json", { "project.cf_12": "value" }),
+      request("/time_entries.json", { "issue.cf_12": "value" }),
     ]
   );
   assert.equal(result.status, 0, result.stderr);
   const wrongResource = check(
     t,
     {
-      "/issues.{format}": get(),
-      "/time_entries.{format}": get(query("cf_x")),
+      "/issues.json": get(),
+      "/time_entries.json": get(query("cf_x")),
     },
-    [request("/issues.{format}", { "issue.cf_12": "value" }), request("/time_entries.{format}")]
+    [request("/issues.json", { "issue.cf_12": "value" }), request("/time_entries.json")]
   );
   assert.equal(wrongResource.status, 1);
-  assert.match(wrongResource.stderr, /GET \/time_entries\.\{format\} \?cf_x/);
+  assert.match(wrongResource.stderr, /GET \/time_entries\.json \?cf_x/);
 });
 
 test("operation parameters override path-level parameters", (t) => {
   const result = check(
     t,
     {
-      "/issues.{format}": {
+      "/issues.json": {
         parameters: [{ $ref: "#/components/parameters/offset" }],
         ...get(query("offset")),
       },
     },
-    [request("/issues.{format}", { offset: "0" })],
+    [request("/issues.json", { offset: "0" })],
     { offset: query("offset") }
   );
   assert.equal(result.status, 0, result.stderr);
@@ -271,9 +271,9 @@ test("concrete custom-field query keys satisfy the declared cf_x family", (t) =>
   const result = check(
     t,
     {
-      "/issues.{format}": get(query("cf_x")),
+      "/issues.json": get(query("cf_x")),
     },
-    [request("/issues.{format}", { cf_42: "fixture" })]
+    [request("/issues.json", { cf_42: "fixture" })]
   );
   assert.equal(result.status, 0, result.stderr);
 });

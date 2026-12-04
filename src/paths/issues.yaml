@@ -6,7 +6,6 @@ get:
   summary: List issues
   operationId: getIssues
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/query/offset.yaml
     - $ref: ../components/parameters/query/limit.yaml
     - $ref: ../components/parameters/query/nometa.yaml
@@ -472,7 +471,6 @@ post:
   summary: Create issue
   operationId: createIssue
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - $ref: ../components/parameters/query/issue_create_include.yaml
     - name: copy_from
@@ -603,7 +601,6 @@ delete:
   operationId: deleteIssues
   description: Deletes the selected issues and their subtasks. Unknown IDs are ignored if at least one issue is found. The current user must be allowed to delete every found issue.
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
     - name: ids[]
       in: query

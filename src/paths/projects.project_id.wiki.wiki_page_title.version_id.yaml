@@ -6,7 +6,6 @@ get:
   summary: Show wiki page by specific version
   operationId: getWikiPageByVersion
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/project_id.yaml
     - $ref: ../components/parameters/path/wiki_page_title.yaml
     - $ref: ../components/parameters/path/version_id.yaml

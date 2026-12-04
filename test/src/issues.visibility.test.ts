@@ -27,8 +27,8 @@ describe("Issue visibility", () => {
 
   before(async () => {
     viewerId = await createTestUser("issues-vis-viewer");
-    const viewerResponse = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: viewerId } },
+    const viewerResponse = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: viewerId } },
     });
     assertStatus(200, viewerResponse);
     viewerLogin = viewerResponse.data!.user.login;
@@ -37,8 +37,7 @@ describe("Issue visibility", () => {
     const prefix = `issues-visibility-${Date.now()}`;
     const trackerId = await someTrackerId();
     for (const name of ["visible", "private"]) {
-      const projectResponse = await client.POST("/projects.{format}", {
-        params: { path: { format: "json" } },
+      const projectResponse = await client.POST("/projects.json", {
         body: {
           project: {
             name: `${prefix}-${name}`,
@@ -61,9 +60,9 @@ describe("Issue visibility", () => {
 
       if (name !== "private") {
         const viewerMembership = await client.POST(
-          "/projects/{project_id}/memberships.{format}",
+          "/projects/{project_id}/memberships.json",
           {
-            params: { path: { format: "json", project_id: projectId } },
+            params: { path: { project_id: projectId } },
             body: {
               membership: {
                 user_id: viewerId,
@@ -82,8 +81,7 @@ describe("Issue visibility", () => {
       isPrivate = false,
       projectId = visibleProjectId
     ) => {
-      const response = await client.POST("/issues.{format}", {
-        params: { path: { format: "json" } },
+      const response = await client.POST("/issues.json", {
         body: {
           issue: {
             project_id: projectId,
@@ -117,8 +115,8 @@ describe("Issue visibility", () => {
       ...[...projectIds].reverse().map((id) => () => deleteTestProject(id)),
       async () => {
         if (!viewerId) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: viewerId } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: viewerId } },
         });
         assertStatus(204, response);
       },
@@ -126,9 +124,9 @@ describe("Issue visibility", () => {
   });
 
   test("include=children returns nested and private descendants to an administrator", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: parentId },
+        path: { issue_id: parentId },
         query: { include: ["children"] },
       },
     });
@@ -146,9 +144,9 @@ describe("Issue visibility", () => {
   });
 
   test("include=children excludes invisible descendants at every level", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: parentId },
+        path: { issue_id: parentId },
         header: { "X-Redmine-Switch-User": viewerLogin },
         query: { include: ["children"] },
       },
@@ -164,9 +162,9 @@ describe("Issue visibility", () => {
   });
 
   test("include=children returns an empty array when all children are invisible", async () => {
-    const response = await client.GET("/issues/{issue_id}.{format}", {
+    const response = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: hiddenOnlyParentId },
+        path: { issue_id: hiddenOnlyParentId },
         header: { "X-Redmine-Switch-User": viewerLogin },
         query: { include: ["children"] },
       },
@@ -176,24 +174,23 @@ describe("Issue visibility", () => {
   });
 
   test("detail relations are omitted when no related issue is visible", async () => {
-    const peer = await client.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const peer = await client.POST("/issues.json", {
       body: { issue: { project_id: visibleProjectId, subject: "Private related issue", is_private: true } },
     });
     assertStatus(201, peer);
-    const privateRelation = await client.POST("/issues/{issue_id}/relations.{format}", {
-      params: { path: { format: "json", issue_id: parentId } },
+    const privateRelation = await client.POST("/issues/{issue_id}/relations.json", {
+      params: { path: { issue_id: parentId } },
       body: { relation: { issue_to_id: peer.data!.issue.id } },
     });
     assertStatus(201, privateRelation);
-    const admin = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: parentId }, query: { include: ["relations"] } },
+    const admin = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: parentId }, query: { include: ["relations"] } },
     });
     assertStatus(200, admin);
     assert.equal(admin.data!.issue.relations?.length, 1);
-    const readAsViewer = () => client.GET("/issues/{issue_id}.{format}", {
+    const readAsViewer = () => client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: parentId },
+        path: { issue_id: parentId },
         header: { "X-Redmine-Switch-User": viewerLogin },
         query: { include: ["relations"] },
       },
@@ -201,8 +198,8 @@ describe("Issue visibility", () => {
     const hidden = await readAsViewer();
     assertStatus(200, hidden);
     assert(!Object.hasOwn(hidden.data!.issue, "relations"));
-    const visibleRelation = await client.POST("/issues/{issue_id}/relations.{format}", {
-      params: { path: { format: "json", issue_id: parentId } },
+    const visibleRelation = await client.POST("/issues/{issue_id}/relations.json", {
+      params: { path: { issue_id: parentId } },
       body: { relation: { issue_to_id: hiddenOnlyParentId } },
     });
     assertStatus(201, visibleRelation);

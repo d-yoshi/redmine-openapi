@@ -6,7 +6,6 @@ get:
   summary: Show issue relation
   operationId: getIssueRelation
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/issue_relation_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   responses:
@@ -33,7 +32,6 @@ delete:
   summary: Delete issue relation
   operationId: deleteIssueRelation
   parameters:
-    - $ref: ../components/parameters/path/format.yaml
     - $ref: ../components/parameters/path/issue_relation_id.yaml
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   responses:

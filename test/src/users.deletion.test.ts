@@ -21,8 +21,7 @@ describe("Responses after user deletion", () => {
 
   before(async () => {
     const name = `deleted-user-${Date.now()}`;
-    const project = await client.POST("/projects.{format}", {
-      params: { path: { format: "json" } },
+    const project = await client.POST("/projects.json", {
       body: {
         project: {
           name,
@@ -36,15 +35,14 @@ describe("Responses after user deletion", () => {
     projectId = project.data!.project.id;
 
     authorId = await createTestUser("deleted-author", { admin: true });
-    const author = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: authorId } },
+    const author = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: authorId } },
     });
     assertStatus(200, author);
     const actor = createTestClient(author.data!.user.login);
 
-    const upload = await actor.POST("/uploads.{format}", {
+    const upload = await actor.POST("/uploads.json", {
       params: {
-        path: { format: "json" },
         query: { filename: "deleted-author.txt" },
       },
       body: "attachment content",
@@ -53,8 +51,7 @@ describe("Responses after user deletion", () => {
     });
     assertStatus(201, upload);
 
-    const issue = await actor.POST("/issues.{format}", {
-      params: { path: { format: "json" } },
+    const issue = await actor.POST("/issues.json", {
       body: {
         issue: {
           project_id: projectId,
@@ -67,34 +64,34 @@ describe("Responses after user deletion", () => {
     issueId = issue.data!.issue.id;
     assertStatus(
       204,
-      await actor.PUT("/issues/{issue_id}.{format}", {
-        params: { path: { format: "json", issue_id: issueId } },
+      await actor.PUT("/issues/{issue_id}.json", {
+        params: { path: { issue_id: issueId } },
         body: { issue: { notes: "Journal by the deleted user" } },
       })
     );
     assertStatus(
       204,
-      await actor.POST("/projects/{project_id}/news.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
+      await actor.POST("/projects/{project_id}/news.json", {
+        params: { path: { project_id: projectId } },
         body: { news: { title: "Deleted news author", description: "Author reference fixture" } },
       })
     );
-    const news = await client.GET("/projects/{project_id}/news.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const news = await client.GET("/projects/{project_id}/news.json", {
+      params: { path: { project_id: projectId } },
     });
     assertStatus(200, news);
     newsId = news.data!.news[0].id;
     assert.equal(news.data!.news[0].author.id, authorId);
     for (const text of ["First content version", "Second content version"]) {
-      const page = await actor.PUT("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
-        params: { path: { format: "json", project_id: projectId, wiki_page_title: "Author" } },
+      const page = await actor.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
+        params: { path: { project_id: projectId, wiki_page_title: "Author" } },
         body: { wiki_page: { text } },
       });
       assertStatus(text === "First content version" ? 201 : 204, page);
     }
-    const issueDetails = await client.GET("/issues/{issue_id}.{format}", {
+    const issueDetails = await client.GET("/issues/{issue_id}.json", {
       params: {
-        path: { format: "json", issue_id: issue.data!.issue.id },
+        path: { issue_id: issue.data!.issue.id },
         query: { include: ["attachments"] },
       },
     });
@@ -107,14 +104,11 @@ describe("Responses after user deletion", () => {
     attachmentId = attachment.id;
 
     const activities = await client.GET(
-      "/enumerations/time_entry_activities.{format}",
-      { params: { path: { format: "json" } } }
-    );
+      "/enumerations/time_entry_activities.json");
     assertStatus(200, activities);
     const activity = activities.data!.time_entry_activities[0];
     assert(activity, "Expected at least one time entry activity");
-    const entry = await actor.POST("/time_entries.{format}", {
-      params: { path: { format: "json" } },
+    const entry = await actor.POST("/time_entries.json", {
       body: {
         time_entry: {
           project_id: projectId,
@@ -137,8 +131,8 @@ describe("Responses after user deletion", () => {
       },
       async () => {
         if (authorId === undefined) return;
-        const response = await client.DELETE("/users/{user_id}.{format}", {
-          params: { path: { format: "json", user_id: authorId } },
+        const response = await client.DELETE("/users/{user_id}.json", {
+          params: { path: { user_id: authorId } },
         });
         assertStatus(204, response);
       },
@@ -148,29 +142,29 @@ describe("Responses after user deletion", () => {
   test("required user references remain present after user deletion", async () => {
     const deletedUserId = authorId;
     assert(deletedUserId);
-    const removed = await client.DELETE("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: deletedUserId } },
+    const removed = await client.DELETE("/users/{user_id}.json", {
+      params: { path: { user_id: deletedUserId } },
     });
     assertStatus(204, removed);
-    const deletedUser = await client.GET("/users/{user_id}.{format}", {
-      params: { path: { format: "json", user_id: deletedUserId } },
+    const deletedUser = await client.GET("/users/{user_id}.json", {
+      params: { path: { user_id: deletedUserId } },
     });
     assertStatus(404, deletedUser);
     authorId = undefined;
 
-    const attachment = await client.GET("/attachments/{attachment_id}.{format}", {
-      params: { path: { format: "json", attachment_id: attachmentId } },
+    const attachment = await client.GET("/attachments/{attachment_id}.json", {
+      params: { path: { attachment_id: attachmentId } },
     });
     assertStatus(200, attachment);
     assert(Object.hasOwn(attachment.data!.attachment, "author"));
 
-    const entry = await client.GET("/time_entries/{time_entry_id}.{format}", {
-      params: { path: { format: "json", time_entry_id: timeEntryId } },
+    const entry = await client.GET("/time_entries/{time_entry_id}.json", {
+      params: { path: { time_entry_id: timeEntryId } },
     });
     assertStatus(200, entry);
     assert(Object.hasOwn(entry.data!.time_entry, "user"));
-    const issue = await client.GET("/issues/{issue_id}.{format}", {
-      params: { path: { format: "json", issue_id: issueId }, query: { include: ["journals"] } },
+    const issue = await client.GET("/issues/{issue_id}.json", {
+      params: { path: { issue_id: issueId }, query: { include: ["journals"] } },
     });
     assertStatus(200, issue);
     const journal = issue.data!.issue.journals?.find(
@@ -178,26 +172,26 @@ describe("Responses after user deletion", () => {
     );
     assert(journal);
     assert(Object.hasOwn(journal, "user"));
-    const news = await client.GET("/news/{news_id}.{format}", {
-      params: { path: { format: "json", news_id: newsId } },
+    const news = await client.GET("/news/{news_id}.json", {
+      params: { path: { news_id: newsId } },
     });
     assertStatus(200, news);
     assert(Object.hasOwn(news.data!.news, "author"));
-    const list = await client.GET("/projects/{project_id}/news.{format}", {
-      params: { path: { format: "json", project_id: projectId } },
+    const list = await client.GET("/projects/{project_id}/news.json", {
+      params: { path: { project_id: projectId } },
     });
     assertStatus(200, list);
     assert(list.data!.news.some((n) => n.id === newsId && Object.hasOwn(n, "author")));
-    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
-      params: { path: { format: "json", project_id: projectId, wiki_page_title: "Author" } },
+    const current = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
+      params: { path: { project_id: projectId, wiki_page_title: "Author" } },
     });
     assertStatus(200, current);
     assert(Object.hasOwn(current.data!.wiki_page, "author"));
     const historical = await client.GET(
-      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.{format}",
+      "/projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json",
       {
         params: {
-          path: { format: "json", project_id: projectId, wiki_page_title: "Author", version_id: 1 },
+          path: { project_id: projectId, wiki_page_title: "Author", version_id: 1 },
         },
       }
     );
