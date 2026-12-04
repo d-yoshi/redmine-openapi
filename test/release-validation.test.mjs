@@ -11,7 +11,7 @@ import { buildRelease, imagePin } from "../scripts/release/validate.mjs";
 import { checkBytes } from "../scripts/release/publication.mjs";
 import { PAYLOAD_FILES } from "../scripts/release/policy.mjs";
 
-function fixture(t, { stale = false, tag = "9.2.4-r2", pin = "9.2.4", version = tag } = {}) {
+function fixture(t, { stale = false, tag = "9.2.4-r2", pin = "9.2.4", version = tag, highlights } = {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "release-build-test-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const sourceDir = path.join(directory, "source");
@@ -41,6 +41,7 @@ function fixture(t, { stale = false, tag = "9.2.4-r2", pin = "9.2.4", version = 
   git("branch", "9.2.4-r1");
   write("src/openapi.yaml", `openapi: 3.0.3\ninfo:\n  title: Fixture\n  version: ${version}\npaths: {}\n`);
   if (!stale) fs.copyFileSync(path.join(sourceDir, "src/openapi.yaml"), path.join(sourceDir, "openapi.yaml"));
+  if (highlights !== undefined) write(`release-notes/${tag}.md`, highlights);
   commit();
   const calls = [];
   const run = (command, args, options) => {
@@ -58,14 +59,20 @@ function fixture(t, { stale = false, tag = "9.2.4-r2", pin = "9.2.4", version = 
 }
 
 test("release validation packages the tested source, strict schema and site with matching hashes", (t) => {
-  const { options, calls } = fixture(t);
+  const { options, calls, git } = fixture(t);
+  const previousSha = git("rev-parse", "refs/tags/9.2.4-r1^{commit}").trim();
+  git("branch", "--force", "9.2.4-r1", options.sourceSha);
   const manifest = buildRelease(options);
   assert.equal(manifest.tag, options.tag);
   assert.equal(manifest.sourceSha, options.sourceSha);
   for (const name of PAYLOAD_FILES) checkBytes(fs.readFileSync(path.join(options.outputDir, name)), manifest.files[name], name);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(options.outputDir, "validation.json"), "utf8")), manifest);
   assert(calls.some((entry) => entry.command === "./test/run-test.sh"));
-  assert(calls.some((entry) => entry.command === "git" && entry.args.includes("refs/tags/9.2.4-r1:openapi.yaml")));
+  assert(calls.some((entry) => entry.command === "git" && entry.args.includes(`${previousSha}:openapi.yaml`)));
+  const notes = fs.readFileSync(path.join(options.outputDir, "notes.md"), "utf8");
+  assert.match(notes, /^Tested against: Redmine 9\.2\.4/);
+  assert(notes.includes(`https://github.com/example/api/compare/${previousSha}...${options.sourceSha}`));
+  assert(notes.includes("API changes"));
   const oasdiffImage = fs.readFileSync(new URL("../.github/oasdiff-image.txt", import.meta.url), "utf8").trim();
   assert.match(oasdiffImage, /^tufin\/oasdiff:v\d+\.\d+\.\d+@sha256:[a-f0-9]{64}$/);
   const severityLevels = fileURLToPath(new URL("../.github/oasdiff-severity.txt", import.meta.url));
@@ -84,6 +91,31 @@ test("release validation packages the tested source, strict schema and site with
   for (const name of ["index.html", "favicon.svg", "release.json", "sitemap.xml"]) assert(members.includes(name));
   assert.deepEqual(JSON.parse(execFileSync("tar", ["-xOf", archive, "./release.json"], { encoding: "utf8" })), { tag: options.tag, sourceSha: options.sourceSha });
   assert.equal(load(fs.readFileSync(path.join(options.outputDir, "openapi.yaml"), "utf8")).info.version, options.tag);
+});
+
+test("committed highlights appear first even when oasdiff reports no changes", (t) => {
+  const highlights = "- Explain when saved queries apply request filters.";
+  const value = fixture(t, { highlights: `${highlights}\n` });
+  const run = (command, args, options) => {
+    if (command === "docker" && args.includes("changelog")) return "No changes\n";
+    return value.run(command, args, options);
+  };
+  buildRelease({ ...value.options, run });
+  const notes = fs.readFileSync(path.join(value.options.outputDir, "notes.md"), "utf8");
+  assert(notes.startsWith(`## Highlights\n\n${highlights}\n\nTested against:`));
+  assert(notes.includes("No changes"));
+});
+
+test("a first release omits local uncommitted highlights and the comparison section", (t) => {
+  const { options, git, write, calls } = fixture(t, { tag: "9.2.4-r1" });
+  git("tag", "--delete", options.tag);
+  write(`release-notes/${options.tag}.md`, "- Local highlights draft.\n");
+  buildRelease(options);
+  assert.equal(
+    fs.readFileSync(path.join(options.outputDir, "notes.md"), "utf8"),
+    `Tested against: Redmine 9.2.4\n\nSource: ${options.sourceSha}\n\n`,
+  );
+  assert(!calls.some((entry) => entry.command === "docker"));
 });
 
 test("wrong metadata, image pins and revision gaps are rejected before target tests", (t) => {

@@ -54,11 +54,17 @@ export function buildRelease({ sourceDir, outputDir, tag, sourceSha, toolingSha,
   fs.mkdirSync(output, { recursive: true });
   fs.copyFileSync(path.join(source, "openapi.yaml"), path.join(output, "openapi.yaml"));
   fs.copyFileSync(path.join(source, "test/dist/openapi.strict.yaml"), path.join(output, "openapi.strict.yaml"));
-  const notes = [`Tested against: Redmine ${release.target}`, "", `Source: ${sourceSha}`, ""];
+  const highlightsPath = `release-notes/${tag}.md`;
+  const highlights = git("ls-tree", "--format=%(objecttype)", sourceSha, "--", highlightsPath) === "blob"
+    ? command("git", ["show", `${sourceSha}:${highlightsPath}`], { stdio: "pipe", encoding: "utf8" }).trimEnd()
+    : "";
+  const notes = highlights ? ["## Highlights", "", highlights, ""] : [];
+  notes.push(`Tested against: Redmine ${release.target}`, "", `Source: ${sourceSha}`, "");
   if (previous) {
+    const previousSha = git("rev-parse", "--verify", `refs/tags/${previous}^{commit}`);
     const previousDir = path.join(output, "previous");
     fs.mkdirSync(previousDir, { recursive: true });
-    fs.writeFileSync(path.join(previousDir, "openapi.yaml"), command("git", ["show", `refs/tags/${previous}:openapi.yaml`], { stdio: "pipe" }));
+    fs.writeFileSync(path.join(previousDir, "openapi.yaml"), command("git", ["show", `${previousSha}:openapi.yaml`], { stdio: "pipe" }));
     const oasdiffImage = fs.readFileSync(new URL("../../.github/oasdiff-image.txt", import.meta.url), "utf8").trim();
     const severityLevels = fileURLToPath(new URL("../../.github/oasdiff-severity.txt", import.meta.url));
     const diff = (kind) => command("docker", [
@@ -74,7 +80,11 @@ export function buildRelease({ sourceDir, outputDir, tag, sourceSha, toolingSha,
       if (error.status !== 1) throw error;
       notes.push(`**Breaking corrections compared with ${previous}: regenerated clients or validators may need changes.**`, "");
     }
-    notes.push(`## Changes since ${previous}`, "", "```", diff("changelog").trim(), "```", "");
+    notes.push(
+      `## Changes since ${previous}`, "",
+      `[Compare on GitHub](https://github.com/${repository}/compare/${previousSha}...${sourceSha})`, "",
+      "```", diff("changelog").trim(), "```", "",
+    );
   }
   fs.writeFileSync(path.join(output, "notes.md"), `${notes.join("\n")}\n`);
 

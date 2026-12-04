@@ -59,6 +59,8 @@ To update Redmine itself, review its released source, make the necessary specifi
 
 The preparation command fetches tags from `origin`, calculates the next tag from the specification checkout's ancestry, and updates `info.version`, `info.description`, and the Redmine image pin. It uses that checkout's dependencies to regenerate `openapi.yaml` and prints the planned tag. It leaves the changes for you to review and commit, and restores the release files if bundling fails.
 
+For optional highlights, create `release-notes/<tag>.md` in the specification checkout using the planned tag. Write a short Markdown list of changes that affect how users call the API or interpret responses, including important `description` corrections. Commit the file with the prepared changes. The publisher reads the file from the selected source commit and puts its contents under **Highlights** at the top of the release notes.
+
 For a pull request, include the metadata and regenerated bundle with the specification changes. Review the changes and merge after CI passes for the pull request. If repository rules allow a direct push, merge locally, run the preparation command on the result, then commit and push the prepared files.
 
 ## Publish a release
@@ -112,8 +114,10 @@ The validation artifact records the specification commit SHA and asset hashes. P
 | `openapi.yaml` | Distribution specification for API users and generators |
 | `openapi.strict.yaml` | Specification retaining declared closed-object constraints; see [customization](customization.md) |
 | `artifact.tar` | Built documentation site used for GitHub Pages |
-| `notes.md` | Tested Redmine version, specification commit SHA, and generated specification change notes |
+| `notes.md` | Release highlights when provided, tested Redmine version, specification commit SHA, and comparison details |
 | `release-manifest.json` | Source and publisher provenance, validation run identifiers, and payload hashes |
+
+The release body and `notes.md` include the oasdiff changelog and a GitHub comparison link when a comparison tag exists. The link compares the same commits used for the changelog.
 
 `validation.json` is an intermediate manifest inside the validation job's Actions artifact, not another Release asset.
 
