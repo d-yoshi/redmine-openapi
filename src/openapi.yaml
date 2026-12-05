@@ -3,7 +3,7 @@ openapi: 3.0.3
 info:
   title: Redmine API
   description: |-
-    This unofficial OpenAPI specification describes the Redmine 7.0.3 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
+    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
 
     Anonymous access depends on the Redmine instance's settings, project visibility, and permissions. This specification identifies operations that require authentication or administrator privileges.
 
@@ -14,7 +14,7 @@ info:
   license:
     name: MIT
     url: https://github.com/d-yoshi/redmine-openapi/blob/main/LICENSE
-  version: 7.0.3-r8
+  version: 7.0.4-r1
 
 servers:
   - url: /

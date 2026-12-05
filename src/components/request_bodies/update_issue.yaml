@@ -45,7 +45,7 @@ content:
               type: integer
               nullable: true
             assigned_to_id:
-              description: Assignee ID. Use `me` to assign the issue to the current user or `""` to clear the assignee. The value `null` leaves the assignee unchanged.
+              description: Assignee ID. Use `me` to assign the issue to the current user. Send `null` or an empty string to clear the assignee.
               oneOf:
                 - type: integer
                   nullable: true

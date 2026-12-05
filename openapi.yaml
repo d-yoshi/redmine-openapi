@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Redmine API
   description: |-
-    This unofficial OpenAPI specification describes the Redmine 7.0.3 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
+    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
 
     Anonymous access depends on the Redmine instance's settings, project visibility, and permissions. This specification identifies operations that require authentication or administrator privileges.
 
@@ -13,7 +13,7 @@ info:
   license:
     name: MIT
     url: https://github.com/d-yoshi/redmine-openapi/blob/main/LICENSE
-  version: 7.0.3-r8
+  version: 7.0.4-r1
 servers:
   - url: /
 security:
@@ -652,8 +652,9 @@ paths:
                       nullable: true
                     assigned_to_id:
                       description: |-
-                        ID of the assignee. If omitted or null, Redmine uses the first assignable default assignee, checking the category before the project.
-                        Default assignees that cannot be assigned (e.g. locked users) are skipped. The value `me` selects the current user.
+                        Assignee ID. Use `me` to assign the issue to the current user.
+                        If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
+                        When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
                       oneOf:
                         - type: integer
                           nullable: true
@@ -1396,8 +1397,9 @@ paths:
                       nullable: true
                     assigned_to_id:
                       description: |-
-                        ID of the assignee. If omitted or null, Redmine uses the first assignable default assignee, checking the category before the project.
-                        Default assignees that cannot be assigned (e.g. locked users) are skipped. The value `me` selects the current user.
+                        Assignee ID. Use `me` to assign the issue to the current user.
+                        If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
+                        When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
                       oneOf:
                         - type: integer
                           nullable: true
@@ -6488,7 +6490,7 @@ components:
                     type: integer
                     nullable: true
                   assigned_to_id:
-                    description: Assignee ID. Use `me` to assign the issue to the current user or `""` to clear the assignee. The value `null` leaves the assignee unchanged.
+                    description: Assignee ID. Use `me` to assign the issue to the current user. Send `null` or an empty string to clear the assignee.
                     oneOf:
                       - type: integer
                         nullable: true
@@ -6690,6 +6692,7 @@ components:
                     description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
                   project_id:
                     type: integer
+                    description: Moving a time entry requires the Log spent time permission in the destination project. Redmine returns 422 if the current user can edit the entry but lacks this permission in the destination.
                   spent_on:
                     type: string
                     format: date
@@ -6927,7 +6930,9 @@ components:
       description: |-
         Custom-field filters, using actual field names as keys.
         Use `cf_12` for custom field 12 on the listed records. Issue lists also support `project.cf_12`, `author.cf_12`, `assigned_to.cf_12` and `fixed_version.cf_12`; time-entry lists support `project.cf_12`, `user.cf_12` and `issue.cf_12`.
-        Reference fields can expose chained names such as `cf_12.cf_34`, or version attributes `cf_12.due_date` and `cf_12.status`. Only registered, visible fields enabled as filters are available. Operators and values depend on the field type. Use explicit `f[]`, `op` and `v` for repeated values without shortcut parsing.
+        Reference fields can expose chained names such as `cf_12.cf_34`, or version attributes `cf_12.due_date` and `cf_12.status`.
+        Only registered, visible fields enabled as filters are available. For chained filters, Redmine checks each field's project-dependent visibility in the project of the record that owns it.
+        Operators and values depend on the field type. Use explicit `f[]`, `op` and `v` for repeated values without shortcut parsing.
       schema:
         type: object
         additionalProperties:

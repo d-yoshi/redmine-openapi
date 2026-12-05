@@ -14,6 +14,7 @@ content:
               description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
             project_id:
               type: integer
+              description: Moving a time entry requires the Log spent time permission in the destination project. Redmine returns 422 if the current user can edit the entry but lacks this permission in the destination.
             spent_on:
               type: string
               format: date
