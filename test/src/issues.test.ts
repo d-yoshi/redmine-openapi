@@ -706,9 +706,18 @@ describe("Issues", () => {
     assert.equal(current.data!.issue.subject, "Issue updated via PATCH");
   });
 
-  test("An empty string clears the assignee and null keeps it", async () => {
+  test("null and an empty string clear the assignee", async () => {
     const params = { path: { format: "json" as const, issue_id: issueId } };
-    for (const [assignee, expectedId] of [[null, userId], ["", undefined]] as const) {
+    for (const assignee of [null, ""] as const) {
+      const assign = await client.PUT("/issues/{issue_id}.{format}", {
+        params,
+        body: { issue: { assigned_to_id: userId } },
+      });
+      assertStatus(204, assign);
+      const assigned = await client.GET("/issues/{issue_id}.{format}", { params });
+      assertStatus(200, assigned);
+      assert.equal(assigned.data!.issue.assigned_to?.id, userId);
+
       const update = await client.PUT("/issues/{issue_id}.{format}", {
         params,
         body: { issue: { assigned_to_id: assignee } },
@@ -717,7 +726,7 @@ describe("Issues", () => {
 
       const readback = await client.GET("/issues/{issue_id}.{format}", { params });
       assertStatus(200, readback);
-      assert.equal(readback.data!.issue.assigned_to?.id, expectedId);
+      assert.equal(readback.data!.issue.assigned_to, undefined);
     }
   });
 

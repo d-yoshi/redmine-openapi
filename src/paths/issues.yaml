@@ -552,8 +552,9 @@ post:
                   nullable: true
                 assigned_to_id:
                   description: |-
-                    ID of the assignee. If omitted or null, Redmine uses the first assignable default assignee, checking the category before the project.
-                    Default assignees that cannot be assigned (e.g. locked users) are skipped. The value `me` selects the current user.
+                    Assignee ID. Use `me` to assign the issue to the current user.
+                    If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
+                    When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
                   oneOf:
                     - type: integer
                       nullable: true

@@ -126,6 +126,34 @@ describe("Issue default assignment", () => {
     }
   });
 
+  test("null replaces a copied assignee with the default", async () => {
+    const source = await client.POST("/projects/{project_id}/issues.{format}", {
+      params: { path: { format: "json" as const, project_id: projectId } },
+      body: {
+        issue: { subject: "Assigned issue to copy", assigned_to_id: categoryAssigneeId },
+      },
+    });
+    assertStatus(201, source);
+    assert.equal(source.data!.issue.assigned_to?.id, categoryAssigneeId);
+
+    const params = {
+      path: { format: "json" as const, project_id: projectId },
+      query: { copy_from: source.data!.issue.id },
+    };
+    const expectedAssignments = [
+      [undefined, categoryAssigneeId],
+      [null, projectAssigneeId],
+    ] as const;
+    for (const [assignee, expected] of expectedAssignments) {
+      const copy = await client.POST("/projects/{project_id}/issues.{format}", {
+        params,
+        body: { issue: { assigned_to_id: assignee } },
+      });
+      assertStatus(201, copy);
+      assert.equal(copy.data!.issue.assigned_to?.id, expected);
+    }
+  });
+
   test("a locked category default falls back to the assignable project default", async () => {
     await lockUser(categoryAssigneeId);
     const response = await client.POST("/issues.{format}", {
