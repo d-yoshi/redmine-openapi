@@ -1,4 +1,6 @@
 {
   "standard": "7.0.3",
-  "maintenance": ["6.1.6"]
+  "maintenance": [
+    "6.1.7"
+  ]
 }
