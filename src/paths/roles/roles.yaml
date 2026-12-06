@@ -1,0 +1,16 @@
+get:
+  tags:
+    - Roles
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Roles#GET
+  summary: List roles
+  operationId: getRoles
+  parameters:
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_roles_response.yaml

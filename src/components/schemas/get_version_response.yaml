@@ -1,7 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - version
-properties:
-  version:
-    $ref: ./version.yaml

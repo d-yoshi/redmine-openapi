@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - custom_fields
+properties:
+  custom_fields:
+    type: array
+    items:
+      $ref: ../custom_field.yaml

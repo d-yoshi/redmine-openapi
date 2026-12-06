@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - queries
+properties:
+  queries:
+    type: array
+    items:
+      $ref: ../query.yaml
+  total_count:
+    type: integer
+  offset:
+    type: integer
+  limit:
+    type: integer

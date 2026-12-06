@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - files
+properties:
+  files:
+    type: array
+    items:
+      $ref: ../file.yaml

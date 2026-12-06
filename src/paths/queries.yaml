@@ -29,4 +29,4 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/get_queries_response.yaml
+            $ref: ../components/schemas/response/get_queries_response.yaml

@@ -1,0 +1,155 @@
+get:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Listing-projects
+  summary: List projects
+  operationId: getProjects
+  parameters:
+    - $ref: ../../components/parameters/query/offset.yaml
+    - $ref: ../../components/parameters/query/limit.yaml
+    - $ref: ../../components/parameters/query/nometa.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../../components/parameters/header/x_redmine_nometa.yaml
+    - $ref: ../../components/parameters/query/project_include.yaml
+    - name: status
+      in: query
+      description: |-
+        Filter by project status.
+        Format: `[operator]value[|value2|...]`
+        Operators: `=` (default), `!` (not equal)
+        Values: `1` (active), `5` (closed)
+        Examples: `1`, `1|5`, `!1`
+      schema:
+        type: string
+    - name: id
+      in: query
+      description: |-
+        Filter by project ID.
+        Format: `[operator]value[|value2|...]`
+        Operators: `=` (default), `!` (not equal)
+        Special values: `mine` (projects where current user is a member), `bookmarks` (bookmarked projects)
+        Examples: `1|2|3`, `mine`, `!mine`, `mine|bookmarks`
+      schema:
+        type: string
+    - name: name
+      in: query
+      description: |-
+        Filter by project name.
+        Format: `<operator>value`
+        Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
+        Examples: `~keyword`, `^prefix`
+      schema:
+        type: string
+    - name: description
+      in: query
+      description: |-
+        Filter by project description.
+        Format: `<operator>value`
+        Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
+        Examples: `~keyword`, `!~excluded`
+      schema:
+        type: string
+    - name: parent_id
+      in: query
+      description: |-
+        Filter by parent project.
+        Format: `[operator]value[|value2|...]`
+        Operators: `=` (default), `!` (not equal), `*` (any, i.e. is a subproject), `!*` (none, i.e. is a root project)
+        Special values: `mine` (projects where current user is a member), `bookmarks` (bookmarked projects)
+        Examples: `1|2`, `mine`, `*`, `!*`
+      schema:
+        type: string
+    - name: is_public
+      in: query
+      description: |-
+        Filter by public/private status.
+        Format: `[operator]value`
+        Operators: `=` (default), `!` (not equal)
+        Values: `1` (public), `0` (private)
+        Examples: `1`, `!1`
+      schema:
+        type: string
+    - name: created_on
+      in: query
+      description: |-
+        Filter by creation date or timestamp.
+        Format: `[operator]value` or a standalone operator such as `t`
+        Operators: `=` (on a date or timestamp, default), `>=` (on or after), `<=` (on or before), `><` (between, pipe-separated), `t` (today), `ld` (yesterday), `w` (this week), `lw` (last week), `l2w` (last 2 weeks), `m` (this month), `lm` (last month), `y` (this year), `t-` (n days ago), `>t-` (on or after n days ago), `<t-` (on or before n days ago), `><t-` (from n days ago through today), `*` (any), `!*` (none)
+        A timestamp lower bound can also match values less than one second before the specified time.
+        Examples: `>=2024-01-01`, `>=2024-01-01T08:00:00Z`, `><2024-01-01|2024-12-31`, `t`, `>t-7`, `lm`
+      schema:
+        type: string
+    - name: updated_on
+      in: query
+      description: |-
+        Filter by last update date or timestamp.
+        Format: `[operator]value` or a standalone operator such as `t`
+        Operators: `=` (on a date or timestamp, default), `>=` (on or after), `<=` (on or before), `><` (between, pipe-separated), `t` (today), `ld` (yesterday), `w` (this week), `lw` (last week), `l2w` (last 2 weeks), `m` (this month), `lm` (last month), `y` (this year), `t-` (n days ago), `>t-` (on or after n days ago), `<t-` (on or before n days ago), `><t-` (from n days ago through today), `*` (any), `!*` (none)
+        A timestamp lower bound can also match values less than one second before the specified time.
+        Examples: `>=2024-01-01`, `>=2024-01-01T08:00:00Z`, `><2024-01-01|2024-12-31`, `t`, `>t-7`, `lm`
+      schema:
+        type: string
+    - $ref: ../../components/parameters/query/page.yaml
+    - $ref: ../../components/parameters/query/query_id.yaml
+    - $ref: ../../components/parameters/query/filter_fields.yaml
+    - $ref: ../../components/parameters/query/filter_operators.yaml
+    - $ref: ../../components/parameters/query/filter_values.yaml
+    - $ref: ../../components/parameters/query/custom_filters.yaml
+    - name: sort
+      in: query
+      description: |-
+        Sort order: up to three comma-separated criteria of `field`, `field:asc`, or `field:desc`. The default direction is ascending.
+        Available fields: `name`, `status`, `short_description`, `homepage`, `identifier`, `parent_id`, `is_public`, `created_on`, `updated_on`. Sortable custom-field columns use `cf_<id>`.
+        Example: `name:desc`.
+      schema:
+        type: string
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_projects_response.yaml
+    "404":
+      description: The saved query was not found.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/framework_error.yaml
+  description: Lists visible projects. The default status filter selects active projects. A saved query or explicit filters can select other statuses.
+
+post:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Creating-a-project
+  summary: Create project
+  operationId: createProject
+  parameters:
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../../components/parameters/query/project_include.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/create_project_request.yaml
+  responses:
+    201:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/create_project_response.yaml
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+  security:
+    - Basic: []
+    - ApiKey: []
+    - ApiKeyInQuery: []
+    - OAuth2: []

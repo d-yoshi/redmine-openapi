@@ -1,0 +1,51 @@
+get:
+  tags:
+    - Issue Relations
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#GET
+  summary: List issue relations
+  operationId: getIssueRelations
+  parameters:
+    - $ref: ../../components/parameters/path/issue_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_issue_relations_response.yaml
+    404:
+      description: ""
+
+post:
+  tags:
+    - Issue Relations
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_IssueRelations#POST
+  summary: Create issue relation
+  operationId: createIssueRelation
+  parameters:
+    - $ref: ../../components/parameters/path/issue_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/create_issue_relation_request.yaml
+  responses:
+    201:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/create_issue_relation_response.yaml
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+    404:
+      description: ""

@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - users
+properties:
+  users:
+    type: array
+    items:
+      $ref: ../user.summary.yaml
+  total_count:
+    type: integer
+  offset:
+    type: integer
+  limit:
+    type: integer

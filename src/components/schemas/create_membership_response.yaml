@@ -1,7 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - membership
-properties:
-  membership:
-    $ref: ./membership.yaml

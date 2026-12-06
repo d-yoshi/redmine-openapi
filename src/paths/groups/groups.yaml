@@ -1,0 +1,67 @@
+get:
+  tags:
+    - Groups
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Groups#GET
+  summary: List groups
+  operationId: getGroups
+  parameters:
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - name: builtin
+      in: query
+      description: |-
+        Include built-in groups (e.g., "Anonymous", "Non member") in the response.
+        Set to `1` to include built-in groups. Without this parameter, only user-created groups are returned.
+      schema:
+        type: string
+        enum:
+          - "1"
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_groups_response.yaml
+  security:
+    - Basic: []
+    - ApiKey: []
+    - ApiKeyInQuery: []
+    - OAuth2: []
+  description: Requires an administrator.
+
+post:
+  tags:
+    - Groups
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Groups#POST
+  summary: Create group
+  operationId: createGroup
+  parameters:
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../../components/parameters/query/group_include.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/create_group_request.yaml
+  responses:
+    201:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/create_group_response.yaml
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+  security:
+    - Basic: []
+    - ApiKey: []
+    - ApiKeyInQuery: []
+    - OAuth2: []
+  description: Requires an administrator.

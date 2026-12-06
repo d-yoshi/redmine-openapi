@@ -1,7 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - relation
-properties:
-  relation:
-    $ref: ./issue_relation.yaml

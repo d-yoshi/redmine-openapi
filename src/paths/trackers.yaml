@@ -13,4 +13,4 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/get_trackers_response.yaml
+            $ref: ../components/schemas/response/get_trackers_response.yaml

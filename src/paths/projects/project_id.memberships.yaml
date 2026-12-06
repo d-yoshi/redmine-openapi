@@ -1,0 +1,56 @@
+get:
+  tags:
+    - Project Memberships
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#GET
+  summary: List memberships
+  operationId: getMemberships
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/query/offset.yaml
+    - $ref: ../../components/parameters/query/limit.yaml
+    - $ref: ../../components/parameters/query/nometa.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../../components/parameters/header/x_redmine_nometa.yaml
+    - $ref: ../../components/parameters/query/page.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_memberships_response.yaml
+    404:
+      description: ""
+
+post:
+  tags:
+    - Project Memberships
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#POST
+  summary: Create membership
+  operationId: createMembership
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/create_membership_request.yaml
+  responses:
+    201:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/create_membership_response.yaml
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+    404:
+      description: ""

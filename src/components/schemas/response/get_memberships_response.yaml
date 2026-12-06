@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - memberships
+properties:
+  memberships:
+    type: array
+    items:
+      $ref: ../membership.yaml
+  total_count:
+    type: integer
+  offset:
+    type: integer
+  limit:
+    type: integer

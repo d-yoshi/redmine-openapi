@@ -1,9 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - issue_priorities
-properties:
-  issue_priorities:
-    type: array
-    items:
-      $ref: ./issue_priority.yaml

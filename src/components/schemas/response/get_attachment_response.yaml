@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - attachment
+properties:
+  attachment:
+    $ref: ../attachment.yaml

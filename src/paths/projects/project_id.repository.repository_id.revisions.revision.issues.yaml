@@ -1,0 +1,27 @@
+post:
+  tags:
+    - Repositories
+  summary: Add related issue
+  operationId: addRelatedIssue
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/path/repository_id.yaml
+    - $ref: ../../components/parameters/path/revision.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/add_related_issue_request.yaml
+  responses:
+    204:
+      description: ""
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+    404:
+      description: ""

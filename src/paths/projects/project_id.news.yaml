@@ -1,0 +1,53 @@
+get:
+  tags:
+    - News
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_News#Listing-news
+  summary: List news by project
+  operationId: getNewsListByProject
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/query/offset.yaml
+    - $ref: ../../components/parameters/query/limit.yaml
+    - $ref: ../../components/parameters/query/nometa.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - $ref: ../../components/parameters/header/x_redmine_nometa.yaml
+    - $ref: ../../components/parameters/query/page.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_news_list_by_project_response.yaml
+    404:
+      description: ""
+
+post:
+  tags:
+    - News
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_News#Creating-a-news-item
+  summary: Create news
+  operationId: createNews
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/create_news_request.yaml
+  responses:
+    204:
+      description: ""
+    422:
+      description: The news item failed validation, or an upload token is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+    404:
+      description: ""
+  description: The same operation is available at `POST /news.json` with `project_id` in the query string.

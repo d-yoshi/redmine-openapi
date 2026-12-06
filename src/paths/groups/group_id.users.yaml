@@ -1,0 +1,61 @@
+post:
+  tags:
+    - Groups
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Groups#POST-2
+  summary: Add user to group
+  operationId: addUserToGroup
+  parameters:
+    - $ref: ../../components/parameters/path/group_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/request/add_user_to_group_request.yaml
+  responses:
+    204:
+      description: ""
+    422:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors.yaml
+    404:
+      description: ""
+  security:
+    - Basic: []
+    - ApiKey: []
+    - ApiKeyInQuery: []
+    - OAuth2: []
+  description: Requires an administrator.
+
+delete:
+  tags:
+    - Groups
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Groups
+  summary: Remove users from group
+  operationId: removeUsersFromGroup
+  parameters:
+    - $ref: ../../components/parameters/path/group_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - name: user_ids[]
+      in: query
+      required: true
+      schema:
+        type: array
+        items:
+          type: integer
+  responses:
+    204:
+      description: ""
+    404:
+      description: Group not found, or none of the given users are members of the group.
+  security:
+    - Basic: []
+    - ApiKey: []
+    - ApiKeyInQuery: []
+    - OAuth2: []
+  description: Requires an administrator.

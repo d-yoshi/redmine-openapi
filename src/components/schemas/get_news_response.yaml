@@ -1,7 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - news
-properties:
-  news:
-    $ref: ./news.yaml

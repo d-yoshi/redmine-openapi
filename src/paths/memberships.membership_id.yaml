@@ -15,7 +15,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/get_membership_response.yaml
+            $ref: ../components/schemas/response/get_membership_response.yaml
     404:
       description: ""
 

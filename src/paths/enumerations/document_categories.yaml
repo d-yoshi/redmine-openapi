@@ -1,0 +1,17 @@
+get:
+  tags:
+    - Enumerations
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Enumerations#GET-3
+  summary: List document categories
+  operationId: getDocumentCategories
+  parameters:
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_document_categories_response.yaml
+  description: The same collection is available at `GET /enumerations.json?type=DocumentCategory`.

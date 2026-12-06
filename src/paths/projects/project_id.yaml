@@ -1,0 +1,71 @@
+parameters:
+  - $ref: ../../components/parameters/path/project_id.yaml
+  - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+
+get:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Showing-a-project
+  summary: Show project
+  operationId: getProject
+  parameters:
+    - $ref: ../../components/parameters/query/project_include.yaml
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_project_response.yaml
+    404:
+      description: ""
+  description: Authenticated users, including administrators, receive 403 for archived projects.
+
+put:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Updating-a-project
+  summary: Update project
+  operationId: updateProject
+  requestBody:
+    $ref: ../../components/request_bodies/update_project.yaml
+  responses:
+    "204":
+      $ref: ../../components/responses.yaml#/NoContent
+    "422":
+      $ref: ../../components/responses.yaml#/ValidationErrors
+    "404":
+      $ref: ../../components/responses.yaml#/ResourceNotFound
+
+delete:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Deleting-a-project
+  summary: Delete project
+  operationId: deleteProject
+  responses:
+    204:
+      description: ""
+    404:
+      description: ""
+
+patch:
+  tags:
+    - Projects
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Updating-a-project
+  summary: Update project (PATCH)
+  operationId: updateProjectViaPatch
+  requestBody:
+    $ref: ../../components/request_bodies/update_project.yaml
+  responses:
+    "204":
+      $ref: ../../components/responses.yaml#/NoContent
+    "404":
+      $ref: ../../components/responses.yaml#/ResourceNotFound
+    "422":
+      $ref: ../../components/responses.yaml#/ValidationErrors
+  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.

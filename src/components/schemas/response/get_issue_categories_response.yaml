@@ -1,0 +1,11 @@
+type: object
+additionalProperties: false
+required:
+  - issue_categories
+properties:
+  issue_categories:
+    type: array
+    items:
+      $ref: ../issue_category.yaml
+  total_count:
+    type: integer

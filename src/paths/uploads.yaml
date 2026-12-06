@@ -31,7 +31,7 @@ post:
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/upload_attachment_file_response.yaml
+            $ref: ../components/schemas/response/upload_attachment_file_response.yaml
     406:
       description: ""
     422:

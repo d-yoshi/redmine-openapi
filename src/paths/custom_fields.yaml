@@ -13,7 +13,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../components/schemas/get_custom_fields_response.yaml
+            $ref: ../components/schemas/response/get_custom_fields_response.yaml
   security:
     - Basic: []
     - ApiKey: []

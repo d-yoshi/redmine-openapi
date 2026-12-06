@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - groups
+properties:
+  groups:
+    type: array
+    items:
+      $ref: ../group.summary.yaml

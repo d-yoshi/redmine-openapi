@@ -1,7 +1,0 @@
-type: object
-additionalProperties: false
-required:
-  - group
-properties:
-  group:
-    $ref: ./group.yaml

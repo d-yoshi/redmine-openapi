@@ -1,0 +1,36 @@
+get:
+  tags:
+    - Wiki Pages
+  externalDocs:
+    url: https://www.redmine.org/projects/redmine/wiki/Rest_WikiPages#Getting-an-old-version-of-a-wiki-page
+  summary: Show wiki page by specific version
+  operationId: getWikiPageByVersion
+  parameters:
+    - $ref: ../../components/parameters/path/project_id.yaml
+    - $ref: ../../components/parameters/path/wiki_page_title.yaml
+    - $ref: ../../components/parameters/path/version_id.yaml
+    - $ref: ../../components/parameters/header/x_redmine_switch_user.yaml
+    - name: include
+      in: query
+      description: |-
+        Comma-separated list of associated data to include in the response.
+        Values: `attachments` (file attachments)
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - attachments
+      explode: false
+  responses:
+    200:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/get_wiki_page_by_version_response.yaml
+    404:
+      description: ""
+    "302":
+      $ref: ../../components/responses.yaml#/WikiRedirect
+  description: Returns the requested content version. If the requested title is a redirect, the 302 response has a `Location` header that points to the current title and retains the requested version number.

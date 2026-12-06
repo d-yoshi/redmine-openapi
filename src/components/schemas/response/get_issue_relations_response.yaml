@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - relations
+properties:
+  relations:
+    type: array
+    items:
+      $ref: ../issue_relation.yaml

@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - time_entry
+properties:
+  time_entry:
+    $ref: ../time_entry.yaml

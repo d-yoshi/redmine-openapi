@@ -36,11 +36,11 @@ IssueCreated:
   content:
     application/json:
       schema:
-        $ref: ./schemas/issue_response.yaml
+        $ref: ./schemas/response/issue_response.yaml
 
 WikiPageCreated:
   description: The wiki page was created.
   content:
     application/json:
       schema:
-        $ref: ./schemas/wiki_page_created_response.yaml
+        $ref: ./schemas/response/wiki_page_created_response.yaml
