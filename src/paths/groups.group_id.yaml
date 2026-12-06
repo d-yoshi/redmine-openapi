@@ -17,13 +17,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - group
-            properties:
-              group:
-                $ref: ../components/schemas/group.yaml
+            $ref: ../components/schemas/get_group_response.yaml
     404:
       description: ""
 

@@ -14,12 +14,6 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - role
-            properties:
-              role:
-                $ref: ../components/schemas/role.yaml
+            $ref: ../components/schemas/get_role_response.yaml
     404:
       description: ""

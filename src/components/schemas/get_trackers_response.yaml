@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - trackers
+properties:
+  trackers:
+    type: array
+    items:
+      $ref: ./tracker.yaml

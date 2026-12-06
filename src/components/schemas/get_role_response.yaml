@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - role
+properties:
+  role:
+    $ref: ./role.yaml

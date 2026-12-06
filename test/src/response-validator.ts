@@ -15,6 +15,22 @@ const Validator: new (args: ValidatorArgs) => {
   validateResponse(status: number, body: unknown): unknown;
 } = require("openapi-response-validator").default;
 
+function resolveSchema(
+  schema: OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject | undefined,
+  schemas: OpenAPIV3.ComponentsObject["schemas"],
+): OpenAPIV3.SchemaObject | undefined {
+  if (!schema || !("$ref" in schema)) return schema;
+
+  const seen = new Set<string>();
+  while (schema && "$ref" in schema) {
+    const name: string = schema.$ref.replace(/^#\/components\/schemas\//, "");
+    if (name === schema.$ref || seen.has(name)) return undefined;
+    seen.add(name);
+    schema = schemas?.[name];
+  }
+  return schema;
+}
+
 export const createResponseValidator = (
   responses: OpenAPIV3.ResponsesObject,
   components?: OpenAPIV3.ComponentsObject
@@ -80,9 +96,7 @@ export const createResponseValidator = (
     const emptyJson =
       actualType === "" &&
       text === "" &&
-      json?.schema &&
-      "nullable" in json.schema &&
-      json.schema.nullable;
+      resolveSchema(json?.schema, components?.schemas)?.nullable === true;
     assert(
       media || emptyJson,
       `Content-Type '${actualType}' is not declared (${Object.keys(definition.content).join(", ")})`

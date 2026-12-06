@@ -110,21 +110,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - projects
-            properties:
-              projects:
-                type: array
-                items:
-                  $ref: ../components/schemas/project.summary.yaml
-              total_count:
-                type: integer
-              offset:
-                type: integer
-              limit:
-                type: integer
+            $ref: ../components/schemas/get_projects_response.yaml
     "404":
       description: The saved query was not found.
       content:
@@ -148,84 +134,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - project
-          properties:
-            project:
-              type: object
-              additionalProperties: false
-              required:
-                - name
-              properties:
-                name:
-                  type: string
-                identifier:
-                  type: string
-                  description: Project identifier. If sequential project identifiers are enabled, Redmine generates an identifier when this field is omitted; otherwise this field is required.
-                description:
-                  type: string
-                  nullable: true
-                homepage:
-                  type: string
-                  nullable: true
-                is_public:
-                  type: boolean
-                  description: Non-administrators can set this field only when the default role for new projects grants the Set project public or private permission.
-                parent_id:
-                  type: integer
-                  nullable: true
-                inherit_members:
-                  description: Inherit members from the parent project. Applies only to subprojects (`parent_id` is set). Non-administrators can set this field only when the default role for new projects grants the Manage members permission.
-                  type: boolean
-                default_assigned_to_id:
-                  description: Default assignee for new issues in this project. Set to null to clear.
-                  type: integer
-                  nullable: true
-                default_version_id:
-                  description: Default target version for new issues in this project. Set to null to clear.
-                  type: integer
-                  nullable: true
-                default_issue_query_id:
-                  description: Default saved query for the project's issue list page. Set to null to clear.
-                  type: integer
-                  nullable: true
-                tracker_ids:
-                  description: IDs of trackers available in this project.
-                  type: array
-                  items:
-                    type: integer
-                enabled_module_names:
-                  description: |-
-                    Enabled module names for this project.
-                    Non-administrators can set this field only when the default role for new projects grants the Select project modules permission.
-                    Values: `issue_tracking`, `time_tracking`, `news`, `documents`, `files`, `wiki`, `repository`, `boards`, `calendar`, `gantt`
-                  type: array
-                  items:
-                    type: string
-                issue_custom_field_ids:
-                  description: IDs of issue custom fields enabled for this project. Custom fields with `is_for_all=true` are always available regardless of this setting.
-                  type: array
-                  items:
-                    type: integer
-                custom_fields:
-                  $ref: ../components/schemas/request/custom_fields.yaml
-                custom_field_values:
-                  $ref: ../components/schemas/request/custom_field_values.yaml
+          $ref: ../components/schemas/request/create_project_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - project
-            properties:
-              project:
-                $ref: ../components/schemas/project.yaml
+            $ref: ../components/schemas/create_project_response.yaml
     422:
       description: ""
       content:

@@ -1,0 +1,13 @@
+type: object
+additionalProperties: false
+properties:
+  attachment:
+    type: object
+    additionalProperties: false
+    properties:
+      filename:
+        type: string
+      content_type:
+        type: string
+      description:
+        type: string

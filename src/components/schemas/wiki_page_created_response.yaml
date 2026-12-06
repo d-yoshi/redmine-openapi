@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - wiki_page
+properties:
+  wiki_page:
+    $ref: ./wiki_page.yaml

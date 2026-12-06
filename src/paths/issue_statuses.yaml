@@ -13,12 +13,4 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue_statuses
-            properties:
-              issue_statuses:
-                type: array
-                items:
-                  $ref: ../components/schemas/issue_status.yaml
+            $ref: ../components/schemas/get_issue_statuses_response.yaml

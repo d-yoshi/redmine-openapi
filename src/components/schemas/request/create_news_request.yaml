@@ -1,0 +1,21 @@
+type: object
+additionalProperties: false
+required:
+  - news
+properties:
+  news:
+    type: object
+    additionalProperties: false
+    required:
+      - title
+      - description
+    properties:
+      title:
+        type: string
+      summary:
+        type: string
+        nullable: true
+      description:
+        type: string
+      uploads:
+        $ref: ./uploads.yaml

@@ -1,0 +1,16 @@
+type: object
+additionalProperties: false
+required:
+  - upload
+properties:
+  upload:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - token
+    properties:
+      id:
+        type: integer
+      token:
+        type: string

@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - membership
+properties:
+  membership:
+    $ref: ./create_membership.yaml

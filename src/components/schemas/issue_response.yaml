@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - issue
+properties:
+  issue:
+    $ref: ./issue.yaml

@@ -52,6 +52,7 @@ Follow relevant parsing, lookup, authorization, model, and rendering helpers to 
 
 Follow these schema conventions:
 
+- Define top-level JSON object schemas for `application/json` request and response bodies under `src/components/schemas/`. Reference the schema with `$ref`. Reuse a schema when operations share the same body contract. Give bodies that can evolve independently their own names. The linter checks the schema references in both bundles. Properties within a body, parameters, and headers can use inline schemas.
 - Use `*.summary.yaml` for list representations and `*.yaml` for detail representations. Check shared fields in both, including response-specific descriptions and omission conditions.
 - Declare `additionalProperties: false` on response object schemas. The strict bundle retains it; the distribution bundle removes it.
 - Assess `requestBody.required`, required wrapper properties, required nested properties, and `nullable` separately. A required property inside a body does not make the body itself required. Use the maintenance policy's evidence requirements for response properties and omission conditions.

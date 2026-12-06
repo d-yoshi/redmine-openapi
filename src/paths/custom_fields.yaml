@@ -13,15 +13,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - custom_fields
-            properties:
-              custom_fields:
-                type: array
-                items:
-                  $ref: ../components/schemas/custom_field.yaml
+            $ref: ../components/schemas/get_custom_fields_response.yaml
   security:
     - Basic: []
     - ApiKey: []

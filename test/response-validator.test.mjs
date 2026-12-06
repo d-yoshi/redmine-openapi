@@ -63,3 +63,20 @@ test("checks JSON when HTML is listed first and permits a declared empty JSON re
     validate(new Response(null, { status: 404, headers: { "Content-Type": "text/plain" } }))
   );
 });
+
+test("uses the referenced schema to check JSON responses without a body", async () => {
+  const validate = (nullable) => createResponseValidator({
+    404: {
+      description: "Not found",
+      content: {
+        "application/json": { schema: { $ref: "#/components/schemas/NotFound" } },
+      },
+    },
+  }, {
+    schemas: { NotFound: { type: "object", nullable } },
+  });
+
+  const response = new Response(null, { status: 404 });
+  await validate(true)(response);
+  await assert.rejects(() => validate(false)(response), /Content-Type '' is not declared/);
+});

@@ -16,17 +16,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - versions
-            properties:
-              versions:
-                type: array
-                items:
-                  $ref: ../components/schemas/version.summary.yaml
-              total_count:
-                type: integer
+            $ref: ../components/schemas/get_versions_by_project_response.yaml
     404:
       description: ""
   description: The same collection is available at `/projects/{project_id}/roadmap?format=json`. The roadmap route does not accept a `.json` suffix.
@@ -46,68 +36,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - version
-          properties:
-            version:
-              type: object
-              additionalProperties: false
-              required:
-                - name
-              properties:
-                name:
-                  type: string
-                status:
-                  type: string
-                  enum:
-                    - open
-                    - locked
-                    - closed
-                sharing:
-                  description: |-
-                    Version sharing scope.
-                    Values: `none` (not shared), `descendants` (with subprojects), `hierarchy` (with ancestors and descendants), `tree` (with entire project tree), `system` (with all projects)
-                    `system` requires an administrator. `hierarchy` and `tree` require permission to manage versions in the root project.
-                  type: string
-                  enum:
-                    - none
-                    - descendants
-                    - hierarchy
-                    - tree
-                    - system
-                due_date:
-                  type: string
-                  format: date
-                  nullable: true
-                description:
-                  type: string
-                  nullable: true
-                wiki_page_title:
-                  description: Title of a wiki page to associate with this version. Set to null to clear.
-                  type: string
-                  nullable: true
-                default_project_version:
-                  description: Set to true to make this the default target version for new issues in the project.
-                  type: boolean
-                custom_fields:
-                  $ref: ../components/schemas/request/custom_fields.yaml
-                custom_field_values:
-                  $ref: ../components/schemas/request/custom_field_values.yaml
+          $ref: ../components/schemas/request/create_version_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - version
-            properties:
-              version:
-                $ref: ../components/schemas/version.yaml
+            $ref: ../components/schemas/create_version_response.yaml
     422:
       description: ""
       content:

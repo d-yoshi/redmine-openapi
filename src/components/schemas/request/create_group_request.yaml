@@ -1,0 +1,25 @@
+type: object
+additionalProperties: false
+required:
+  - group
+properties:
+  group:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+    properties:
+      name:
+        type: string
+      user_ids:
+        description: User IDs to add as members of this group.
+        type: array
+        items:
+          type: integer
+      twofa_required:
+        description: Require two-factor authentication for all members of this group.
+        type: boolean
+      custom_fields:
+        $ref: ./custom_fields.yaml
+      custom_field_values:
+        $ref: ./custom_field_values.yaml

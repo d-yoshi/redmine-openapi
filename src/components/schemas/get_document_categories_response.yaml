@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - document_categories
+properties:
+  document_categories:
+    type: array
+    items:
+      $ref: ./document_category.yaml

@@ -1,0 +1,11 @@
+type: object
+additionalProperties: false
+required:
+  - versions
+properties:
+  versions:
+    type: array
+    items:
+      $ref: ./version.summary.yaml
+  total_count:
+    type: integer

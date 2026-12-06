@@ -1,0 +1,11 @@
+type: object
+nullable: true
+additionalProperties: false
+required:
+  - status
+  - error
+properties:
+  status:
+    type: integer
+  error:
+    type: string

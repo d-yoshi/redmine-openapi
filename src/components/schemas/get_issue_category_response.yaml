@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - issue_category
+properties:
+  issue_category:
+    $ref: ./issue_category.yaml

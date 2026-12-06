@@ -36,23 +36,11 @@ IssueCreated:
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - issue
-        properties:
-          issue:
-            $ref: ./schemas/issue.yaml
+        $ref: ./schemas/issue_response.yaml
 
 WikiPageCreated:
   description: The wiki page was created.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - wiki_page
-        properties:
-          wiki_page:
-            $ref: ./schemas/wiki_page.yaml
+        $ref: ./schemas/wiki_page_created_response.yaml

@@ -17,13 +17,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - project
-            properties:
-              project:
-                $ref: ../components/schemas/project.yaml
+            $ref: ../components/schemas/get_project_response.yaml
     404:
       description: ""
   description: Authenticated users, including administrators, receive 403 for archived projects.

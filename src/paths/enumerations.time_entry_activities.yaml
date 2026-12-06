@@ -13,13 +13,5 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - time_entry_activities
-            properties:
-              time_entry_activities:
-                type: array
-                items:
-                  $ref: ../components/schemas/time_entry_activity.yaml
+            $ref: ../components/schemas/get_time_entry_activities_response.yaml
   description: The same collection is available at `GET /enumerations.json?type=TimeEntryActivity`.

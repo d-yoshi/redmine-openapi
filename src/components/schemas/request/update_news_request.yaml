@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+properties:
+  news:
+    type: object
+    additionalProperties: false
+    description: An invalid token in `uploads` causes a 422 response.
+    properties:
+      title:
+        type: string
+      summary:
+        type: string
+        nullable: true
+      description:
+        type: string
+      uploads:
+        $ref: ./uploads.yaml

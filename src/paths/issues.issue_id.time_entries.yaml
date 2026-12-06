@@ -13,51 +13,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - time_entry
-          properties:
-            time_entry:
-              type: object
-              additionalProperties: false
-              required:
-                - hours
-              properties:
-                project_id:
-                  type: integer
-                spent_on:
-                  type: string
-                  format: date
-                hours:
-                  description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                  oneOf:
-                    - type: number
-                    - type: string
-                activity_id:
-                  type: integer
-                comments:
-                  type: string
-                  nullable: true
-                user_id:
-                  type: integer
-                custom_fields:
-                  $ref: ../components/schemas/request/custom_fields.yaml
-                custom_field_values:
-                  $ref: ../components/schemas/request/custom_field_values.yaml
+          $ref: ../components/schemas/request/create_time_entry_under_issue_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - time_entry
-            properties:
-              time_entry:
-                $ref: ../components/schemas/time_entry.yaml
+            $ref: ../components/schemas/create_time_entry_under_issue_response.yaml
     422:
       description: ""
       content:
@@ -69,13 +32,4 @@ post:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - status
-              - error
-            properties:
-              status:
-                type: integer
-              error:
-                type: string
+            $ref: ../components/schemas/create_time_entry_under_issue_404_response.yaml

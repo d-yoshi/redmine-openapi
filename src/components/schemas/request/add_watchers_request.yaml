@@ -1,0 +1,34 @@
+type: object
+additionalProperties: false
+required:
+  - object_type
+  - object_id
+properties:
+  object_type:
+    type: string
+    enum:
+      - issue
+      - wiki_page
+      - message
+    description: Watchable resource type. For `wiki_page` and `message`, obtain resource IDs from search results.
+  object_id:
+    oneOf:
+      - type: integer
+      - type: array
+        items:
+          type: integer
+        minItems: 1
+  watcher:
+    type: object
+    additionalProperties: false
+    properties:
+      user_id:
+        type: integer
+      user_ids:
+        type: array
+        items:
+          type: integer
+    description: Provide `user_id` for one user or regular group, or `user_ids` for several. When `watcher` is present, Redmine ignores the top-level `user_id`.
+  user_id:
+    type: integer
+    description: Alternative to `watcher.user_id` when `watcher` is omitted.

@@ -13,13 +13,5 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue_priorities
-            properties:
-              issue_priorities:
-                type: array
-                items:
-                  $ref: ../components/schemas/issue_priority.yaml
+            $ref: ../components/schemas/get_issue_priorities_response.yaml
   description: The same collection is available at `GET /enumerations.json?type=IssuePriority`.

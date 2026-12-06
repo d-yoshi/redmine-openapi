@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - project
+properties:
+  project:
+    $ref: ./project.yaml

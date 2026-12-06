@@ -15,13 +15,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue_category
-            properties:
-              issue_category:
-                $ref: ../components/schemas/issue_category.yaml
+            $ref: ../components/schemas/get_issue_category_response.yaml
     404:
       description: ""
 

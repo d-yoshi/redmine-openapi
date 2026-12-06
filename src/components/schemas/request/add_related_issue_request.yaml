@@ -1,0 +1,7 @@
+type: object
+additionalProperties: false
+required:
+  - issue_id
+properties:
+  issue_id:
+    type: integer

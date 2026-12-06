@@ -30,13 +30,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - user
-            properties:
-              user:
-                $ref: ../components/schemas/user.yaml
+            $ref: ../components/schemas/get_user_response.yaml
     404:
       description: ""
 

@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - roles
+properties:
+  roles:
+    type: array
+    items:
+      $ref: ./id_name.yaml

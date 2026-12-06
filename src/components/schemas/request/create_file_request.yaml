@@ -1,0 +1,21 @@
+type: object
+additionalProperties: false
+required:
+  - file
+properties:
+  file:
+    type: object
+    additionalProperties: false
+    required:
+      - token
+    properties:
+      token:
+        type: string
+      version_id:
+        type: integer
+      filename:
+        type: string
+      description:
+        type: string
+      content_type:
+        type: string

@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - issues
+properties:
+  issues:
+    type: array
+    items:
+      $ref: ./issue.summary.yaml
+  total_count:
+    type: integer
+  offset:
+    type: integer
+  limit:
+    type: integer

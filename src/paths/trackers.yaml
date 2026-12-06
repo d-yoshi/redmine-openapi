@@ -13,12 +13,4 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - trackers
-            properties:
-              trackers:
-                type: array
-                items:
-                  $ref: ../components/schemas/tracker.yaml
+            $ref: ../components/schemas/get_trackers_response.yaml

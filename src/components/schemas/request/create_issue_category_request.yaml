@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - issue_category
+properties:
+  issue_category:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+    properties:
+      name:
+        type: string
+      assigned_to_id:
+        type: integer

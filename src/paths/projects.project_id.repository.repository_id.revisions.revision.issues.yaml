@@ -13,13 +13,7 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - issue_id
-          properties:
-            issue_id:
-              type: integer
+          $ref: ../components/schemas/request/add_related_issue_request.yaml
   responses:
     204:
       description: ""

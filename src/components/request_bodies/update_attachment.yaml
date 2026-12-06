@@ -1,16 +1,4 @@
 content:
   application/json:
     schema:
-      type: object
-      additionalProperties: false
-      properties:
-        attachment:
-          type: object
-          additionalProperties: false
-          properties:
-            filename:
-              type: string
-            content_type:
-              type: string
-            description:
-              type: string
+      $ref: ../schemas/request/update_attachment_request.yaml

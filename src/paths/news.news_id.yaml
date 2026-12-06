@@ -29,13 +29,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - news
-            properties:
-              news:
-                $ref: ../components/schemas/news.yaml
+            $ref: ../components/schemas/get_news_response.yaml
     404:
       description: ""
 

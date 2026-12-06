@@ -34,13 +34,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - wiki_page
-            properties:
-              wiki_page:
-                $ref: ../components/schemas/wiki_page.yaml
+            $ref: ../components/schemas/get_wiki_page_response.yaml
     404:
       description: ""
     "302":

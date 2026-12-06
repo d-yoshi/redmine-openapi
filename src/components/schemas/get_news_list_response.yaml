@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - news
+properties:
+  news:
+    type: array
+    items:
+      $ref: ./news.summary.yaml
+  total_count:
+    type: integer
+  offset:
+    type: integer
+  limit:
+    type: integer

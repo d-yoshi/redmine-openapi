@@ -3,8 +3,10 @@ extends:
 
 rules:
   tag-description: off
+  body-schema/require-named-json-object: error
 
 plugins:
+  - ./plugins/body-schema.js
   - ./plugins/common-responses.js
   - ./plugins/remove-additional-properties.js
 

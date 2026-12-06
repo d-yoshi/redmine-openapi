@@ -31,22 +31,7 @@ post:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - upload
-            properties:
-              upload:
-                type: object
-                additionalProperties: false
-                required:
-                  - id
-                  - token
-                properties:
-                  id:
-                    type: integer
-                  token:
-                    type: string
+            $ref: ../components/schemas/upload_attachment_file_response.yaml
     406:
       description: ""
     422:

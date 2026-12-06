@@ -1,0 +1,9 @@
+type: object
+additionalProperties: false
+required:
+  - time_entry_activities
+properties:
+  time_entry_activities:
+    type: array
+    items:
+      $ref: ./time_entry_activity.yaml

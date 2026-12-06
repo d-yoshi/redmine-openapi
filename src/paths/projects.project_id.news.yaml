@@ -19,21 +19,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - news
-            properties:
-              news:
-                type: array
-                items:
-                  $ref: ../components/schemas/news.summary.yaml
-              total_count:
-                type: integer
-              offset:
-                type: integer
-              limit:
-                type: integer
+            $ref: ../components/schemas/get_news_list_by_project_response.yaml
     404:
       description: ""
 
@@ -52,27 +38,7 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - news
-          properties:
-            news:
-              type: object
-              additionalProperties: false
-              required:
-                - title
-                - description
-              properties:
-                title:
-                  type: string
-                summary:
-                  type: string
-                  nullable: true
-                description:
-                  type: string
-                uploads:
-                  $ref: ../components/schemas/request/uploads.yaml
+          $ref: ../components/schemas/request/create_news_request.yaml
   responses:
     204:
       description: ""

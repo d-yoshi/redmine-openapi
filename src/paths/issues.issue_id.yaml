@@ -35,13 +35,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue
-            properties:
-              issue:
-                $ref: ../components/schemas/issue.yaml
+            $ref: ../components/schemas/issue_response.yaml
     404:
       description: ""
 

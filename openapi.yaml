@@ -536,20 +536,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issues
-                properties:
-                  issues:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_issues_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -606,85 +593,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - issue
-              properties:
-                issue:
-                  type: object
-                  description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
-                  required:
-                    - project_id
-                  properties:
-                    project_id:
-                      oneOf:
-                        - type: integer
-                        - type: string
-                    tracker_id:
-                      type: integer
-                    status_id:
-                      type: integer
-                    priority_id:
-                      type: integer
-                    subject:
-                      type: string
-                      description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
-                    description:
-                      type: string
-                      nullable: true
-                    start_date:
-                      type: string
-                      format: date
-                      nullable: true
-                    due_date:
-                      type: string
-                      format: date
-                      nullable: true
-                    done_ratio:
-                      type: integer
-                      minimum: 0
-                      maximum: 100
-                    category_id:
-                      type: integer
-                      nullable: true
-                    fixed_version_id:
-                      type: integer
-                      nullable: true
-                    assigned_to_id:
-                      description: |-
-                        Assignee ID. Use `me` to assign the issue to the current user.
-                        If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
-                        When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
-                      oneOf:
-                        - type: integer
-                          nullable: true
-                        - type: string
-                          enum:
-                            - me
-                    parent_issue_id:
-                      description: Parent issue ID. Requires the Manage subtasks permission.
-                      type: integer
-                      nullable: true
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
-                    watcher_user_ids:
-                      description: IDs of users or regular groups to add as watchers. Requires the Add watchers permission.
-                      type: array
-                      items:
-                        type: integer
-                    is_private:
-                      description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
-                      type: boolean
-                    estimated_hours:
-                      description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                      oneOf:
-                        - type: number
-                          nullable: true
-                        - type: string
-                    uploads:
-                      $ref: '#/components/schemas/uploads'
+              $ref: '#/components/schemas/create_issue_request'
       responses:
         '201':
           $ref: '#/components/responses/IssueCreated'
@@ -769,12 +678,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue
-                properties:
-                  issue:
-                    $ref: '#/components/schemas/issue'
+                $ref: '#/components/schemas/issue_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1286,20 +1190,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issues
-                properties:
-                  issues:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_issues_by_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1357,79 +1248,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - issue
-              properties:
-                issue:
-                  type: object
-                  description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
-                  properties:
-                    tracker_id:
-                      type: integer
-                    status_id:
-                      type: integer
-                    priority_id:
-                      type: integer
-                    subject:
-                      type: string
-                      description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
-                    description:
-                      type: string
-                      nullable: true
-                    start_date:
-                      type: string
-                      format: date
-                      nullable: true
-                    due_date:
-                      type: string
-                      format: date
-                      nullable: true
-                    done_ratio:
-                      type: integer
-                      minimum: 0
-                      maximum: 100
-                    category_id:
-                      type: integer
-                      nullable: true
-                    fixed_version_id:
-                      type: integer
-                      nullable: true
-                    assigned_to_id:
-                      description: |-
-                        Assignee ID. Use `me` to assign the issue to the current user.
-                        If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
-                        When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
-                      oneOf:
-                        - type: integer
-                          nullable: true
-                        - type: string
-                          enum:
-                            - me
-                    parent_issue_id:
-                      description: Parent issue ID. Requires the Manage subtasks permission.
-                      type: integer
-                      nullable: true
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
-                    watcher_user_ids:
-                      description: IDs of users or regular groups to add as watchers. Requires the Add watchers permission.
-                      type: array
-                      items:
-                        type: integer
-                    is_private:
-                      description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
-                      type: boolean
-                    estimated_hours:
-                      description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                      oneOf:
-                        - type: number
-                          nullable: true
-                        - type: string
-                    uploads:
-                      $ref: '#/components/schemas/uploads'
+              $ref: '#/components/schemas/create_issue_under_project_request'
       responses:
         '201':
           $ref: '#/components/responses/IssueCreated'
@@ -1610,20 +1429,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - projects
-                properties:
-                  projects:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/project.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_projects_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1652,81 +1458,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - project
-              properties:
-                project:
-                  type: object
-                  required:
-                    - name
-                  properties:
-                    name:
-                      type: string
-                    identifier:
-                      type: string
-                      description: Project identifier. If sequential project identifiers are enabled, Redmine generates an identifier when this field is omitted; otherwise this field is required.
-                    description:
-                      type: string
-                      nullable: true
-                    homepage:
-                      type: string
-                      nullable: true
-                    is_public:
-                      type: boolean
-                      description: Non-administrators can set this field only when the default role for new projects grants the Set project public or private permission.
-                    parent_id:
-                      type: integer
-                      nullable: true
-                    inherit_members:
-                      description: Inherit members from the parent project. Applies only to subprojects (`parent_id` is set). Non-administrators can set this field only when the default role for new projects grants the Manage members permission.
-                      type: boolean
-                    default_assigned_to_id:
-                      description: Default assignee for new issues in this project. Set to null to clear.
-                      type: integer
-                      nullable: true
-                    default_version_id:
-                      description: Default target version for new issues in this project. Set to null to clear.
-                      type: integer
-                      nullable: true
-                    default_issue_query_id:
-                      description: Default saved query for the project's issue list page. Set to null to clear.
-                      type: integer
-                      nullable: true
-                    tracker_ids:
-                      description: IDs of trackers available in this project.
-                      type: array
-                      items:
-                        type: integer
-                    enabled_module_names:
-                      description: |-
-                        Enabled module names for this project.
-                        Non-administrators can set this field only when the default role for new projects grants the Select project modules permission.
-                        Values: `issue_tracking`, `time_tracking`, `news`, `documents`, `files`, `wiki`, `repository`, `boards`, `calendar`, `gantt`
-                      type: array
-                      items:
-                        type: string
-                    issue_custom_field_ids:
-                      description: IDs of issue custom fields enabled for this project. Custom fields with `is_for_all=true` are always available regardless of this setting.
-                      type: array
-                      items:
-                        type: integer
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_project_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - project
-                properties:
-                  project:
-                    $ref: '#/components/schemas/project'
+                $ref: '#/components/schemas/create_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1763,12 +1502,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - project
-                properties:
-                  project:
-                    $ref: '#/components/schemas/project'
+                $ref: '#/components/schemas/get_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1971,20 +1705,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - memberships
-                properties:
-                  memberships:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/membership'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_memberships_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2008,24 +1729,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - membership
-              properties:
-                membership:
-                  $ref: '#/components/schemas/create_membership'
+              $ref: '#/components/schemas/create_membership_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - membership
-                properties:
-                  membership:
-                    $ref: '#/components/schemas/membership'
+                $ref: '#/components/schemas/create_membership_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2057,12 +1768,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - membership
-                properties:
-                  membership:
-                    $ref: '#/components/schemas/membership'
+                $ref: '#/components/schemas/get_membership_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2371,20 +2077,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - users
-                properties:
-                  users:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/user.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_users_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2438,84 +2131,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - user
-              properties:
-                user:
-                  type: object
-                  required:
-                    - login
-                    - firstname
-                    - lastname
-                    - mail
-                  properties:
-                    login:
-                      type: string
-                    admin:
-                      type: boolean
-                    password:
-                      type: string
-                    firstname:
-                      type: string
-                    lastname:
-                      type: string
-                    mail:
-                      type: string
-                    language:
-                      type: string
-                    auth_source_id:
-                      description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
-                      type: integer
-                      nullable: true
-                    mail_notification:
-                      description: |-
-                        Email notification preference.
-                        Values: `all` (for any event on all projects), `selected` (for any event on selected projects only), `only_my_events` (only for things the user watches or is involved in), `only_assigned` (only for things assigned to the user), `only_owner` (only for things owned by the user), `only_my_watches` (only for issues the user watches), `none` (no events)
-                      type: string
-                      enum:
-                        - all
-                        - selected
-                        - only_my_events
-                        - only_assigned
-                        - only_owner
-                        - only_my_watches
-                        - none
-                    notified_project_ids:
-                      description: Project IDs for which to receive email notifications. Only effective when mail_notification is set to `selected`.
-                      type: array
-                      items:
-                        type: integer
-                    must_change_passwd:
-                      description: Force the user to change their password at next login.
-                      type: boolean
-                    generate_password:
-                      description: Generate a random password automatically. When true, the password field is ignored. Only effective for locally authenticated users (auth_source_id is null).
-                      type: boolean
-                    status:
-                      description: 'User account status: `1` (active), `2` (registered), `3` (locked).'
-                      type: integer
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
-                send_information:
-                  description: Set to true to send an account information email to the user. Not stored; only triggers email delivery.
-                  type: boolean
-                pref:
-                  $ref: '#/components/schemas/pref'
+              $ref: '#/components/schemas/create_user_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - user
-                properties:
-                  user:
-                    $ref: '#/components/schemas/user'
+                $ref: '#/components/schemas/create_user_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2566,12 +2189,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - user
-                properties:
-                  user:
-                    $ref: '#/components/schemas/user'
+                $ref: '#/components/schemas/get_user_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2692,12 +2310,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - user
-                properties:
-                  user:
-                    $ref: '#/components/schemas/user'
+                $ref: '#/components/schemas/get_current_user_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2926,20 +2539,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entries
-                properties:
-                  time_entries:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/time_entry'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_time_entries_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2949,16 +2549,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                nullable: true
-                required:
-                  - status
-                  - error
-                properties:
-                  status:
-                    type: integer
-                  error:
-                    type: string
+                $ref: '#/components/schemas/get_time_entries_404_response'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
     post:
@@ -2975,51 +2566,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - time_entry
-              properties:
-                time_entry:
-                  description: Send `issue_id`, `project_id`, or both, and always `issue_id` when Redmine's time tracking settings require it. With `issue_id` alone, the entry takes the issue's project. When both IDs are specified, the issue must belong to the specified project.
-                  type: object
-                  required:
-                    - hours
-                  properties:
-                    issue_id:
-                      type: integer
-                    project_id:
-                      type: integer
-                    spent_on:
-                      type: string
-                      format: date
-                    hours:
-                      description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                      oneOf:
-                        - type: number
-                        - type: string
-                    activity_id:
-                      type: integer
-                    comments:
-                      type: string
-                      nullable: true
-                    user_id:
-                      type: integer
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_time_entry_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entry
-                properties:
-                  time_entry:
-                    $ref: '#/components/schemas/time_entry'
+                $ref: '#/components/schemas/create_time_entry_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3049,12 +2603,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entry
-                properties:
-                  time_entry:
-                    $ref: '#/components/schemas/time_entry'
+                $ref: '#/components/schemas/get_time_entry_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3344,20 +2893,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entries
-                properties:
-                  time_entries:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/time_entry'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_time_entries_by_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3367,16 +2903,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                nullable: true
-                required:
-                  - status
-                  - error
-                properties:
-                  status:
-                    type: integer
-                  error:
-                    type: string
+                $ref: '#/components/schemas/get_time_entries_by_project_404_response'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
     post:
@@ -3394,48 +2921,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - time_entry
-              properties:
-                time_entry:
-                  type: object
-                  required:
-                    - hours
-                  properties:
-                    issue_id:
-                      type: integer
-                    spent_on:
-                      type: string
-                      format: date
-                    hours:
-                      description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                      oneOf:
-                        - type: number
-                        - type: string
-                    activity_id:
-                      type: integer
-                    comments:
-                      type: string
-                      nullable: true
-                    user_id:
-                      type: integer
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_time_entry_under_project_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entry
-                properties:
-                  time_entry:
-                    $ref: '#/components/schemas/time_entry'
+                $ref: '#/components/schemas/create_time_entry_under_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3466,48 +2959,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - time_entry
-              properties:
-                time_entry:
-                  type: object
-                  required:
-                    - hours
-                  properties:
-                    project_id:
-                      type: integer
-                    spent_on:
-                      type: string
-                      format: date
-                    hours:
-                      description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                      oneOf:
-                        - type: number
-                        - type: string
-                    activity_id:
-                      type: integer
-                    comments:
-                      type: string
-                      nullable: true
-                    user_id:
-                      type: integer
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_time_entry_under_issue_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entry
-                properties:
-                  time_entry:
-                    $ref: '#/components/schemas/time_entry'
+                $ref: '#/components/schemas/create_time_entry_under_issue_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3517,15 +2976,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - status
-                  - error
-                properties:
-                  status:
-                    type: integer
-                  error:
-                    type: string
+                $ref: '#/components/schemas/create_time_entry_under_issue_404_response'
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
@@ -3562,20 +3013,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - news
-                properties:
-                  news:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/news.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_news_list_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3615,12 +3053,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - news
-                properties:
-                  news:
-                    $ref: '#/components/schemas/news'
+                $ref: '#/components/schemas/get_news_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3714,20 +3147,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - news
-                properties:
-                  news:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/news.summary'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_news_list_by_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3751,25 +3171,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - news
-              properties:
-                news:
-                  type: object
-                  required:
-                    - title
-                    - description
-                  properties:
-                    title:
-                      type: string
-                    summary:
-                      type: string
-                      nullable: true
-                    description:
-                      type: string
-                    uploads:
-                      $ref: '#/components/schemas/uploads'
+              $ref: '#/components/schemas/create_news_request'
       responses:
         '204':
           description: ''
@@ -3805,14 +3207,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - relations
-                properties:
-                  relations:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue_relation'
+                $ref: '#/components/schemas/get_issue_relations_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3836,57 +3231,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - relation
-              properties:
-                relation:
-                  type: object
-                  required:
-                    - issue_to_id
-                  properties:
-                    issue_to_id:
-                      description: One target issue ID, comma-separated IDs, or an array of IDs. Redmine creates relations in the supplied order. On success, the response contains the last relation created. If creating a later relation fails, previously created relations can remain.
-                      oneOf:
-                        - type: integer
-                        - type: string
-                        - type: array
-                          items:
-                            oneOf:
-                              - type: integer
-                              - type: string
-                    relation_type:
-                      description: |-
-                        Type of relation from this issue to the target issue.
-                        Values: `relates` (related to), `duplicates` (this duplicates target), `duplicated` (this is duplicated by target), `blocks` (this blocks target), `blocked` (this is blocked by target), `precedes` (this must finish before target starts), `follows` (this must start after target finishes), `copied_to` (this was copied to target), `copied_from` (this was copied from target)
-                      type: string
-                      enum:
-                        - relates
-                        - duplicates
-                        - duplicated
-                        - blocks
-                        - blocked
-                        - precedes
-                        - follows
-                        - copied_to
-                        - copied_from
-                      default: relates
-                    delay:
-                      description: Number of days of delay for `precedes`/`follows` relations. Ignored for other relation types.
-                      type: integer
-                      nullable: true
+              $ref: '#/components/schemas/create_issue_relation_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - relation
-                properties:
-                  relation:
-                    $ref: '#/components/schemas/issue_relation'
+                $ref: '#/components/schemas/create_issue_relation_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3918,12 +3270,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - relation
-                properties:
-                  relation:
-                    $ref: '#/components/schemas/issue_relation'
+                $ref: '#/components/schemas/get_issue_relation_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3972,16 +3319,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - versions
-                properties:
-                  versions:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/version.summary'
-                  total_count:
-                    type: integer
+                $ref: '#/components/schemas/get_versions_by_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4006,65 +3344,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - version
-              properties:
-                version:
-                  type: object
-                  required:
-                    - name
-                  properties:
-                    name:
-                      type: string
-                    status:
-                      type: string
-                      enum:
-                        - open
-                        - locked
-                        - closed
-                    sharing:
-                      description: |-
-                        Version sharing scope.
-                        Values: `none` (not shared), `descendants` (with subprojects), `hierarchy` (with ancestors and descendants), `tree` (with entire project tree), `system` (with all projects)
-                        `system` requires an administrator. `hierarchy` and `tree` require permission to manage versions in the root project.
-                      type: string
-                      enum:
-                        - none
-                        - descendants
-                        - hierarchy
-                        - tree
-                        - system
-                    due_date:
-                      type: string
-                      format: date
-                      nullable: true
-                    description:
-                      type: string
-                      nullable: true
-                    wiki_page_title:
-                      description: Title of a wiki page to associate with this version. Set to null to clear.
-                      type: string
-                      nullable: true
-                    default_project_version:
-                      description: Set to true to make this the default target version for new issues in the project.
-                      type: boolean
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_version_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - version
-                properties:
-                  version:
-                    $ref: '#/components/schemas/version'
+                $ref: '#/components/schemas/create_version_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4096,12 +3383,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - version
-                properties:
-                  version:
-                    $ref: '#/components/schemas/version'
+                $ref: '#/components/schemas/get_version_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4192,14 +3474,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - wiki_pages
-                properties:
-                  wiki_pages:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/wiki_page.summary'
+                $ref: '#/components/schemas/get_wiki_pages_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4244,12 +3519,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - wiki_page
-                properties:
-                  wiki_page:
-                    $ref: '#/components/schemas/wiki_page'
+                $ref: '#/components/schemas/get_wiki_page_response'
         '302':
           $ref: '#/components/responses/WikiRedirect'
         '401':
@@ -4369,12 +3639,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - wiki_page
-                properties:
-                  wiki_page:
-                    $ref: '#/components/schemas/wiki_page'
+                $ref: '#/components/schemas/get_wiki_page_by_version_response'
         '302':
           $ref: '#/components/responses/WikiRedirect'
         '401':
@@ -4418,20 +3683,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - queries
-                properties:
-                  queries:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/query'
-                  total_count:
-                    type: integer
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_queries_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4455,12 +3707,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - attachment
-                properties:
-                  attachment:
-                    $ref: '#/components/schemas/attachment'
+                $ref: '#/components/schemas/get_attachment_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4640,9 +3887,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                nullable: true
-                description: The response body is empty.
+                $ref: '#/components/schemas/download_thumbnail_403_response'
             text/html:
               schema:
                 type: string
@@ -4652,9 +3897,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                nullable: true
-                description: The response body is empty.
+                $ref: '#/components/schemas/download_thumbnail_404_response'
             text/html:
               schema:
                 type: string
@@ -4677,14 +3920,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue_statuses
-                properties:
-                  issue_statuses:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue_status'
+                $ref: '#/components/schemas/get_issue_statuses_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4707,14 +3943,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - trackers
-                properties:
-                  trackers:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/tracker'
+                $ref: '#/components/schemas/get_trackers_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4740,16 +3969,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue_categories
-                properties:
-                  issue_categories:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue_category'
-                  total_count:
-                    type: integer
+                $ref: '#/components/schemas/get_issue_categories_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4773,31 +3993,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - issue_category
-              properties:
-                issue_category:
-                  type: object
-                  required:
-                    - name
-                  properties:
-                    name:
-                      type: string
-                    assigned_to_id:
-                      type: integer
+              $ref: '#/components/schemas/create_issue_category_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue_category
-                properties:
-                  issue_category:
-                    $ref: '#/components/schemas/issue_category'
+                $ref: '#/components/schemas/create_issue_category_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4828,14 +4031,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue_priorities
-                properties:
-                  issue_priorities:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/issue_priority'
+                $ref: '#/components/schemas/get_issue_priorities_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4859,14 +4055,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - time_entry_activities
-                properties:
-                  time_entry_activities:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/time_entry_activity'
+                $ref: '#/components/schemas/get_time_entry_activities_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4890,14 +4079,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - document_categories
-                properties:
-                  document_categories:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/document_category'
+                $ref: '#/components/schemas/get_document_categories_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4922,12 +4104,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - issue_category
-                properties:
-                  issue_category:
-                    $ref: '#/components/schemas/issue_category'
+                $ref: '#/components/schemas/get_issue_category_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5023,14 +4200,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - roles
-                properties:
-                  roles:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/id_name'
+                $ref: '#/components/schemas/get_roles_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5054,12 +4224,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - role
-                properties:
-                  role:
-                    $ref: '#/components/schemas/role'
+                $ref: '#/components/schemas/get_role_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5093,14 +4258,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - groups
-                properties:
-                  groups:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/group.summary'
+                $ref: '#/components/schemas/get_groups_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5128,41 +4286,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - group
-              properties:
-                group:
-                  type: object
-                  required:
-                    - name
-                  properties:
-                    name:
-                      type: string
-                    user_ids:
-                      description: User IDs to add as members of this group.
-                      type: array
-                      items:
-                        type: integer
-                    twofa_required:
-                      description: Require two-factor authentication for all members of this group.
-                      type: boolean
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
+              $ref: '#/components/schemas/create_group_request'
       responses:
         '201':
           description: ''
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - group
-                properties:
-                  group:
-                    $ref: '#/components/schemas/group'
+                $ref: '#/components/schemas/create_group_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5200,12 +4331,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - group
-                properties:
-                  group:
-                    $ref: '#/components/schemas/group'
+                $ref: '#/components/schemas/get_group_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5309,15 +4435,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                user_id:
-                  type: integer
-                user_ids:
-                  type: array
-                  items:
-                    type: integer
-              description: Provide `user_id` for one user or `user_ids` for several users. Unknown user IDs are ignored.
+              $ref: '#/components/schemas/add_user_to_group_request'
       responses:
         '204':
           description: ''
@@ -5420,14 +4538,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - custom_fields
-                properties:
-                  custom_fields:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/custom_field'
+                $ref: '#/components/schemas/get_custom_fields_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5569,21 +4680,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - results
-                properties:
-                  results:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/search'
-                  total_count:
-                    type: integer
-                    nullable: true
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_search_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5718,21 +4815,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - results
-                properties:
-                  results:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/search'
-                  total_count:
-                    type: integer
-                    nullable: true
-                  offset:
-                    type: integer
-                  limit:
-                    type: integer
+                $ref: '#/components/schemas/get_search_by_project_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5763,14 +4846,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - files
-                properties:
-                  files:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/file'
+                $ref: '#/components/schemas/get_files_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5794,25 +4870,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - file
-              properties:
-                file:
-                  type: object
-                  required:
-                    - token
-                  properties:
-                    token:
-                      type: string
-                    version_id:
-                      type: integer
-                    filename:
-                      type: string
-                    description:
-                      type: string
-                    content_type:
-                      type: string
+              $ref: '#/components/schemas/create_file_request'
       responses:
         '204':
           description: ''
@@ -5866,63 +4924,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                user:
-                  type: object
-                  properties:
-                    login:
-                      type: string
-                      description: Administrator-only. Ignored for non-administrator users.
-                    admin:
-                      type: boolean
-                      description: Administrator-only. Ignored for non-administrator users.
-                    firstname:
-                      type: string
-                    lastname:
-                      type: string
-                    mail:
-                      type: string
-                    language:
-                      type: string
-                    auth_source_id:
-                      type: integer
-                      nullable: true
-                      description: Administrator-only. Ignored for non-administrator users.
-                    mail_notification:
-                      type: string
-                      enum:
-                        - all
-                        - selected
-                        - only_my_events
-                        - only_assigned
-                        - only_owner
-                        - only_my_watches
-                        - none
-                    notified_project_ids:
-                      type: array
-                      items:
-                        type: integer
-                    must_change_passwd:
-                      type: boolean
-                      description: Administrator-only. Ignored for non-administrator users.
-                    generate_password:
-                      type: boolean
-                      description: Administrator-only. Ignored for non-administrator users.
-                    status:
-                      type: integer
-                      description: Administrator-only. Ignored for non-administrator users.
-                    custom_fields:
-                      $ref: '#/components/schemas/custom_fields'
-                    custom_field_values:
-                      $ref: '#/components/schemas/custom_field_values'
-                    group_ids:
-                      type: array
-                      items:
-                        type: integer
-                      description: Administrator-only. Ignored for non-administrator users.
-                pref:
-                  $ref: '#/components/schemas/pref'
+              $ref: '#/components/schemas/update_my_account_request'
       responses:
         '204':
           description: ''
@@ -6030,20 +5032,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - upload
-                properties:
-                  upload:
-                    type: object
-                    required:
-                      - id
-                      - token
-                    properties:
-                      id:
-                        type: integer
-                      token:
-                        type: string
+                $ref: '#/components/schemas/upload_attachment_file_response'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6074,12 +5063,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - issue_id
-              properties:
-                issue_id:
-                  type: integer
+              $ref: '#/components/schemas/add_related_issue_request'
       responses:
         '204':
           description: ''
@@ -6154,12 +5138,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - wiki_page
-                properties:
-                  wiki_page:
-                    $ref: '#/components/schemas/wiki_page'
+                $ref: '#/components/schemas/get_wiki_start_page_response'
         '302':
           $ref: '#/components/responses/WikiRedirect'
         '401':
@@ -6185,38 +5164,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-                - object_type
-                - object_id
-              properties:
-                object_type:
-                  type: string
-                  enum:
-                    - issue
-                    - wiki_page
-                    - message
-                  description: Watchable resource type. For `wiki_page` and `message`, obtain resource IDs from search results.
-                object_id:
-                  oneOf:
-                    - type: integer
-                    - type: array
-                      items:
-                        type: integer
-                      minItems: 1
-                watcher:
-                  type: object
-                  properties:
-                    user_id:
-                      type: integer
-                    user_ids:
-                      type: array
-                      items:
-                        type: integer
-                  description: Provide `user_id` for one user or regular group, or `user_ids` for several. When `watcher` is present, Redmine ignores the top-level `user_id`.
-                user_id:
-                  type: integer
-                  description: Alternative to `watcher.user_id` when `watcher` is omitted.
+              $ref: '#/components/schemas/add_watchers_request'
       responses:
         '204':
           description: The request was processed; only eligible users or regular groups were added.
@@ -6377,12 +5325,7 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            required:
-              - issue
-            properties:
-              issue:
-                $ref: '#/components/schemas/issue'
+            $ref: '#/components/schemas/issue_response'
     NoContent:
       description: The request was completed successfully; no response body is returned.
     ResourceNotFound:
@@ -6405,12 +5348,7 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            required:
-              - wiki_page
-            properties:
-              wiki_page:
-                $ref: '#/components/schemas/wiki_page'
+            $ref: '#/components/schemas/wiki_page_created_response'
     WikiContentConflict:
       description: The supplied content version conflicts with the current wiki content version.
     Unauthorized:
@@ -6448,448 +5386,65 @@ components:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              issue:
-                type: object
-                description: |-
-                  Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
-                  Redmine processes `uploads` only if the current user can add attachments to the issue. If a processed upload token is invalid, Redmine returns 422.
-                properties:
-                  project_id:
-                    oneOf:
-                      - type: integer
-                      - type: string
-                  tracker_id:
-                    type: integer
-                  status_id:
-                    type: integer
-                  priority_id:
-                    type: integer
-                  subject:
-                    type: string
-                  description:
-                    type: string
-                    nullable: true
-                  start_date:
-                    type: string
-                    format: date
-                    nullable: true
-                  due_date:
-                    type: string
-                    format: date
-                    nullable: true
-                  done_ratio:
-                    type: integer
-                    minimum: 0
-                    maximum: 100
-                  category_id:
-                    type: integer
-                    nullable: true
-                  fixed_version_id:
-                    type: integer
-                    nullable: true
-                  assigned_to_id:
-                    description: Assignee ID. Use `me` to assign the issue to the current user. Send `null` or an empty string to clear the assignee.
-                    oneOf:
-                      - type: integer
-                        nullable: true
-                      - type: string
-                        enum:
-                          - me
-                          - ''
-                  parent_issue_id:
-                    description: Parent issue ID. Requires the Manage subtasks permission.
-                    type: integer
-                    nullable: true
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
-                  is_private:
-                    description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
-                    type: boolean
-                  estimated_hours:
-                    description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                    oneOf:
-                      - type: number
-                        nullable: true
-                      - type: string
-                  notes:
-                    type: string
-                  private_notes:
-                    description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.
-                    type: boolean
-                  deleted_attachment_ids:
-                    description: IDs of existing attachments to remove from this issue.
-                    type: array
-                    items:
-                      type: integer
-                  uploads:
-                    $ref: '#/components/schemas/uploads'
+            $ref: '#/components/schemas/update_issue_request'
     update_project:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              project:
-                type: object
-                properties:
-                  identifier:
-                    type: string
-                    description: Redmine accepts this field but ignores changes to an existing project's identifier.
-                  name:
-                    type: string
-                  description:
-                    type: string
-                    nullable: true
-                  homepage:
-                    type: string
-                    nullable: true
-                  is_public:
-                    type: boolean
-                    description: Requires the Set project public or private permission.
-                  parent_id:
-                    type: integer
-                    nullable: true
-                  inherit_members:
-                    description: Inherit members from the parent project. Applies to subprojects. The current user needs the Manage members permission for this project and must be able to view its existing parent.
-                    type: boolean
-                  default_assigned_to_id:
-                    description: Default assignee for new issues in this project. Set to null to clear.
-                    type: integer
-                    nullable: true
-                  default_version_id:
-                    description: Default target version for new issues in this project. Set to null to clear.
-                    type: integer
-                    nullable: true
-                  default_issue_query_id:
-                    description: Default saved query for the project's issue list page. Set to null to clear.
-                    type: integer
-                    nullable: true
-                  tracker_ids:
-                    description: IDs of trackers available in this project.
-                    type: array
-                    items:
-                      type: integer
-                  enabled_module_names:
-                    description: |-
-                      Enabled module names for this project.
-                      Requires the Select project modules permission.
-                      Values: `issue_tracking`, `time_tracking`, `news`, `documents`, `files`, `wiki`, `repository`, `boards`, `calendar`, `gantt`
-                    type: array
-                    items:
-                      type: string
-                  issue_custom_field_ids:
-                    description: IDs of issue custom fields enabled for this project. Custom fields with `is_for_all=true` are always available regardless of this setting.
-                    type: array
-                    items:
-                      type: integer
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
+            $ref: '#/components/schemas/update_project_request'
     update_membership:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              membership:
-                type: object
-                required:
-                  - role_ids
-                properties:
-                  role_ids:
-                    type: array
-                    items:
-                      type: integer
-                    description: Replaces the roles that the current user can manage. Inherited roles are preserved. If the update leaves no roles, the membership is removed and the response is 422.
+            $ref: '#/components/schemas/update_membership_request'
     update_user:
       required: true
       content:
         application/json:
           schema:
-            type: object
-            required:
-              - user
-            properties:
-              user:
-                type: object
-                properties:
-                  login:
-                    type: string
-                  admin:
-                    type: boolean
-                  password:
-                    type: string
-                  firstname:
-                    type: string
-                  lastname:
-                    type: string
-                  mail:
-                    type: string
-                  language:
-                    type: string
-                  auth_source_id:
-                    description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
-                    type: integer
-                    nullable: true
-                  mail_notification:
-                    description: |-
-                      Email notification preference.
-                      Values: `all` (for any event on all projects), `selected` (for any event on selected projects only), `only_my_events` (only for things the user watches or is involved in), `only_assigned` (only for things assigned to the user), `only_owner` (only for things owned by the user), `only_my_watches` (only for issues the user watches), `none` (no events)
-                    type: string
-                    enum:
-                      - all
-                      - selected
-                      - only_my_events
-                      - only_assigned
-                      - only_owner
-                      - only_my_watches
-                      - none
-                  notified_project_ids:
-                    description: Project IDs for which to receive email notifications. Only effective when mail_notification is set to `selected`.
-                    type: array
-                    items:
-                      type: integer
-                  must_change_passwd:
-                    description: Force the user to change their password at next login.
-                    type: boolean
-                  generate_password:
-                    description: Generate a random password automatically. When true, the password field is ignored. Only effective for locally authenticated users (auth_source_id is null).
-                    type: boolean
-                  status:
-                    description: 'User account status: `1` (active), `2` (registered), `3` (locked).'
-                    type: integer
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
-                  group_ids:
-                    description: IDs of the groups the user should belong to. Requires an administrator. Replaces the user's current group memberships.
-                    type: array
-                    items:
-                      type: integer
-              send_information:
-                description: Request an account-information email for an active user other than the current user. Account activation can separately trigger a notification. This option is not stored.
-                type: boolean
-              pref:
-                $ref: '#/components/schemas/pref'
+            $ref: '#/components/schemas/update_user_request'
     update_time_entry:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              time_entry:
-                type: object
-                properties:
-                  issue_id:
-                    type: integer
-                    nullable: true
-                    description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
-                  project_id:
-                    type: integer
-                    description: Moving a time entry requires the Log spent time permission in the destination project. Redmine returns 422 if the current user can edit the entry but lacks this permission in the destination.
-                  spent_on:
-                    type: string
-                    format: date
-                  hours:
-                    description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                    oneOf:
-                      - type: number
-                      - type: string
-                  activity_id:
-                    type: integer
-                  comments:
-                    type: string
-                    nullable: true
-                  user_id:
-                    type: integer
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
+            $ref: '#/components/schemas/update_time_entry_request'
     update_news:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              news:
-                type: object
-                description: An invalid token in `uploads` causes a 422 response.
-                properties:
-                  title:
-                    type: string
-                  summary:
-                    type: string
-                    nullable: true
-                  description:
-                    type: string
-                  uploads:
-                    $ref: '#/components/schemas/uploads'
+            $ref: '#/components/schemas/update_news_request'
     update_version:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              version:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  status:
-                    type: string
-                    enum:
-                      - open
-                      - locked
-                      - closed
-                  sharing:
-                    description: |-
-                      Version sharing scope.
-                      Values: `none` (not shared), `descendants` (with subprojects), `hierarchy` (with ancestors and descendants), `tree` (with entire project tree), `system` (with all projects)
-                      `system` requires an administrator. `hierarchy` and `tree` require permission to manage versions in the root project.
-                    type: string
-                    enum:
-                      - none
-                      - descendants
-                      - hierarchy
-                      - tree
-                      - system
-                  due_date:
-                    type: string
-                    format: date
-                    nullable: true
-                  description:
-                    type: string
-                    nullable: true
-                  wiki_page_title:
-                    description: Title of a wiki page to associate with this version. Set to null to clear.
-                    type: string
-                    nullable: true
-                  default_project_version:
-                    description: Set to true to make this the default target version for new issues in the project.
-                    type: boolean
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
+            $ref: '#/components/schemas/update_version_request'
     update_wiki_page:
       required: true
       content:
         application/json:
           schema:
-            type: object
-            required:
-              - wiki_page
-            properties:
-              wiki_page:
-                type: object
-                description: Redmine can save the wiki page even when an invalid upload token leaves a file unattached.
-                required:
-                  - text
-                properties:
-                  text:
-                    type: string
-                  comments:
-                    type: string
-                  version:
-                    description: Content version for optimistic locking. When `text` changes, a supplied version that differs from the current content version causes a 409 Conflict response. Unchanged text does not cause a version conflict.
-                    type: integer
-                  parent_title:
-                    description: Title of the parent wiki page. Sets this page as a child in the page hierarchy.
-                    type: string
-                  title:
-                    description: New title for the page (rename). Requires the rename_wiki_pages permission.
-                    type: string
-                  redirect_existing_links:
-                    description: When a page is renamed using `title`, this parameter controls whether the old title redirects to the new one. Only the string `"0"` disables the redirect; all other values, including the boolean `false`, leave it enabled.
-                    type: string
-                    enum:
-                      - '0'
-                      - '1'
-                  is_start_page:
-                    description: Set to `true` to make this page the wiki start page. When renaming the current start page, Redmine updates the configured start-page title if this parameter is omitted. Setting it to `false` preserves the previous title. Requires the `manage_wiki` permission.
-                    type: boolean
-                  deleted_attachment_ids:
-                    description: IDs of existing attachments to remove from this wiki page. Redmine ignores this field if the current user lacks the Delete attachments permission for the wiki.
-                    type: array
-                    items:
-                      type: integer
-                  uploads:
-                    $ref: '#/components/schemas/uploads'
+            $ref: '#/components/schemas/update_wiki_page_request'
     update_attachment:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              attachment:
-                type: object
-                properties:
-                  filename:
-                    type: string
-                  content_type:
-                    type: string
-                  description:
-                    type: string
+            $ref: '#/components/schemas/update_attachment_request'
     update_issue_category:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              issue_category:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  assigned_to_id:
-                    type: integer
+            $ref: '#/components/schemas/update_issue_category_request'
     update_group:
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              group:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  user_ids:
-                    type: array
-                    items:
-                      type: integer
-                  twofa_required:
-                    type: boolean
-                  custom_fields:
-                    $ref: '#/components/schemas/custom_fields'
-                  custom_field_values:
-                    $ref: '#/components/schemas/custom_field_values'
+            $ref: '#/components/schemas/update_group_request'
     update_journal:
       required: true
       content:
         application/json:
           schema:
-            type: object
-            required:
-              - journal
-            properties:
-              journal:
-                type: object
-                properties:
-                  notes:
-                    type: string
-                    nullable: true
-                    description: A journal with empty `notes` and no property changes (`details`) remains editable but is omitted from the issue's `include=journals` response until notes are added.
-                  private_notes:
-                    description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.
-                    type: boolean
+            $ref: '#/components/schemas/update_journal_request'
   parameters:
     offset:
       name: offset
@@ -7386,6 +5941,21 @@ components:
           items:
             $ref: '#/components/schemas/issue_relation'
           description: Included with `include=relations`.
+    get_issues_response:
+      type: object
+      required:
+        - issues
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
     errors:
       type: object
       required:
@@ -7441,6 +6011,86 @@ components:
             type: string
           content_type:
             type: string
+    create_issue_request:
+      type: object
+      required:
+        - issue
+      properties:
+        issue:
+          type: object
+          description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
+          required:
+            - project_id
+          properties:
+            project_id:
+              oneOf:
+                - type: integer
+                - type: string
+            tracker_id:
+              type: integer
+            status_id:
+              type: integer
+            priority_id:
+              type: integer
+            subject:
+              type: string
+              description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
+            description:
+              type: string
+              nullable: true
+            start_date:
+              type: string
+              format: date
+              nullable: true
+            due_date:
+              type: string
+              format: date
+              nullable: true
+            done_ratio:
+              type: integer
+              minimum: 0
+              maximum: 100
+            category_id:
+              type: integer
+              nullable: true
+            fixed_version_id:
+              type: integer
+              nullable: true
+            assigned_to_id:
+              description: |-
+                Assignee ID. Use `me` to assign the issue to the current user.
+                If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
+                When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
+              oneOf:
+                - type: integer
+                  nullable: true
+                - type: string
+                  enum:
+                    - me
+            parent_issue_id:
+              description: Parent issue ID. Requires the Manage subtasks permission.
+              type: integer
+              nullable: true
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+            watcher_user_ids:
+              description: IDs of users or regular groups to add as watchers. Requires the Add watchers permission.
+              type: array
+              items:
+                type: integer
+            is_private:
+              description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
+              type: boolean
+            estimated_hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                  nullable: true
+                - type: string
+            uploads:
+              $ref: '#/components/schemas/uploads'
     issue_child:
       type: object
       required:
@@ -7658,6 +6308,182 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/issue_status.summary'
+    issue_response:
+      type: object
+      required:
+        - issue
+      properties:
+        issue:
+          $ref: '#/components/schemas/issue'
+    update_issue_request:
+      type: object
+      properties:
+        issue:
+          type: object
+          description: |-
+            Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit, including fields calculated from subtasks or issue status.
+            Redmine processes `uploads` only if the current user can add attachments to the issue. If a processed upload token is invalid, Redmine returns 422.
+          properties:
+            project_id:
+              oneOf:
+                - type: integer
+                - type: string
+            tracker_id:
+              type: integer
+            status_id:
+              type: integer
+            priority_id:
+              type: integer
+            subject:
+              type: string
+            description:
+              type: string
+              nullable: true
+            start_date:
+              type: string
+              format: date
+              nullable: true
+            due_date:
+              type: string
+              format: date
+              nullable: true
+            done_ratio:
+              type: integer
+              minimum: 0
+              maximum: 100
+            category_id:
+              type: integer
+              nullable: true
+            fixed_version_id:
+              type: integer
+              nullable: true
+            assigned_to_id:
+              description: Assignee ID. Use `me` to assign the issue to the current user. Send `null` or an empty string to clear the assignee.
+              oneOf:
+                - type: integer
+                  nullable: true
+                - type: string
+                  enum:
+                    - me
+                    - ''
+            parent_issue_id:
+              description: Parent issue ID. Requires the Manage subtasks permission.
+              type: integer
+              nullable: true
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+            is_private:
+              description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
+              type: boolean
+            estimated_hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                  nullable: true
+                - type: string
+            notes:
+              type: string
+            private_notes:
+              description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.
+              type: boolean
+            deleted_attachment_ids:
+              description: IDs of existing attachments to remove from this issue.
+              type: array
+              items:
+                type: integer
+            uploads:
+              $ref: '#/components/schemas/uploads'
+    get_issues_by_project_response:
+      type: object
+      required:
+        - issues
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    create_issue_under_project_request:
+      type: object
+      required:
+        - issue
+      properties:
+        issue:
+          type: object
+          description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
+          properties:
+            tracker_id:
+              type: integer
+            status_id:
+              type: integer
+            priority_id:
+              type: integer
+            subject:
+              type: string
+              description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
+            description:
+              type: string
+              nullable: true
+            start_date:
+              type: string
+              format: date
+              nullable: true
+            due_date:
+              type: string
+              format: date
+              nullable: true
+            done_ratio:
+              type: integer
+              minimum: 0
+              maximum: 100
+            category_id:
+              type: integer
+              nullable: true
+            fixed_version_id:
+              type: integer
+              nullable: true
+            assigned_to_id:
+              description: |-
+                Assignee ID. Use `me` to assign the issue to the current user.
+                If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
+                When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
+              oneOf:
+                - type: integer
+                  nullable: true
+                - type: string
+                  enum:
+                    - me
+            parent_issue_id:
+              description: Parent issue ID. Requires the Manage subtasks permission.
+              type: integer
+              nullable: true
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+            watcher_user_ids:
+              description: IDs of users or regular groups to add as watchers. Requires the Add watchers permission.
+              type: array
+              items:
+                type: integer
+            is_private:
+              description: Requires the Set issues public or private permission, or Set own issues public or private when the current user is the author.
+              type: boolean
+            estimated_hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                  nullable: true
+                - type: string
+            uploads:
+              $ref: '#/components/schemas/uploads'
     add_watcher:
       type: object
       properties:
@@ -7751,6 +6577,21 @@ components:
         updated_on:
           type: string
           format: date-time
+    get_projects_response:
+      type: object
+      required:
+        - projects
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/project.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
     framework_error:
       type: object
       required:
@@ -7761,6 +6602,70 @@ components:
           type: integer
         error:
           type: string
+    create_project_request:
+      type: object
+      required:
+        - project
+      properties:
+        project:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            identifier:
+              type: string
+              description: Project identifier. If sequential project identifiers are enabled, Redmine generates an identifier when this field is omitted; otherwise this field is required.
+            description:
+              type: string
+              nullable: true
+            homepage:
+              type: string
+              nullable: true
+            is_public:
+              type: boolean
+              description: Non-administrators can set this field only when the default role for new projects grants the Set project public or private permission.
+            parent_id:
+              type: integer
+              nullable: true
+            inherit_members:
+              description: Inherit members from the parent project. Applies only to subprojects (`parent_id` is set). Non-administrators can set this field only when the default role for new projects grants the Manage members permission.
+              type: boolean
+            default_assigned_to_id:
+              description: Default assignee for new issues in this project. Set to null to clear.
+              type: integer
+              nullable: true
+            default_version_id:
+              description: Default target version for new issues in this project. Set to null to clear.
+              type: integer
+              nullable: true
+            default_issue_query_id:
+              description: Default saved query for the project's issue list page. Set to null to clear.
+              type: integer
+              nullable: true
+            tracker_ids:
+              description: IDs of trackers available in this project.
+              type: array
+              items:
+                type: integer
+            enabled_module_names:
+              description: |-
+                Enabled module names for this project.
+                Non-administrators can set this field only when the default role for new projects grants the Select project modules permission.
+                Values: `issue_tracking`, `time_tracking`, `news`, `documents`, `files`, `wiki`, `repository`, `boards`, `calendar`, `gantt`
+              type: array
+              items:
+                type: string
+            issue_custom_field_ids:
+              description: IDs of issue custom fields enabled for this project. Custom fields with `is_for_all=true` are always available regardless of this setting.
+              type: array
+              items:
+                type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
     project:
       type: object
       required:
@@ -7832,6 +6737,80 @@ components:
         updated_on:
           type: string
           format: date-time
+    create_project_response:
+      type: object
+      required:
+        - project
+      properties:
+        project:
+          $ref: '#/components/schemas/project'
+    get_project_response:
+      type: object
+      required:
+        - project
+      properties:
+        project:
+          $ref: '#/components/schemas/project'
+    update_project_request:
+      type: object
+      properties:
+        project:
+          type: object
+          properties:
+            identifier:
+              type: string
+              description: Redmine accepts this field but ignores changes to an existing project's identifier.
+            name:
+              type: string
+            description:
+              type: string
+              nullable: true
+            homepage:
+              type: string
+              nullable: true
+            is_public:
+              type: boolean
+              description: Requires the Set project public or private permission.
+            parent_id:
+              type: integer
+              nullable: true
+            inherit_members:
+              description: Inherit members from the parent project. Applies to subprojects. The current user needs the Manage members permission for this project and must be able to view its existing parent.
+              type: boolean
+            default_assigned_to_id:
+              description: Default assignee for new issues in this project. Set to null to clear.
+              type: integer
+              nullable: true
+            default_version_id:
+              description: Default target version for new issues in this project. Set to null to clear.
+              type: integer
+              nullable: true
+            default_issue_query_id:
+              description: Default saved query for the project's issue list page. Set to null to clear.
+              type: integer
+              nullable: true
+            tracker_ids:
+              description: IDs of trackers available in this project.
+              type: array
+              items:
+                type: integer
+            enabled_module_names:
+              description: |-
+                Enabled module names for this project.
+                Requires the Select project modules permission.
+                Values: `issue_tracking`, `time_tracking`, `news`, `documents`, `files`, `wiki`, `repository`, `boards`, `calendar`, `gantt`
+              type: array
+              items:
+                type: string
+            issue_custom_field_ids:
+              description: IDs of issue custom fields enabled for this project. Custom fields with `is_for_all=true` are always available regardless of this setting.
+              type: array
+              items:
+                type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
     membership_role:
       type: object
       required:
@@ -7871,6 +6850,21 @@ components:
           description: Logged-in users who are not project members, represented by the built-in Non member group.
           allOf:
             - $ref: '#/components/schemas/id_name'
+    get_memberships_response:
+      type: object
+      required:
+        - memberships
+      properties:
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/membership'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
     create_membership:
       type: object
       required:
@@ -7892,6 +6886,40 @@ components:
             - user_id
         - required:
             - user_ids
+    create_membership_request:
+      type: object
+      required:
+        - membership
+      properties:
+        membership:
+          $ref: '#/components/schemas/create_membership'
+    create_membership_response:
+      type: object
+      required:
+        - membership
+      properties:
+        membership:
+          $ref: '#/components/schemas/membership'
+    get_membership_response:
+      type: object
+      required:
+        - membership
+      properties:
+        membership:
+          $ref: '#/components/schemas/membership'
+    update_membership_request:
+      type: object
+      properties:
+        membership:
+          type: object
+          required:
+            - role_ids
+          properties:
+            role_ids:
+              type: array
+              items:
+                type: integer
+              description: Replaces the roles that the current user can manage. Inherited roles are preserved. If the update leaves no roles, the membership is removed and the response is 422.
     user.summary:
       type: object
       required:
@@ -7951,6 +6979,21 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_users_response:
+      type: object
+      required:
+        - users
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/user.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
     pref:
       type: object
       properties:
@@ -8007,6 +7050,73 @@ components:
               - issue_created
               - issue_contributed_to
               - issue_assigned_to_me
+    create_user_request:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          type: object
+          required:
+            - login
+            - firstname
+            - lastname
+            - mail
+          properties:
+            login:
+              type: string
+            admin:
+              type: boolean
+            password:
+              type: string
+            firstname:
+              type: string
+            lastname:
+              type: string
+            mail:
+              type: string
+            language:
+              type: string
+            auth_source_id:
+              description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
+              type: integer
+              nullable: true
+            mail_notification:
+              description: |-
+                Email notification preference.
+                Values: `all` (for any event on all projects), `selected` (for any event on selected projects only), `only_my_events` (only for things the user watches or is involved in), `only_assigned` (only for things assigned to the user), `only_owner` (only for things owned by the user), `only_my_watches` (only for issues the user watches), `none` (no events)
+              type: string
+              enum:
+                - all
+                - selected
+                - only_my_events
+                - only_assigned
+                - only_owner
+                - only_my_watches
+                - none
+            notified_project_ids:
+              description: Project IDs for which to receive email notifications. Only effective when mail_notification is set to `selected`.
+              type: array
+              items:
+                type: integer
+            must_change_passwd:
+              description: Force the user to change their password at next login.
+              type: boolean
+            generate_password:
+              description: Generate a random password automatically. When true, the password field is ignored. Only effective for locally authenticated users (auth_source_id is null).
+              type: boolean
+            status:
+              description: 'User account status: `1` (active), `2` (registered), `3` (locked).'
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+        send_information:
+          description: Set to true to send an account information email to the user. Not stored; only triggers email delivery.
+          type: boolean
+        pref:
+          $ref: '#/components/schemas/pref'
     user:
       type: object
       required:
@@ -8102,6 +7212,94 @@ components:
                       type: string
                     inherited:
                       type: boolean
+    create_user_response:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/user'
+    get_user_response:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/user'
+    update_user_request:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          type: object
+          properties:
+            login:
+              type: string
+            admin:
+              type: boolean
+            password:
+              type: string
+            firstname:
+              type: string
+            lastname:
+              type: string
+            mail:
+              type: string
+            language:
+              type: string
+            auth_source_id:
+              description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
+              type: integer
+              nullable: true
+            mail_notification:
+              description: |-
+                Email notification preference.
+                Values: `all` (for any event on all projects), `selected` (for any event on selected projects only), `only_my_events` (only for things the user watches or is involved in), `only_assigned` (only for things assigned to the user), `only_owner` (only for things owned by the user), `only_my_watches` (only for issues the user watches), `none` (no events)
+              type: string
+              enum:
+                - all
+                - selected
+                - only_my_events
+                - only_assigned
+                - only_owner
+                - only_my_watches
+                - none
+            notified_project_ids:
+              description: Project IDs for which to receive email notifications. Only effective when mail_notification is set to `selected`.
+              type: array
+              items:
+                type: integer
+            must_change_passwd:
+              description: Force the user to change their password at next login.
+              type: boolean
+            generate_password:
+              description: Generate a random password automatically. When true, the password field is ignored. Only effective for locally authenticated users (auth_source_id is null).
+              type: boolean
+            status:
+              description: 'User account status: `1` (active), `2` (registered), `3` (locked).'
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+            group_ids:
+              description: IDs of the groups the user should belong to. Requires an administrator. Replaces the user's current group memberships.
+              type: array
+              items:
+                type: integer
+        send_information:
+          description: Request an account-information email for an active user other than the current user. Account activation can separately trigger a notification. This option is not stored.
+          type: boolean
+        pref:
+          $ref: '#/components/schemas/pref'
+    get_current_user_response:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/user'
     time_entry:
       type: object
       required:
@@ -8149,6 +7347,224 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_time_entries_response:
+      type: object
+      required:
+        - time_entries
+      properties:
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/time_entry'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    get_time_entries_404_response:
+      type: object
+      nullable: true
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+    create_time_entry_request:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          description: Send `issue_id`, `project_id`, or both, and always `issue_id` when Redmine's time tracking settings require it. With `issue_id` alone, the entry takes the issue's project. When both IDs are specified, the issue must belong to the specified project.
+          type: object
+          required:
+            - hours
+          properties:
+            issue_id:
+              type: integer
+            project_id:
+              type: integer
+            spent_on:
+              type: string
+              format: date
+            hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                - type: string
+            activity_id:
+              type: integer
+            comments:
+              type: string
+              nullable: true
+            user_id:
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+    create_time_entry_response:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          $ref: '#/components/schemas/time_entry'
+    get_time_entry_response:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          $ref: '#/components/schemas/time_entry'
+    update_time_entry_request:
+      type: object
+      properties:
+        time_entry:
+          type: object
+          properties:
+            issue_id:
+              type: integer
+              nullable: true
+              description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
+            project_id:
+              type: integer
+              description: Moving a time entry requires the Log spent time permission in the destination project. Redmine returns 422 if the current user can edit the entry but lacks this permission in the destination.
+            spent_on:
+              type: string
+              format: date
+            hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                - type: string
+            activity_id:
+              type: integer
+            comments:
+              type: string
+              nullable: true
+            user_id:
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+    get_time_entries_by_project_response:
+      type: object
+      required:
+        - time_entries
+      properties:
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/time_entry'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    get_time_entries_by_project_404_response:
+      type: object
+      nullable: true
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+    create_time_entry_under_project_request:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          type: object
+          required:
+            - hours
+          properties:
+            issue_id:
+              type: integer
+            spent_on:
+              type: string
+              format: date
+            hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                - type: string
+            activity_id:
+              type: integer
+            comments:
+              type: string
+              nullable: true
+            user_id:
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+    create_time_entry_under_project_response:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          $ref: '#/components/schemas/time_entry'
+    create_time_entry_under_issue_request:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          type: object
+          required:
+            - hours
+          properties:
+            project_id:
+              type: integer
+            spent_on:
+              type: string
+              format: date
+            hours:
+              description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+              oneOf:
+                - type: number
+                - type: string
+            activity_id:
+              type: integer
+            comments:
+              type: string
+              nullable: true
+            user_id:
+              type: integer
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+    create_time_entry_under_issue_response:
+      type: object
+      required:
+        - time_entry
+      properties:
+        time_entry:
+          $ref: '#/components/schemas/time_entry'
+    create_time_entry_under_issue_404_response:
+      type: object
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
     news.summary:
       type: object
       required:
@@ -8176,6 +7592,21 @@ components:
         created_on:
           type: string
           format: date-time
+    get_news_list_response:
+      type: object
+      required:
+        - news
+      properties:
+        news:
+          type: array
+          items:
+            $ref: '#/components/schemas/news.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
     news_comment:
       type: object
       required:
@@ -8223,6 +7654,127 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/news_comment'
+    get_news_response:
+      type: object
+      required:
+        - news
+      properties:
+        news:
+          $ref: '#/components/schemas/news'
+    update_news_request:
+      type: object
+      properties:
+        news:
+          type: object
+          description: An invalid token in `uploads` causes a 422 response.
+          properties:
+            title:
+              type: string
+            summary:
+              type: string
+              nullable: true
+            description:
+              type: string
+            uploads:
+              $ref: '#/components/schemas/uploads'
+    get_news_list_by_project_response:
+      type: object
+      required:
+        - news
+      properties:
+        news:
+          type: array
+          items:
+            $ref: '#/components/schemas/news.summary'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    create_news_request:
+      type: object
+      required:
+        - news
+      properties:
+        news:
+          type: object
+          required:
+            - title
+            - description
+          properties:
+            title:
+              type: string
+            summary:
+              type: string
+              nullable: true
+            description:
+              type: string
+            uploads:
+              $ref: '#/components/schemas/uploads'
+    get_issue_relations_response:
+      type: object
+      required:
+        - relations
+      properties:
+        relations:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue_relation'
+    create_issue_relation_request:
+      type: object
+      required:
+        - relation
+      properties:
+        relation:
+          type: object
+          required:
+            - issue_to_id
+          properties:
+            issue_to_id:
+              description: One target issue ID, comma-separated IDs, or an array of IDs. Redmine creates relations in the supplied order. On success, the response contains the last relation created. If creating a later relation fails, previously created relations can remain.
+              oneOf:
+                - type: integer
+                - type: string
+                - type: array
+                  items:
+                    oneOf:
+                      - type: integer
+                      - type: string
+            relation_type:
+              description: |-
+                Type of relation from this issue to the target issue.
+                Values: `relates` (related to), `duplicates` (this duplicates target), `duplicated` (this is duplicated by target), `blocks` (this blocks target), `blocked` (this is blocked by target), `precedes` (this must finish before target starts), `follows` (this must start after target finishes), `copied_to` (this was copied to target), `copied_from` (this was copied from target)
+              type: string
+              enum:
+                - relates
+                - duplicates
+                - duplicated
+                - blocks
+                - blocked
+                - precedes
+                - follows
+                - copied_to
+                - copied_from
+              default: relates
+            delay:
+              description: Number of days of delay for `precedes`/`follows` relations. Ignored for other relation types.
+              type: integer
+              nullable: true
+    create_issue_relation_response:
+      type: object
+      required:
+        - relation
+      properties:
+        relation:
+          $ref: '#/components/schemas/issue_relation'
+    get_issue_relation_response:
+      type: object
+      required:
+        - relation
+      properties:
+        relation:
+          $ref: '#/components/schemas/issue_relation'
     version.summary:
       type: object
       required:
@@ -8278,6 +7830,65 @@ components:
         updated_on:
           type: string
           format: date-time
+    get_versions_by_project_response:
+      type: object
+      required:
+        - versions
+      properties:
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/version.summary'
+        total_count:
+          type: integer
+    create_version_request:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            status:
+              type: string
+              enum:
+                - open
+                - locked
+                - closed
+            sharing:
+              description: |-
+                Version sharing scope.
+                Values: `none` (not shared), `descendants` (with subprojects), `hierarchy` (with ancestors and descendants), `tree` (with entire project tree), `system` (with all projects)
+                `system` requires an administrator. `hierarchy` and `tree` require permission to manage versions in the root project.
+              type: string
+              enum:
+                - none
+                - descendants
+                - hierarchy
+                - tree
+                - system
+            due_date:
+              type: string
+              format: date
+              nullable: true
+            description:
+              type: string
+              nullable: true
+            wiki_page_title:
+              description: Title of a wiki page to associate with this version. Set to null to clear.
+              type: string
+              nullable: true
+            default_project_version:
+              description: Set to true to make this the default target version for new issues in the project.
+              type: boolean
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
     version:
       type: object
       required:
@@ -8339,6 +7950,64 @@ components:
         updated_on:
           type: string
           format: date-time
+    create_version_response:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          $ref: '#/components/schemas/version'
+    get_version_response:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          $ref: '#/components/schemas/version'
+    update_version_request:
+      type: object
+      properties:
+        version:
+          type: object
+          properties:
+            name:
+              type: string
+            status:
+              type: string
+              enum:
+                - open
+                - locked
+                - closed
+            sharing:
+              description: |-
+                Version sharing scope.
+                Values: `none` (not shared), `descendants` (with subprojects), `hierarchy` (with ancestors and descendants), `tree` (with entire project tree), `system` (with all projects)
+                `system` requires an administrator. `hierarchy` and `tree` require permission to manage versions in the root project.
+              type: string
+              enum:
+                - none
+                - descendants
+                - hierarchy
+                - tree
+                - system
+            due_date:
+              type: string
+              format: date
+              nullable: true
+            description:
+              type: string
+              nullable: true
+            wiki_page_title:
+              description: Title of a wiki page to associate with this version. Set to null to clear.
+              type: string
+              nullable: true
+            default_project_version:
+              description: Set to true to make this the default target version for new issues in the project.
+              type: boolean
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
     wiki_page.summary:
       type: object
       required:
@@ -8367,6 +8036,15 @@ components:
         updated_on:
           type: string
           format: date-time
+    get_wiki_pages_response:
+      type: object
+      required:
+        - wiki_pages
+      properties:
+        wiki_pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/wiki_page.summary'
     wiki_page:
       type: object
       required:
@@ -8409,6 +8087,67 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/attachment'
+    get_wiki_page_response:
+      type: object
+      required:
+        - wiki_page
+      properties:
+        wiki_page:
+          $ref: '#/components/schemas/wiki_page'
+    update_wiki_page_request:
+      type: object
+      required:
+        - wiki_page
+      properties:
+        wiki_page:
+          type: object
+          description: Redmine can save the wiki page even when an invalid upload token leaves a file unattached.
+          required:
+            - text
+          properties:
+            text:
+              type: string
+            comments:
+              type: string
+            version:
+              description: Content version for optimistic locking. When `text` changes, a supplied version that differs from the current content version causes a 409 Conflict response. Unchanged text does not cause a version conflict.
+              type: integer
+            parent_title:
+              description: Title of the parent wiki page. Sets this page as a child in the page hierarchy.
+              type: string
+            title:
+              description: New title for the page (rename). Requires the rename_wiki_pages permission.
+              type: string
+            redirect_existing_links:
+              description: When a page is renamed using `title`, this parameter controls whether the old title redirects to the new one. Only the string `"0"` disables the redirect; all other values, including the boolean `false`, leave it enabled.
+              type: string
+              enum:
+                - '0'
+                - '1'
+            is_start_page:
+              description: Set to `true` to make this page the wiki start page. When renaming the current start page, Redmine updates the configured start-page title if this parameter is omitted. Setting it to `false` preserves the previous title. Requires the `manage_wiki` permission.
+              type: boolean
+            deleted_attachment_ids:
+              description: IDs of existing attachments to remove from this wiki page. Redmine ignores this field if the current user lacks the Delete attachments permission for the wiki.
+              type: array
+              items:
+                type: integer
+            uploads:
+              $ref: '#/components/schemas/uploads'
+    wiki_page_created_response:
+      type: object
+      required:
+        - wiki_page
+      properties:
+        wiki_page:
+          $ref: '#/components/schemas/wiki_page'
+    get_wiki_page_by_version_response:
+      type: object
+      required:
+        - wiki_page
+      properties:
+        wiki_page:
+          $ref: '#/components/schemas/wiki_page'
     query:
       type: object
       required:
@@ -8426,6 +8165,48 @@ components:
         project_id:
           type: integer
           nullable: true
+    get_queries_response:
+      type: object
+      required:
+        - queries
+      properties:
+        queries:
+          type: array
+          items:
+            $ref: '#/components/schemas/query'
+        total_count:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+    get_attachment_response:
+      type: object
+      required:
+        - attachment
+      properties:
+        attachment:
+          $ref: '#/components/schemas/attachment'
+    update_attachment_request:
+      type: object
+      properties:
+        attachment:
+          type: object
+          properties:
+            filename:
+              type: string
+            content_type:
+              type: string
+            description:
+              type: string
+    download_thumbnail_403_response:
+      type: object
+      nullable: true
+      description: The response body is empty.
+    download_thumbnail_404_response:
+      type: object
+      nullable: true
+      description: The response body is empty.
     issue_status:
       type: object
       required:
@@ -8443,6 +8224,15 @@ components:
         description:
           type: string
           nullable: true
+    get_issue_statuses_response:
+      type: object
+      required:
+        - issue_statuses
+      properties:
+        issue_statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue_status'
     tracker:
       type: object
       required:
@@ -8465,6 +8255,15 @@ components:
           type: array
           items:
             type: string
+    get_trackers_response:
+      type: object
+      required:
+        - trackers
+      properties:
+        trackers:
+          type: array
+          items:
+            $ref: '#/components/schemas/tracker'
     issue_category:
       type: object
       required:
@@ -8480,6 +8279,38 @@ components:
           type: string
         assigned_to:
           $ref: '#/components/schemas/id_name'
+    get_issue_categories_response:
+      type: object
+      required:
+        - issue_categories
+      properties:
+        issue_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue_category'
+        total_count:
+          type: integer
+    create_issue_category_request:
+      type: object
+      required:
+        - issue_category
+      properties:
+        issue_category:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            assigned_to_id:
+              type: integer
+    create_issue_category_response:
+      type: object
+      required:
+        - issue_category
+      properties:
+        issue_category:
+          $ref: '#/components/schemas/issue_category'
     issue_priority:
       type: object
       required:
@@ -8501,6 +8332,15 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_issue_priorities_response:
+      type: object
+      required:
+        - issue_priorities
+      properties:
+        issue_priorities:
+          type: array
+          items:
+            $ref: '#/components/schemas/issue_priority'
     time_entry_activity:
       type: object
       required:
@@ -8522,6 +8362,15 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_time_entry_activities_response:
+      type: object
+      required:
+        - time_entry_activities
+      properties:
+        time_entry_activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/time_entry_activity'
     document_category:
       type: object
       required:
@@ -8543,6 +8392,41 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_document_categories_response:
+      type: object
+      required:
+        - document_categories
+      properties:
+        document_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/document_category'
+    get_issue_category_response:
+      type: object
+      required:
+        - issue_category
+      properties:
+        issue_category:
+          $ref: '#/components/schemas/issue_category'
+    update_issue_category_request:
+      type: object
+      properties:
+        issue_category:
+          type: object
+          properties:
+            name:
+              type: string
+            assigned_to_id:
+              type: integer
+    get_roles_response:
+      type: object
+      required:
+        - roles
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/id_name'
     role:
       type: object
       required:
@@ -8570,6 +8454,13 @@ components:
           type: array
           items:
             type: string
+    get_role_response:
+      type: object
+      required:
+        - role
+      properties:
+        role:
+          $ref: '#/components/schemas/role'
     group.summary:
       type: object
       required:
@@ -8587,6 +8478,39 @@ components:
           items:
             $ref: '#/components/schemas/custom_field_value'
           description: Visible custom-field values. Omitted when no custom fields are visible.
+    get_groups_response:
+      type: object
+      required:
+        - groups
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/group.summary'
+    create_group_request:
+      type: object
+      required:
+        - group
+      properties:
+        group:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+            user_ids:
+              description: User IDs to add as members of this group.
+              type: array
+              items:
+                type: integer
+            twofa_required:
+              description: Require two-factor authentication for all members of this group.
+              type: boolean
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
     group:
       type: object
       required:
@@ -8627,6 +8551,48 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/membership_role'
+    create_group_response:
+      type: object
+      required:
+        - group
+      properties:
+        group:
+          $ref: '#/components/schemas/group'
+    get_group_response:
+      type: object
+      required:
+        - group
+      properties:
+        group:
+          $ref: '#/components/schemas/group'
+    update_group_request:
+      type: object
+      properties:
+        group:
+          type: object
+          properties:
+            name:
+              type: string
+            user_ids:
+              type: array
+              items:
+                type: integer
+            twofa_required:
+              type: boolean
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+    add_user_to_group_request:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        user_ids:
+          type: array
+          items:
+            type: integer
+      description: Provide `user_id` for one user or `user_ids` for several users. Unknown user IDs are ignored.
     custom_field:
       type: object
       required:
@@ -8742,6 +8708,15 @@ components:
               label:
                 type: string
           description: Returned when the field format exposes a nonempty list of possible values.
+    get_custom_fields_response:
+      type: object
+      required:
+        - custom_fields
+      properties:
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/custom_field'
     search:
       type: object
       required:
@@ -8766,6 +8741,38 @@ components:
         datetime:
           type: string
           format: date-time
+    get_search_response:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/search'
+        total_count:
+          type: integer
+          nullable: true
+        offset:
+          type: integer
+        limit:
+          type: integer
+    get_search_by_project_response:
+      type: object
+      required:
+        - results
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/search'
+        total_count:
+          type: integer
+          nullable: true
+        offset:
+          type: integer
+        limit:
+          type: integer
     file:
       type: object
       required:
@@ -8807,6 +8814,35 @@ components:
           type: string
         downloads:
           type: integer
+    get_files_response:
+      type: object
+      required:
+        - files
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/file'
+    create_file_request:
+      type: object
+      required:
+        - file
+      properties:
+        file:
+          type: object
+          required:
+            - token
+          properties:
+            token:
+              type: string
+            version_id:
+              type: integer
+            filename:
+              type: string
+            description:
+              type: string
+            content_type:
+              type: string
     my_account:
       type: object
       required:
@@ -8850,3 +8886,138 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/custom_field_value'
+    update_my_account_request:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            login:
+              type: string
+              description: Administrator-only. Ignored for non-administrator users.
+            admin:
+              type: boolean
+              description: Administrator-only. Ignored for non-administrator users.
+            firstname:
+              type: string
+            lastname:
+              type: string
+            mail:
+              type: string
+            language:
+              type: string
+            auth_source_id:
+              type: integer
+              nullable: true
+              description: Administrator-only. Ignored for non-administrator users.
+            mail_notification:
+              type: string
+              enum:
+                - all
+                - selected
+                - only_my_events
+                - only_assigned
+                - only_owner
+                - only_my_watches
+                - none
+            notified_project_ids:
+              type: array
+              items:
+                type: integer
+            must_change_passwd:
+              type: boolean
+              description: Administrator-only. Ignored for non-administrator users.
+            generate_password:
+              type: boolean
+              description: Administrator-only. Ignored for non-administrator users.
+            status:
+              type: integer
+              description: Administrator-only. Ignored for non-administrator users.
+            custom_fields:
+              $ref: '#/components/schemas/custom_fields'
+            custom_field_values:
+              $ref: '#/components/schemas/custom_field_values'
+            group_ids:
+              type: array
+              items:
+                type: integer
+              description: Administrator-only. Ignored for non-administrator users.
+        pref:
+          $ref: '#/components/schemas/pref'
+    update_journal_request:
+      type: object
+      required:
+        - journal
+      properties:
+        journal:
+          type: object
+          properties:
+            notes:
+              type: string
+              nullable: true
+              description: A journal with empty `notes` and no property changes (`details`) remains editable but is omitted from the issue's `include=journals` response until notes are added.
+            private_notes:
+              description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.
+              type: boolean
+    upload_attachment_file_response:
+      type: object
+      required:
+        - upload
+      properties:
+        upload:
+          type: object
+          required:
+            - id
+            - token
+          properties:
+            id:
+              type: integer
+            token:
+              type: string
+    add_related_issue_request:
+      type: object
+      required:
+        - issue_id
+      properties:
+        issue_id:
+          type: integer
+    get_wiki_start_page_response:
+      type: object
+      required:
+        - wiki_page
+      properties:
+        wiki_page:
+          $ref: '#/components/schemas/wiki_page'
+    add_watchers_request:
+      type: object
+      required:
+        - object_type
+        - object_id
+      properties:
+        object_type:
+          type: string
+          enum:
+            - issue
+            - wiki_page
+            - message
+          description: Watchable resource type. For `wiki_page` and `message`, obtain resource IDs from search results.
+        object_id:
+          oneOf:
+            - type: integer
+            - type: array
+              items:
+                type: integer
+              minItems: 1
+        watcher:
+          type: object
+          properties:
+            user_id:
+              type: integer
+            user_ids:
+              type: array
+              items:
+                type: integer
+          description: Provide `user_id` for one user or regular group, or `user_ids` for several. When `watcher` is present, Redmine ignores the top-level `user_id`.
+        user_id:
+          type: integer
+          description: Alternative to `watcher.user_id` when `watcher` is omitted.

@@ -25,20 +25,6 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - news
-            properties:
-              news:
-                type: array
-                items:
-                  $ref: ../components/schemas/news.summary.yaml
-              total_count:
-                type: integer
-              offset:
-                type: integer
-              limit:
-                type: integer
+            $ref: ../components/schemas/get_news_list_response.yaml
     "404":
       description: The project was not found.

@@ -15,13 +15,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - version
-            properties:
-              version:
-                $ref: ../components/schemas/version.yaml
+            $ref: ../components/schemas/get_version_response.yaml
     404:
       description: ""
 

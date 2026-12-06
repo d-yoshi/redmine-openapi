@@ -16,17 +16,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue_categories
-            properties:
-              issue_categories:
-                type: array
-                items:
-                  $ref: ../components/schemas/issue_category.yaml
-              total_count:
-                type: integer
+            $ref: ../components/schemas/get_issue_categories_response.yaml
     404:
       description: ""
 
@@ -45,34 +35,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - issue_category
-          properties:
-            issue_category:
-              type: object
-              additionalProperties: false
-              required:
-                - name
-              properties:
-                name:
-                  type: string
-                assigned_to_id:
-                  type: integer
+          $ref: ../components/schemas/request/create_issue_category_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - issue_category
-            properties:
-              issue_category:
-                $ref: ../components/schemas/issue_category.yaml
+            $ref: ../components/schemas/create_issue_category_response.yaml
     422:
       description: ""
       content:

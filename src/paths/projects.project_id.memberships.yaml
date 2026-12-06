@@ -19,21 +19,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - memberships
-            properties:
-              memberships:
-                type: array
-                items:
-                  $ref: ../components/schemas/membership.yaml
-              total_count:
-                type: integer
-              offset:
-                type: integer
-              limit:
-                type: integer
+            $ref: ../components/schemas/get_memberships_response.yaml
     404:
       description: ""
 
@@ -52,26 +38,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - membership
-          properties:
-            membership:
-              $ref: ../components/schemas/request/create_membership.yaml
+          $ref: ../components/schemas/request/create_membership_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - membership
-            properties:
-              membership:
-                $ref: ../components/schemas/membership.yaml
+            $ref: ../components/schemas/create_membership_response.yaml
     422:
       description: ""
       content:

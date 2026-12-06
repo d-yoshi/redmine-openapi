@@ -1,0 +1,35 @@
+type: object
+additionalProperties: false
+required:
+  - time_entry
+properties:
+  time_entry:
+    description: Send `issue_id`, `project_id`, or both, and always `issue_id` when Redmine's time tracking settings require it. With `issue_id` alone, the entry takes the issue's project. When both IDs are specified, the issue must belong to the specified project.
+    type: object
+    additionalProperties: false
+    required:
+      - hours
+    properties:
+      issue_id:
+        type: integer
+      project_id:
+        type: integer
+      spent_on:
+        type: string
+        format: date
+      hours:
+        description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
+        oneOf:
+          - type: number
+          - type: string
+      activity_id:
+        type: integer
+      comments:
+        type: string
+        nullable: true
+      user_id:
+        type: integer
+      custom_fields:
+        $ref: ./custom_fields.yaml
+      custom_field_values:
+        $ref: ./custom_field_values.yaml

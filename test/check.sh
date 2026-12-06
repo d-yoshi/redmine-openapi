@@ -55,7 +55,8 @@ echo "=== Linting the bundled spec ==="
 
 echo "=== Generating OpenAPI TypeScript schema ==="
 # Always regenerate so request types and response validation use the same spec.
-"$BIN/openapi-typescript" "$OPENAPI_PATH" -o "$SCHEMA_PATH"
+# Defaults in named request schemas would otherwise become required properties.
+"$BIN/openapi-typescript" "$OPENAPI_PATH" --default-non-nullable=false -o "$SCHEMA_PATH"
 
 echo "=== Type checking the tests ==="
 # The test workspace uses TypeScript 7; the generator still requires TypeScript 5.

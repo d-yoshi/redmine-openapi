@@ -39,10 +39,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            nullable: true
-            additionalProperties: false
-            description: The response body is empty.
+            $ref: ../components/schemas/download_thumbnail_404_response.yaml
         text/html:
           schema:
             type: string
@@ -61,10 +58,7 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            nullable: true
-            additionalProperties: false
-            description: The response body is empty.
+            $ref: ../components/schemas/download_thumbnail_403_response.yaml
         text/html:
           schema:
             type: string

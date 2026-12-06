@@ -214,37 +214,13 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - time_entries
-            properties:
-              time_entries:
-                type: array
-                items:
-                  $ref: ../components/schemas/time_entry.yaml
-              total_count:
-                type: integer
-              offset:
-                type: integer
-              limit:
-                type: integer
+            $ref: ../components/schemas/get_time_entries_response.yaml
     "404":
       description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
       content:
         application/json:
           schema:
-            type: object
-            nullable: true
-            additionalProperties: false
-            required:
-              - status
-              - error
-            properties:
-              status:
-                type: integer
-              error:
-                type: string
+            $ref: ../components/schemas/get_time_entries_404_response.yaml
 
 post:
   tags:
@@ -260,54 +236,14 @@ post:
     content:
       application/json:
         schema:
-          type: object
-          additionalProperties: false
-          required:
-            - time_entry
-          properties:
-            time_entry:
-              description: Send `issue_id`, `project_id`, or both, and always `issue_id` when Redmine's time tracking settings require it. With `issue_id` alone, the entry takes the issue's project. When both IDs are specified, the issue must belong to the specified project.
-              type: object
-              additionalProperties: false
-              required:
-                - hours
-              properties:
-                issue_id:
-                  type: integer
-                project_id:
-                  type: integer
-                spent_on:
-                  type: string
-                  format: date
-                hours:
-                  description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
-                  oneOf:
-                    - type: number
-                    - type: string
-                activity_id:
-                  type: integer
-                comments:
-                  type: string
-                  nullable: true
-                user_id:
-                  type: integer
-                custom_fields:
-                  $ref: ../components/schemas/request/custom_fields.yaml
-                custom_field_values:
-                  $ref: ../components/schemas/request/custom_field_values.yaml
+          $ref: ../components/schemas/request/create_time_entry_request.yaml
   responses:
     201:
       description: ""
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - time_entry
-            properties:
-              time_entry:
-                $ref: ../components/schemas/time_entry.yaml
+            $ref: ../components/schemas/create_time_entry_response.yaml
     422:
       description: ""
       content:

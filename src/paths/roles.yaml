@@ -13,12 +13,4 @@ get:
       content:
         application/json:
           schema:
-            type: object
-            additionalProperties: false
-            required:
-              - roles
-            properties:
-              roles:
-                type: array
-                items:
-                  $ref: ../components/schemas/id_name.yaml
+            $ref: ../components/schemas/get_roles_response.yaml
