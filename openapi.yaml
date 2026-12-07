@@ -5954,6 +5954,16 @@ components:
       type: object
       required:
         - issues
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         issues:
           type: array
@@ -6434,6 +6444,16 @@ components:
       type: object
       required:
         - issues
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         issues:
           type: array
@@ -6626,6 +6646,16 @@ components:
       type: object
       required:
         - projects
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         projects:
           type: array
@@ -6913,6 +6943,16 @@ components:
       type: object
       required:
         - memberships
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         memberships:
           type: array
@@ -7045,6 +7085,16 @@ components:
       type: object
       required:
         - users
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         users:
           type: array
@@ -7425,6 +7475,16 @@ components:
       type: object
       required:
         - time_entries
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         time_entries:
           type: array
@@ -7535,6 +7595,16 @@ components:
       type: object
       required:
         - time_entries
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         time_entries:
           type: array
@@ -7680,6 +7750,16 @@ components:
       type: object
       required:
         - news
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         news:
           type: array
@@ -7766,6 +7846,16 @@ components:
       type: object
       required:
         - news
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         news:
           type: array
@@ -8270,6 +8360,16 @@ components:
       type: object
       required:
         - queries
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         queries:
           type: array
@@ -8855,6 +8955,16 @@ components:
       type: object
       required:
         - results
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         results:
           type: array
@@ -8872,6 +8982,16 @@ components:
       type: object
       required:
         - results
+      dependentRequired:
+        total_count:
+          - offset
+          - limit
+        offset:
+          - total_count
+          - limit
+        limit:
+          - total_count
+          - offset
       properties:
         results:
           type: array
