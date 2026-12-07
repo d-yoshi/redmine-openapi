@@ -5,6 +5,7 @@ import {
   client,
   assertStatus,
   currentUserId,
+  deleteTestProject,
   someTrackerId,
 } from "./helpers.js";
 
@@ -223,6 +224,38 @@ describe("Time Entries", () => {
       }
     );
     assertStatus(201, response);
+  });
+
+  test("time entry creation uses the issue's project and rejects a conflicting project ID", async (t) => {
+    const identifier = `time-path-${Date.now()}`;
+    const project = await client.POST("/projects.json", {
+      body: { project: { name: identifier, identifier, enabled_module_names: ["time_tracking"] } },
+    });
+    assertStatus(201, project);
+    const pathProjectId = project.data!.project.id;
+    t.after(() => deleteTestProject(pathProjectId));
+
+    const route = "/projects/{project_id}/time_entries.json";
+    const params = { path: { project_id: pathProjectId } };
+    const entry = { hours: 0.5, activity_id: activityId };
+
+    const withoutIssue = await client.POST(route, { params, body: { time_entry: entry } });
+    assertStatus(201, withoutIssue);
+    assert.equal(withoutIssue.data!.time_entry.project?.id, pathProjectId);
+
+    const withIssue = await client.POST(route, {
+      params,
+      body: { time_entry: { ...entry, issue_id: issueId } },
+    });
+    assertStatus(201, withIssue);
+    assert.equal(withIssue.data!.time_entry.project?.id, projectId);
+    assert.equal(withIssue.data!.time_entry.issue?.id, issueId);
+
+    const conflictingProject = await client.POST("/issues/{issue_id}/time_entries.json", {
+      params: { path: { issue_id: issueId } },
+      body: { time_entry: { ...entry, project_id: pathProjectId } },
+    });
+    assertStatus(422, conflictingProject);
   });
 
   test("GET /time_entries.json with remaining filters", async () => {

@@ -6002,7 +6002,7 @@ components:
     uploads:
       type: array
       description: |-
-        Attach files using the tokens returned by the upload endpoint. Redmine can save the record and skip attachments that fail metadata validation. Check the record's attachment list to see which files were attached.
+        Attach files using the tokens returned by the upload endpoint. Redmine can save the record and skip attachments that fail metadata validation. Check the record's attachment list to see which files were attached. If Redmine skips a file for invalid metadata, correct the metadata and retry the attachment with the same token.
 
         To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
       items:
@@ -7495,6 +7495,7 @@ components:
             - hours
           properties:
             issue_id:
+              description: When `issue_id` is supplied, Redmine records time in the issue's project, even if the URL names a different project. An entry without an issue uses the project in the URL.
               type: integer
             spent_on:
               type: string
@@ -7533,6 +7534,7 @@ components:
             - hours
           properties:
             project_id:
+              description: If supplied, this ID must identify the project that contains the issue in the URL.
               type: integer
             spent_on:
               type: string
@@ -8978,6 +8980,7 @@ components:
             id:
               type: integer
             token:
+              description: Token for attaching the uploaded file. Redmine treats the token as invalid once the file has been attached.
               type: string
     add_related_issue_request:
       type: object

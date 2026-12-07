@@ -10,6 +10,7 @@ properties:
       - hours
     properties:
       project_id:
+        description: If supplied, this ID must identify the project that contains the issue in the URL.
         type: integer
       spent_on:
         type: string

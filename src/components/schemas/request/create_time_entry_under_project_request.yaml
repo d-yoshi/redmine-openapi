@@ -10,6 +10,7 @@ properties:
       - hours
     properties:
       issue_id:
+        description: When `issue_id` is supplied, Redmine records time in the issue's project, even if the URL names a different project. An entry without an issue uses the project in the URL.
         type: integer
       spent_on:
         type: string

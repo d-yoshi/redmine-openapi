@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, createTestClient, createTestUser } from "./helpers.js";
+import { client, assertStatus, createTestClient, createTestUser, uploadFile } from "./helpers.js";
 
 const MINIMAL_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==",
@@ -122,6 +122,37 @@ describe("Attachments", () => {
       headers: { "Content-Type": "application/octet-stream" },
     });
     assertStatus(201, response);
+  });
+
+  test("an upload token remains usable after invalid metadata and becomes invalid after attachment", async () => {
+    const created = await client.POST("/issues.json", {
+      body: { issue: { project_id: projectId, subject: "Upload token retry" } },
+    });
+    assertStatus(201, created);
+    const path = { issue_id: created.data!.issue.id };
+    const upload = await uploadFile("token-retry.txt", "Upload token retry");
+    const route = "/issues/{issue_id}.json";
+
+    const attach = (description: string) => client.PUT(route, {
+      params: { path },
+      body: { issue: { uploads: [{ token: upload.token, description }] } },
+    });
+    const attachmentIds = async () => {
+      const response = await client.GET(route, {
+        params: { path, query: { include: ["attachments"] } },
+      });
+      assertStatus(200, response);
+      return (response.data!.issue.attachments ?? []).map((attachment) => attachment.id);
+    };
+
+    assertStatus(204, await attach("x".repeat(256)));
+    assert.deepEqual(await attachmentIds(), []);
+
+    const validDescription = "Corrected attachment description";
+    assertStatus(204, await attach(validDescription));
+    assert.deepEqual(await attachmentIds(), [upload.id]);
+
+    assertStatus(422, await attach(validDescription));
   });
 
   test("GET /attachments/{attachment_id}.json", async () => {
