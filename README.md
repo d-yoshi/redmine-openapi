@@ -3,7 +3,7 @@
 [![CI](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml/badge.svg)](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml)
 [![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fd-yoshi%2Fredmine-openapi%2Freleases%2Flatest&query=%24.tag_name&label=Latest%20release)](https://github.com/d-yoshi/redmine-openapi/releases/latest)
 
-An OpenAPI specification for the Redmine API, based on the official docs and source code and tested against a running Redmine instance.
+An OpenAPI specification for the Redmine API, based on the official docs and source code and tested against a running Redmine instance. The standard series also describes outbound webhooks.
 
 ## Documentation
 
@@ -20,7 +20,7 @@ Check the release's **Assets** for the available variants and use the `openapi` 
 | Asset | Use |
 | --- | --- |
 | `openapi.yaml` | General use, including client generation. |
-| `openapi.strict.yaml` | Response validation, including checks for undeclared properties. |
+| `openapi.strict.yaml` | Response and webhook payload validation, including checks for undeclared properties. |
 
 See the [customization guide](docs/customization.md) for details on choosing a variant and adapting the specification for your Redmine installation or code generator.
 

@@ -1,0 +1,37 @@
+type: object
+additionalProperties: false
+required:
+  - id
+  - created_on
+  - notes
+  - user
+  - details
+properties:
+  id:
+    type: integer
+  created_on:
+    type: string
+    format: date-time
+  notes:
+    type: [string, "null"]
+  user:
+    $ref: ../id_name.yaml
+  details:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - property
+        - prop_key
+        - old_value
+        - value
+      properties:
+        property:
+          type: string
+        prop_key:
+          type: string
+        old_value:
+          type: [string, "null"]
+        value:
+          type: [string, "null"]

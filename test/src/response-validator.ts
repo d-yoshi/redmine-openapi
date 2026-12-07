@@ -7,13 +7,27 @@ const documentId = "https://redmine-openapi.invalid/openapi.yaml";
 const pointerToken = (value: string) =>
   encodeURIComponent(value.replaceAll("~", "~0").replaceAll("/", "~1"));
 
+export const createSchemaValidator = (
+  document: Pick<OpenAPIV3_1.Document, "paths" | "webhooks" | "components">
+) => {
+  // Keep bundle JSON Pointers intact and treat OpenAPI's discriminator as an annotation.
+  const ajv = new Ajv2020({
+    allErrors: true,
+    keywords: ["paths", "webhooks", "components", "discriminator"],
+  });
+  ajvFormats.default(ajv, ["date", "date-time"]);
+  ajv.addSchema(document, documentId);
+  return (pointer: string, data: unknown) => {
+    const validate = ajv.getSchema(`${documentId}${pointer}`);
+    assert(validate, `Unresolved schema: ${pointer}`);
+    if (!validate(data)) assert.fail(JSON.stringify([validate.errors, data], null, 2));
+  };
+};
+
 export const createResponseValidator = (
   { paths, components }: Pick<OpenAPIV3_1.Document, "paths" | "components">
 ) => {
-  // Register the OpenAPI containers to keep the bundle's JSON Pointers intact.
-  const ajv = new Ajv2020({ allErrors: true, keywords: ["paths", "components"] });
-  ajvFormats.default(ajv, ["date", "date-time"]);
-  ajv.addSchema({ paths, components }, documentId);
+  const validateSchema = createSchemaValidator({ paths, components });
 
   return async (
     response: Response,
@@ -72,9 +86,6 @@ export const createResponseValidator = (
     const data: unknown = JSON.parse(text);
     if (definition.content[media].schema === undefined) return;
 
-    const schemaRef = `${documentId}${responsePointer}/content/${pointerToken(media)}/schema`;
-    const validate = ajv.getSchema(schemaRef);
-    assert(validate, `Unresolved response schema: ${schemaRef}`);
-    if (!validate(data)) assert.fail(JSON.stringify([validate.errors, data], null, 2));
+    validateSchema(`${responsePointer}/content/${pointerToken(media)}/schema`, data);
   };
 };

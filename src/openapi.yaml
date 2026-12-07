@@ -3,7 +3,7 @@ openapi: 3.1.2
 info:
   title: Redmine API
   description: |-
-    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
+    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API and outbound webhooks. The REST API coverage includes JSON requests and responses, file uploads, attachment downloads, and thumbnails.
 
     Anonymous access depends on the Redmine instance's settings, project visibility, and permissions. This specification identifies operations that require authentication or administrator privileges.
 
@@ -206,6 +206,10 @@ paths:
     $ref: ./paths/time_entries/destroy.yaml
   /attachments/download/{attachment_id}.json:
     $ref: ./paths/attachments/download.attachment_id.yaml
+
+webhooks:
+  eventDelivery:
+    $ref: ./webhooks/event_delivery.yaml
 
 components:
   securitySchemes:

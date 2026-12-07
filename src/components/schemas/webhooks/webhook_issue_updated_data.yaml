@@ -1,0 +1,10 @@
+type: object
+additionalProperties: false
+required:
+  - issue
+properties:
+  issue:
+    $ref: ../issue.yaml
+  journal:
+    description: Redmine includes the update's journal when it is visible to the webhook owner.
+    $ref: ./webhook_journal.yaml

@@ -11,7 +11,7 @@ Choose a [release of this specification](https://github.com/d-yoshi/redmine-open
 | Asset                 | Difference                                                                                           | Typical use                                                                                 |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `openapi.yaml`        | Omits `additionalProperties: false`, allowing undeclared properties in the affected object schemas.  | General use, including client generation.                                                   |
-| `openapi.strict.yaml` | Retains `additionalProperties: false` wherever the source schemas declare it.                        | Detecting undeclared properties in responses, including after upgrades or plugin changes.   |
+| `openapi.strict.yaml` | Retains `additionalProperties: false` wherever the source schemas declare it.                        | Detecting undeclared properties in REST responses and webhook payloads.                    |
 
 The two assets otherwise have the same schema constraints, including types, required properties, and `oneOf`. The strict variant does not narrow custom-field types for your installation or adapt schemas to a particular generator. You can apply an Overlay to either asset.
 
@@ -48,7 +48,7 @@ Use the standalone configuration above for these examples. The repository's buil
 
 The examples use OpenAPI 3.1 syntax and the schema structure of the standard series. Before applying an example, verify that each `target` selects the intended schemas in `openapi.base.yaml`.
 
-To find the custom-field response value schema, start at `$.components.schemas.custom_field_value.properties.value` and follow its `$ref` if present. In the examples, use the path to the schema that defines `oneOf` in place of `$.components.schemas.custom_field_response_value_type`. Keep the `.oneOf` suffix on targets that select the array.
+For the custom-field examples, start at `$.components.schemas.custom_field_value.properties.value` and follow its `$ref` if present. Use the path to the schema that defines `oneOf` in place of `$.components.schemas.custom_field_response_value_type`. Keep the `.oneOf` suffix on targets that select the array.
 
 Redocly skips actions with unmatched targets and continues the build. Save the Overlay as `custom.overlay.yaml`.
 
@@ -150,6 +150,24 @@ actions:
 ```
 
 The customized specification allows the alternative fields to be omitted. It retains the field types and still requires the membership request body, its `membership` wrapper, and `role_ids`. Use the base constraints when validating requests against Redmine's input requirements.
+
+## Generate a REST-only client
+
+Some generators create REST client methods from the `webhooks` section. For example, the OpenAPI Generator 7.28.0 `typescript-fetch` template generates a method for `/eventDelivery`. Redmine sends webhook deliveries to the destination URL configured by the webhook owner.
+
+Use this Overlay to remove the webhook operation from the specification you give to your client generator.
+
+```yaml
+overlay: 1.1.0
+info:
+  title: REST-only client generation
+  version: 1.0.0
+actions:
+  - target: $.webhooks
+    remove: true
+```
+
+Add `--remove-unused-components` to the `bundle` command below to remove components that the remaining operations no longer reference. Use the original specification when validating webhook deliveries.
 
 ## Build and verify
 

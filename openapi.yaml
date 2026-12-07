@@ -2,7 +2,7 @@ openapi: 3.1.2
 info:
   title: Redmine API
   description: |-
-    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API, covering JSON requests and responses, file uploads, attachment downloads, and thumbnails.
+    This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API and outbound webhooks. The REST API coverage includes JSON requests and responses, file uploads, attachment downloads, and thumbnails.
 
     Anonymous access depends on the Redmine instance's settings, project visibility, and permissions. This specification identifies operations that require authentication or administrator privileges.
 
@@ -91,6 +91,7 @@ tags:
       url: https://www.redmine.org/projects/redmine/wiki/Rest_Journals
   - name: Repositories
   - name: Watchers
+  - name: Webhooks
 externalDocs:
   description: Redmine API Official Developer Guide
   url: https://www.redmine.org/projects/redmine/wiki/Rest_api
@@ -5289,6 +5290,41 @@ paths:
           description: The attachment was not found.
         '412':
           $ref: '#/components/responses/PreconditionFailed'
+webhooks:
+  eventDelivery:
+    post:
+      tags:
+        - Webhooks
+      summary: Receive a Redmine webhook event
+      operationId: receiveRedmineWebhookEvent
+      description: |-
+        When webhooks are enabled, Redmine sends a POST request to the configured URL for each event that matches the webhook's event and project settings. The payload contains the resource data visible to the webhook owner.
+        If the webhook URL includes credentials, Redmine sends them using HTTP Basic authentication.
+      security: []
+      parameters:
+        - name: User-Agent
+          in: header
+          required: true
+          schema:
+            type: string
+            const: Redmine
+        - name: X-Redmine-Signature-256
+          in: header
+          description: When the webhook has a secret, Redmine sends the hexadecimal HMAC-SHA-256 of the raw request body, prefixed with `sha256=`. Use the webhook secret and the original body bytes to verify it.
+          schema:
+            type: string
+            pattern: ^sha256=[0-9a-f]{64}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/webhook_event'
+      responses:
+        2XX:
+          description: Redmine accepts any 2xx status as successful delivery.
+        default:
+          description: Redmine treats any other status as failed delivery.
 components:
   securitySchemes:
     Basic:
@@ -9242,3 +9278,184 @@ components:
         user_id:
           type: integer
           description: Alternative to `watcher.user_id` when `watcher` is omitted.
+    webhook_event_timestamp:
+      type: string
+      format: date-time
+      description: Event timestamp. When an issue update includes a journal, this is the journal's creation time.
+    webhook_issue_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - issue.created
+            - issue.deleted
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/issue_response'
+    webhook_journal:
+      type: object
+      required:
+        - id
+        - created_on
+        - notes
+        - user
+        - details
+      properties:
+        id:
+          type: integer
+        created_on:
+          type: string
+          format: date-time
+        notes:
+          type:
+            - string
+            - 'null'
+        user:
+          $ref: '#/components/schemas/id_name'
+        details:
+          type: array
+          items:
+            type: object
+            required:
+              - property
+              - prop_key
+              - old_value
+              - value
+            properties:
+              property:
+                type: string
+              prop_key:
+                type: string
+              old_value:
+                type:
+                  - string
+                  - 'null'
+              value:
+                type:
+                  - string
+                  - 'null'
+    webhook_issue_updated_data:
+      type: object
+      required:
+        - issue
+      properties:
+        issue:
+          $ref: '#/components/schemas/issue'
+        journal:
+          description: Redmine includes the update's journal when it is visible to the webhook owner.
+          $ref: '#/components/schemas/webhook_journal'
+    webhook_issue_updated_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - issue.updated
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/webhook_issue_updated_data'
+    webhook_news_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - news.created
+            - news.updated
+            - news.deleted
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/get_news_response'
+    webhook_time_entry_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - time_entry.created
+            - time_entry.updated
+            - time_entry.deleted
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/get_time_entry_response'
+    webhook_version_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - version.created
+            - version.updated
+            - version.deleted
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/get_version_response'
+    webhook_wiki_page_event:
+      type: object
+      required:
+        - type
+        - timestamp
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - wiki_page.created
+            - wiki_page.updated
+            - wiki_page.deleted
+        timestamp:
+          $ref: '#/components/schemas/webhook_event_timestamp'
+        data:
+          $ref: '#/components/schemas/get_wiki_page_response'
+    webhook_event:
+      oneOf:
+        - $ref: '#/components/schemas/webhook_issue_event'
+        - $ref: '#/components/schemas/webhook_issue_updated_event'
+        - $ref: '#/components/schemas/webhook_news_event'
+        - $ref: '#/components/schemas/webhook_time_entry_event'
+        - $ref: '#/components/schemas/webhook_version_event'
+        - $ref: '#/components/schemas/webhook_wiki_page_event'
+      discriminator:
+        propertyName: type
+        mapping:
+          issue.created: '#/components/schemas/webhook_issue_event'
+          issue.deleted: '#/components/schemas/webhook_issue_event'
+          issue.updated: '#/components/schemas/webhook_issue_updated_event'
+          news.created: '#/components/schemas/webhook_news_event'
+          news.updated: '#/components/schemas/webhook_news_event'
+          news.deleted: '#/components/schemas/webhook_news_event'
+          time_entry.created: '#/components/schemas/webhook_time_entry_event'
+          time_entry.updated: '#/components/schemas/webhook_time_entry_event'
+          time_entry.deleted: '#/components/schemas/webhook_time_entry_event'
+          version.created: '#/components/schemas/webhook_version_event'
+          version.updated: '#/components/schemas/webhook_version_event'
+          version.deleted: '#/components/schemas/webhook_version_event'
+          wiki_page.created: '#/components/schemas/webhook_wiki_page_event'
+          wiki_page.updated: '#/components/schemas/webhook_wiki_page_event'
+          wiki_page.deleted: '#/components/schemas/webhook_wiki_page_event'

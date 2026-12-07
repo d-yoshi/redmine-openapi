@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required:
+  - type
+  - timestamp
+  - data
+properties:
+  type:
+    type: string
+    enum:
+      - wiki_page.created
+      - wiki_page.updated
+      - wiki_page.deleted
+  timestamp:
+    $ref: ./webhook_event_timestamp.yaml
+  data:
+    $ref: ../response/get_wiki_page_response.yaml

@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required:
+  - type
+  - timestamp
+  - data
+properties:
+  type:
+    type: string
+    enum:
+      - time_entry.created
+      - time_entry.updated
+      - time_entry.deleted
+  timestamp:
+    $ref: ./webhook_event_timestamp.yaml
+  data:
+    $ref: ../response/get_time_entry_response.yaml

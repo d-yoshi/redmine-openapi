@@ -1,0 +1,25 @@
+oneOf:
+  - $ref: ./webhook_issue_event.yaml
+  - $ref: ./webhook_issue_updated_event.yaml
+  - $ref: ./webhook_news_event.yaml
+  - $ref: ./webhook_time_entry_event.yaml
+  - $ref: ./webhook_version_event.yaml
+  - $ref: ./webhook_wiki_page_event.yaml
+discriminator:
+  propertyName: type
+  mapping:
+    issue.created: ./webhook_issue_event.yaml
+    issue.deleted: ./webhook_issue_event.yaml
+    issue.updated: ./webhook_issue_updated_event.yaml
+    news.created: ./webhook_news_event.yaml
+    news.updated: ./webhook_news_event.yaml
+    news.deleted: ./webhook_news_event.yaml
+    time_entry.created: ./webhook_time_entry_event.yaml
+    time_entry.updated: ./webhook_time_entry_event.yaml
+    time_entry.deleted: ./webhook_time_entry_event.yaml
+    version.created: ./webhook_version_event.yaml
+    version.updated: ./webhook_version_event.yaml
+    version.deleted: ./webhook_version_event.yaml
+    wiki_page.created: ./webhook_wiki_page_event.yaml
+    wiki_page.updated: ./webhook_wiki_page_event.yaml
+    wiki_page.deleted: ./webhook_wiki_page_event.yaml

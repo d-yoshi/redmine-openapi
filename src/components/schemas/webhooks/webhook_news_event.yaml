@@ -1,0 +1,17 @@
+type: object
+additionalProperties: false
+required:
+  - type
+  - timestamp
+  - data
+properties:
+  type:
+    type: string
+    enum:
+      - news.created
+      - news.updated
+      - news.deleted
+  timestamp:
+    $ref: ./webhook_event_timestamp.yaml
+  data:
+    $ref: ../response/get_news_response.yaml

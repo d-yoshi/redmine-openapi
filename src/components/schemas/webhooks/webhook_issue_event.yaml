@@ -1,0 +1,16 @@
+type: object
+additionalProperties: false
+required:
+  - type
+  - timestamp
+  - data
+properties:
+  type:
+    type: string
+    enum:
+      - issue.created
+      - issue.deleted
+  timestamp:
+    $ref: ./webhook_event_timestamp.yaml
+  data:
+    $ref: ../response/issue_response.yaml

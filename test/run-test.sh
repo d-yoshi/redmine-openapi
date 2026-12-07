@@ -231,6 +231,10 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
   puts 'Setup completed!'
 RUBY
 
+echo "=== Checking webhook payloads ==="
+docker exec -i "$REDMINE_CONTAINER" rails runner - < "$REDMINE_DIR/webhook-payloads.rb" |
+  node "$SCRIPT_DIR/check-webhook-payloads.mjs" "$OPENAPI_PATH"
+
 # Callers that set COMPOSE_PROJECT_NAME may reuse a container from an interrupted run.
 echo "=== Setting up Git repository ==="
 docker exec -i "$REDMINE_CONTAINER" bash -seu -o pipefail <<'BASH'

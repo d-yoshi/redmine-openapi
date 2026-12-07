@@ -1,6 +1,6 @@
 # Test Guide
 
-The tests assess whether this OpenAPI specification accurately describes Redmine's released API behavior and responses. Use Redmine's source tag matching the branch's image pin and actual responses to investigate discrepancies, then correct missing fields, inaccurate descriptions, or excessive constraints in `src/`.
+The tests assess whether this OpenAPI specification accurately describes the REST API and outbound webhooks in a Redmine release. To investigate a discrepancy, inspect Redmine's source for the branch's pinned version and compare the observed response or webhook payload with the definition in `src/`.
 
 See [Contributing](../CONTRIBUTING.md) for installation and editing, the [maintenance policy](../docs/maintenance-policy.md) for evidence requirements, and the [release guide](../docs/releasing.md) for changing targets and publishing. Run commands from the repository root.
 
@@ -85,6 +85,7 @@ For API test or schema changes, run `./test/run-test.sh`, which includes static 
 | Static checks | [check.sh](check.sh) | YAML formatting, ShellCheck, tool regression tests, summary/detail synchronization, presence of the Redmine image pin, strict bundle and lint, generated TypeScript, and test type checking |
 | API routes | [check-api-routes.mjs](check-api-routes.mjs) | Whether the spec declares every reviewed operation and each declared method and path matches a registered Rails route |
 | Actual responses | [src/helpers.ts](src/helpers.ts), [src/response-validator.ts](src/response-validator.ts) | Declared status and Content-Type, JSON bodies matching the strict schemas under Draft 2020-12, and empty bodies where the specification allows them |
+| Webhook payloads | [check-webhook-payloads.mjs](check-webhook-payloads.mjs), [redmine/webhook-payloads.rb](redmine/webhook-payloads.rb) | Request bodies rendered by Redmine for every built-in event, including issue updates with and without a journal |
 | API coverage | [check-api-coverage.mjs](check-api-coverage.mjs) | Whether declared operations, responses, and query parameter names were observed in actual requests |
 
 `check.sh` skips ShellCheck locally when it is not installed and fails in CI if it is missing. CI's `Check workflows` job uses actionlint for workflow syntax, expressions, and shell sections. Its `Validate specification and API` job runs `check.sh` once through `run-test.sh`, before starting Redmine.

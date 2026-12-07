@@ -1,0 +1,33 @@
+post:
+  tags:
+    - Webhooks
+  summary: Receive a Redmine webhook event
+  operationId: receiveRedmineWebhookEvent
+  description: |-
+    When webhooks are enabled, Redmine sends a POST request to the configured URL for each event that matches the webhook's event and project settings. The payload contains the resource data visible to the webhook owner.
+    If the webhook URL includes credentials, Redmine sends them using HTTP Basic authentication.
+  security: []
+  parameters:
+    - name: User-Agent
+      in: header
+      required: true
+      schema:
+        type: string
+        const: Redmine
+    - name: X-Redmine-Signature-256
+      in: header
+      description: When the webhook has a secret, Redmine sends the hexadecimal HMAC-SHA-256 of the raw request body, prefixed with `sha256=`. Use the webhook secret and the original body bytes to verify it.
+      schema:
+        type: string
+        pattern: "^sha256=[0-9a-f]{64}$"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/webhooks/webhook_event.yaml
+  responses:
+    "2XX":
+      description: Redmine accepts any 2xx status as successful delivery.
+    default:
+      description: Redmine treats any other status as failed delivery.

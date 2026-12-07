@@ -19,7 +19,7 @@ Include information that users need to construct API requests or interpret respo
 
 Describe the stock Redmine API for the target version. Users can represent installation-specific types and plugin changes in a separate specification using the [customization guide](customization.md).
 
-The specification covers JSON requests and responses, file uploads, attachment downloads, and thumbnails. XML and JSONP responses are outside its scope. When JSONP support is enabled in Redmine, clients can request JSONP responses using the `callback` or `jsonp` query parameter. The API overview (`info.description`) mentions these parameters; individual operations do not declare them.
+The specification covers JSON requests and responses, file uploads, attachment downloads, thumbnails, and outbound webhook deliveries in versions that support them. XML and JSONP responses are outside its scope. When JSONP support is enabled in Redmine, clients can request JSONP responses using the `callback` or `jsonp` query parameter. The API overview (`info.description`) mentions these parameters; individual operations do not declare them.
 
 The repository-management web services under `/sys/` and the incoming-mail web service at `POST /mail_handler` are also outside this scope. They provision repositories or process incoming email, and authenticate using separately configured service keys.
 

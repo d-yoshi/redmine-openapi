@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+required:
+  - type
+  - timestamp
+  - data
+properties:
+  type:
+    type: string
+    enum:
+      - issue.updated
+  timestamp:
+    $ref: ./webhook_event_timestamp.yaml
+  data:
+    $ref: ./webhook_issue_updated_data.yaml
