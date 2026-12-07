@@ -26,8 +26,12 @@ for (const file of fs.readdirSync(schemaDir).filter((f) => f.endsWith(".summary.
     delete comparable.description;
     delete comparableDetail.description;
     // News list responses retain null summaries; detail responses omit blank summaries.
-    if (detailFile === "news.yaml" && key === "summary" && comparable.nullable === true) {
-      delete comparable.nullable;
+    if (detailFile === "news.yaml" && key === "summary") {
+      if (comparable.nullable === true) delete comparable.nullable;
+      if (Array.isArray(comparable.type) && comparable.type.includes("null")) {
+        const types = comparable.type.filter((type) => type !== "null");
+        comparable.type = types.length === 1 ? types[0] : types;
+      }
     }
     if (detailDef === undefined) {
       console.error(`${detailFile}: missing field "${key}" defined in ${file}`);

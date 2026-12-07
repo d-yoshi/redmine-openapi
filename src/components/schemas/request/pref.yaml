@@ -22,10 +22,12 @@ properties:
   notify_about_high_priority_issues:
     type: boolean
   textarea_font:
+    description: Set to `null` to use the default textarea font.
     type: string
     enum:
       - monospace
       - proportional
+      - null
     nullable: true
   recently_used_projects:
     type: integer

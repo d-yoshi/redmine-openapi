@@ -75,7 +75,7 @@ describe("My Account", () => {
           warn_on_leaving_unsaved: "1",
           no_self_notified: true,
           notify_about_high_priority_issues: false,
-          textarea_font: "monospace",
+          textarea_font: null,
           recently_used_projects: 3,
           history_default_tab: "notes",
           toolbar_language_options: "",

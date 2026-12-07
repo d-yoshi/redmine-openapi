@@ -81,6 +81,7 @@ test("release validation packages the tested source, strict schema and site with
   for (const { args } of comparisons) {
     assert(args.includes(oasdiffImage));
     assert(args.includes(`${severityLevels}:/severity.txt:ro`));
+    assert(args.includes("--auto-upgrade"));
     assert(args.includes("--severity-levels"));
     assert.equal(args[args.indexOf("--severity-levels") + 1], "/severity.txt");
   }

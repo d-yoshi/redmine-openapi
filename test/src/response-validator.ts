@@ -15,25 +15,10 @@ const Validator: new (args: ValidatorArgs) => {
   validateResponse(status: number, body: unknown): unknown;
 } = require("openapi-response-validator").default;
 
-function resolveSchema(
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject | undefined,
-  schemas: OpenAPIV3.ComponentsObject["schemas"],
-): OpenAPIV3.SchemaObject | undefined {
-  if (!schema || !("$ref" in schema)) return schema;
-
-  const seen = new Set<string>();
-  while (schema && "$ref" in schema) {
-    const name: string = schema.$ref.replace(/^#\/components\/schemas\//, "");
-    if (name === schema.$ref || seen.has(name)) return undefined;
-    seen.add(name);
-    schema = schemas?.[name];
-  }
-  return schema;
-}
-
 export const createResponseValidator = (
   responses: OpenAPIV3.ResponsesObject,
-  components?: OpenAPIV3.ComponentsObject
+  components?: OpenAPIV3.ComponentsObject,
+  emptyBodyStatuses: readonly number[] = []
 ) => {
   const resolved = Object.fromEntries(
     Object.entries(responses).map(([status, response]) => {
@@ -47,8 +32,8 @@ export const createResponseValidator = (
       return [status, definition];
     })
   );
-  // The library selects the first media type. Binary representations are checked
-  // separately below, so compile the JSON representation when one is declared.
+  // The library selects the first media type. Give it the JSON representation
+  // when one is declared so it validates the schema used below.
   const jsonResponses = Object.fromEntries(
     Object.entries(resolved).map(([status, response]) => [
       status,
@@ -81,27 +66,33 @@ export const createResponseValidator = (
       .split(";")[0]
       .trim()
       .toLowerCase();
-    const media = Object.entries(definition.content).find(
-      ([declared]) =>
-        actualType.split("/").length === 2 &&
+    const types = Object.keys(definition.content);
+    const actualParts = actualType.split("/");
+    const media = types.find((declared) => declared.toLowerCase() === actualType) ?? types.find(
+      (declared) =>
+        actualParts.length === 2 &&
         declared
           .toLowerCase()
           .split("/")
-          .every((part, index) => part === "*" || part === actualType.split("/")[index])
+          .every((part, index) => part === "*" || part === actualParts[index])
     );
-    const schema = media?.[1].schema;
-    if (schema && "format" in schema && schema.format === "binary") return;
+    if (media && media.toLowerCase() !== "application/json") return;
+
     const text = await response.clone().text();
-    const json = definition.content["application/json"];
-    const emptyJson =
-      actualType === "" &&
+    if (
       text === "" &&
-      resolveSchema(json?.schema, components?.schemas)?.nullable === true;
+      (media || actualType === "") &&
+      emptyBodyStatuses.includes(response.status)
+    ) {
+      return;
+    }
+
     assert(
-      media || emptyJson,
-      `Content-Type '${actualType}' is not declared (${Object.keys(definition.content).join(", ")})`
+      media,
+      `Content-Type '${actualType}' is not declared (${types.join(", ")})`
     );
-    const data: unknown = text === "" ? null : JSON.parse(text);
+    assert.notEqual(text, "", "Expected a JSON response body");
+    const data: unknown = JSON.parse(text);
     const error = validator.validateResponse(response.status, data);
     assert(!error, JSON.stringify([error, data], null, 2));
   };

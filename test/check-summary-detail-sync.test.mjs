@@ -30,6 +30,18 @@ test("permits response-specific descriptions and only the documented news-summar
     0
   );
   assert.equal(
+    check("news", { summary: { type: ["string", "null"] } }, { summary: { type: "string" } }),
+    0
+  );
+  assert.equal(
+    check("news", { summary: { type: ["string", "number", "null"] } }, { summary: { type: "string" } }),
+    1
+  );
+  assert.equal(
+    check("other", { summary: { type: ["string", "null"] } }, { summary: { type: "string" } }),
+    1
+  );
+  assert.equal(
     check(
       "news",
       { summary: { type: "string", nullable: true } },

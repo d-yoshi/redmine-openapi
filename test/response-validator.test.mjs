@@ -24,6 +24,7 @@ test("validates calendar dates and timezone-qualified timestamps, including null
   const check = (value) => validate(Response.json(value));
   await check({ date: "2024-02-29", timestamp: "2024-02-29T12:34:56+09:00" });
   await check({ date: null, timestamp: null });
+  await assert.rejects(check({ date: null }));
   for (const value of [
     { date: "2023-02-29", timestamp: null },
     { date: "2024-13-01", timestamp: null },
@@ -33,28 +34,28 @@ test("validates calendar dates and timezone-qualified timestamps, including null
     await assert.rejects(check(value));
 });
 
-test("checks JSON when HTML is listed first and permits a declared empty JSON response", async () => {
+test("checks JSON when HTML is listed first and permits an explicitly empty HTTP response", async () => {
   const validate = createResponseValidator({
     404: {
       description: "",
       content: {
-        "text/html": { schema: { type: "string", format: "binary" } },
+        "text/html": {},
         "application/json": {
           schema: {
             type: "object",
-            nullable: true,
             additionalProperties: false,
             properties: { status: { type: "integer" } },
           },
         },
       },
     },
-  });
+  }, undefined, [404]);
   await validate(new Response(null, { status: 404 }));
   await validate(Response.json({ status: 404 }, { status: 404 }));
   await validate(
     new Response("<html>Error</html>", { status: 404, headers: { "Content-Type": "text/html" } })
   );
+  await assert.rejects(validate(Response.json(null, { status: 404 })));
   await assert.rejects(validate(Response.json({ status: "404" }, { status: 404 })));
   await assert.rejects(
     validate(new Response("invalid", { status: 404, headers: { "Content-Type": "text/plain" } }))
@@ -64,8 +65,8 @@ test("checks JSON when HTML is listed first and permits a declared empty JSON re
   );
 });
 
-test("uses the referenced schema to check JSON responses without a body", async () => {
-  const validate = (nullable) => createResponseValidator({
+test("accepts JSON null through a schema reference and requires a JSON body", async () => {
+  const validate = createResponseValidator({
     404: {
       description: "Not found",
       content: {
@@ -73,10 +74,34 @@ test("uses the referenced schema to check JSON responses without a body", async 
       },
     },
   }, {
-    schemas: { NotFound: { type: "object", nullable } },
+    schemas: { NotFound: { type: "object", nullable: true } },
   });
 
-  const response = new Response(null, { status: 404 });
-  await validate(true)(response);
-  await assert.rejects(() => validate(false)(response), /Content-Type '' is not declared/);
+  await validate(Response.json(null, { status: 404 }));
+  await assert.rejects(
+    validate(new Response(null, { status: 404 })),
+    /Content-Type '' is not declared/
+  );
+  await assert.rejects(
+    validate(new Response(null, { status: 404, headers: { "Content-Type": "application/json" } })),
+    /Expected a JSON response body/
+  );
+});
+
+test("uses a specific JSON definition when present and treats wildcard downloads as files", async () => {
+  const json = createResponseValidator({
+    200: {
+      description: "",
+      content: { "*/*": {}, "application/json": { schema: { type: "integer" } } },
+    },
+  });
+  await json(Response.json(1));
+  await assert.rejects(json(Response.json("not an integer")));
+
+  const download = createResponseValidator({
+    200: { description: "", content: { "*/*": {} } },
+  });
+  await download(new Response("file bytes", {
+    headers: { "Content-Type": "application/json" },
+  }));
 });

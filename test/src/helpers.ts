@@ -46,6 +46,11 @@ const basicAuth = Buffer.from(
 
 // Each process loads one spec; its clients can share compiled validators.
 const responseValidators = new Map<string, ReturnType<typeof createResponseValidator>>();
+const emptyBodyStatuses = new Map<string, readonly number[]>([
+  ["get /time_entries.json", [404]],
+  ["get /projects/{project_id}/time_entries.json", [404]],
+  ["get /attachments/thumbnail/{attachment_id}", [403, 404]],
+]);
 
 export const createTestClient = (switchUser?: string, options: { anonymous?: boolean } = {}) => {
   const client = createClient<paths>({
@@ -93,7 +98,9 @@ export const createTestClient = (switchUser?: string, options: { anonymous?: boo
       const validatorKey = `${method} ${schemaPath}`;
       let validator = responseValidators.get(validatorKey);
       if (!validator) {
-        validator = createResponseValidator(responses, openapi.components);
+        validator = createResponseValidator(
+          responses, openapi.components, emptyBodyStatuses.get(validatorKey)
+        );
         responseValidators.set(validatorKey, validator);
       }
 

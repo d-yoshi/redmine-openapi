@@ -73,7 +73,7 @@ export function buildRelease({ sourceDir, outputDir, tag, sourceSha, toolingSha,
       "-v", `${output}:/current:ro`,
       "-v", `${severityLevels}:/severity.txt:ro`,
       oasdiffImage,
-      kind, "--severity-levels", "/severity.txt", "/previous/openapi.yaml", "/current/openapi.yaml",
+      kind, "--auto-upgrade", "--severity-levels", "/severity.txt", "/previous/openapi.yaml", "/current/openapi.yaml",
       ...(kind === "breaking" ? ["--fail-on", "ERR"] : []),
     ], { stdio: "pipe", encoding: "utf8" });
     try { diff("breaking"); } catch (error) {
