@@ -26,5 +26,4 @@ properties:
       - copied_to
       - copied_from
   delay:
-    type: integer
-    nullable: true
+    type: [integer, "null"]

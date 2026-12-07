@@ -2,8 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createResponseValidator } from "./src/response-validator.ts";
 
-test("validates calendar dates and timezone-qualified timestamps, including nullable values", async () => {
+const createValidator = (responses, components, emptyStatuses = []) => {
+  const path = "/items/{id}";
   const validate = createResponseValidator({
+    paths: { [path]: { get: { responses } } },
+    components,
+  });
+  return (response) => validate(response, path, "get", emptyStatuses.includes(response.status));
+};
+
+test("validates calendar dates and timezone-qualified timestamps, including nullable values", async () => {
+  const validate = createValidator({
     200: {
       description: "",
       content: {
@@ -13,8 +22,8 @@ test("validates calendar dates and timezone-qualified timestamps, including null
             additionalProperties: false,
             required: ["date", "timestamp"],
             properties: {
-              date: { type: "string", format: "date", nullable: true },
-              timestamp: { type: "string", format: "date-time", nullable: true },
+              date: { type: ["string", "null"], format: "date" },
+              timestamp: { type: ["string", "null"], format: "date-time" },
             },
           },
         },
@@ -35,7 +44,7 @@ test("validates calendar dates and timezone-qualified timestamps, including null
 });
 
 test("checks JSON when HTML is listed first and permits an explicitly empty HTTP response", async () => {
-  const validate = createResponseValidator({
+  const validate = createValidator({
     404: {
       description: "",
       content: {
@@ -65,16 +74,19 @@ test("checks JSON when HTML is listed first and permits an explicitly empty HTTP
   );
 });
 
-test("accepts JSON null through a schema reference and requires a JSON body", async () => {
-  const validate = createResponseValidator({
-    404: {
-      description: "Not found",
-      content: {
-        "application/json": { schema: { $ref: "#/components/schemas/NotFound" } },
+test("accepts JSON null through response and schema references and requires a JSON body", async () => {
+  const validate = createValidator({
+    404: { $ref: "#/components/responses/NotFound" },
+  }, {
+    responses: {
+      NotFound: {
+        description: "Not found",
+        content: {
+          "application/json": { schema: { $ref: "#/components/schemas/NotFound" } },
+        },
       },
     },
-  }, {
-    schemas: { NotFound: { type: "object", nullable: true } },
+    schemas: { NotFound: { type: ["object", "null"] } },
   });
 
   await validate(Response.json(null, { status: 404 }));
@@ -89,7 +101,7 @@ test("accepts JSON null through a schema reference and requires a JSON body", as
 });
 
 test("uses a specific JSON definition when present and treats wildcard downloads as files", async () => {
-  const json = createResponseValidator({
+  const json = createValidator({
     200: {
       description: "",
       content: { "*/*": {}, "application/json": { schema: { type: "integer" } } },
@@ -98,10 +110,30 @@ test("uses a specific JSON definition when present and treats wildcard downloads
   await json(Response.json(1));
   await assert.rejects(json(Response.json("not an integer")));
 
-  const download = createResponseValidator({
+  const download = createValidator({
     200: { description: "", content: { "*/*": {} } },
   });
   await download(new Response("file bytes", {
     headers: { "Content-Type": "application/json" },
   }));
+});
+
+test("enforces Draft 2020-12 prefixItems", async () => {
+  const validate = createValidator({
+    200: {
+      description: "",
+      content: {
+        "application/json": {
+          schema: {
+            type: "array",
+            minItems: 2,
+            prefixItems: [{ type: "string" }, { type: "integer" }],
+            items: false,
+          },
+        },
+      },
+    },
+  });
+  await validate(Response.json(["id", 7]));
+  await assert.rejects(validate(Response.json([7, "id"])), /prefixItems/);
 });

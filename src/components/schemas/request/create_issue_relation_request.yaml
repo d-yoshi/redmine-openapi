@@ -37,5 +37,4 @@ properties:
         default: relates
       delay:
         description: Number of days of delay for `precedes`/`follows` relations. Ignored for other relation types.
-        type: integer
-        nullable: true
+        type: [integer, "null"]

@@ -1,6 +1,5 @@
 oneOf:
-  - type: string
-    nullable: true
+  - type: [string, "null"]
   - type: array
     items:
       type: string

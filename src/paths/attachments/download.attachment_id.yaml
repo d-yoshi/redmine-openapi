@@ -17,9 +17,7 @@ get:
       description: ""
       content:
         "*/*":
-          schema:
-            type: string
-            format: binary
+          schema: {}
       headers:
         ETag:
           description: Use this value with `If-None-Match` to make a conditional request.

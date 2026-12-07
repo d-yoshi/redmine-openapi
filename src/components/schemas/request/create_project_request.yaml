@@ -15,32 +15,26 @@ properties:
         type: string
         description: Project identifier. If sequential project identifiers are enabled, Redmine generates an identifier when this field is omitted; otherwise this field is required.
       description:
-        type: string
-        nullable: true
+        type: [string, "null"]
       homepage:
-        type: string
-        nullable: true
+        type: [string, "null"]
       is_public:
         type: boolean
         description: Non-administrators can set this field only when the default role for new projects grants the Set project public or private permission.
       parent_id:
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       inherit_members:
         description: Inherit members from the parent project. Applies only to subprojects (`parent_id` is set). Non-administrators can set this field only when the default role for new projects grants the Manage members permission.
         type: boolean
       default_assigned_to_id:
         description: Default assignee for new issues in this project. Set to null to clear.
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       default_version_id:
         description: Default target version for new issues in this project. Set to null to clear.
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       default_issue_query_id:
         description: Default saved query for the project's issue list page. Set to null to clear.
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       tracker_ids:
         description: IDs of trackers available in this project.
         type: array

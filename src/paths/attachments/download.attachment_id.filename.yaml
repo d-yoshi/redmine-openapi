@@ -17,9 +17,7 @@ get:
       description: ""
       content:
         "*/*":
-          schema:
-            type: string
-            format: binary
+          schema: {}
       headers:
         ETag:
           description: Use this value with `If-None-Match` to make a conditional request.
@@ -31,7 +29,6 @@ get:
         text/html:
           schema:
             type: string
-            format: binary
     "304":
       description: The ETag matches; no response body is sent.
     "302":
@@ -47,4 +44,3 @@ get:
         text/html:
           schema:
             type: string
-            format: binary

@@ -30,8 +30,7 @@ properties:
   hours:
     type: number
   comments:
-    type: string
-    nullable: true
+    type: [string, "null"]
   spent_on:
     type: string
     format: date

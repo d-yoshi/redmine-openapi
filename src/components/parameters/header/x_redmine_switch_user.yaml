@@ -2,4 +2,5 @@ name: X-Redmine-Switch-User
 in: header
 schema:
   type: string
-  example: jsmith
+  examples:
+    - jsmith

@@ -18,8 +18,7 @@ properties:
   title:
     type: string
   summary:
-    type: string
-    nullable: true
+    type: [string, "null"]
   description:
     type: string
   created_on:

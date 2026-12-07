@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { load } from "js-yaml";
-import type { OpenAPIV3 } from "openapi-types";
+import type { OpenAPIV3_1 } from "openapi-types";
 import createClient, { createQuerySerializer } from "openapi-fetch";
 import { createResponseValidator } from "./response-validator.js";
 
@@ -38,14 +38,13 @@ if (
 // js-yaml returns unknown; check.sh has linted this generated OpenAPI document.
 const openapi = load(
   fs.readFileSync(OPENAPI_PATH, "utf8")
-) as OpenAPIV3.Document;
+) as OpenAPIV3_1.Document;
+const validateResponse = createResponseValidator(openapi);
 
 const basicAuth = Buffer.from(
   `${REDMINE_ADMIN_LOGIN}:${REDMINE_ADMIN_PASSWORD}`
 ).toString("base64");
 
-// Each process loads one spec; its clients can share compiled validators.
-const responseValidators = new Map<string, ReturnType<typeof createResponseValidator>>();
 const emptyBodyStatuses = new Map<string, readonly number[]>([
   ["get /time_entries.json", [404]],
   ["get /projects/{project_id}/time_entries.json", [404]],
@@ -69,7 +68,7 @@ export const createTestClient = (switchUser?: string, options: { anonymous?: boo
       return request;
     },
     async onResponse({ schemaPath, request, response }) {
-      const method = request.method.toLowerCase();
+      const method = request.method.toLowerCase() as OpenAPIV3_1.HttpMethods;
       const status = response.status;
 
       if (OBSERVED_LOG) {
@@ -79,32 +78,11 @@ export const createTestClient = (switchUser?: string, options: { anonymous?: boo
         );
       }
 
-      // Only HTTP method keys are read here; other path-item keys are metadata.
-      const pathItem = openapi.paths[schemaPath] as
-        | Record<string, OpenAPIV3.OperationObject | undefined>
-        | undefined;
-      const responses = pathItem?.[method]?.responses;
-      if (!responses) {
-        throw new Error(`No OpenAPI spec found for ${method.toUpperCase()} ${schemaPath}`);
-      }
-
-      const responseSchema = responses[status] ?? responses[String(status)];
-      if (!responseSchema) {
-        throw new Error(
-          `No response schema defined for ${method.toUpperCase()} ${schemaPath} status ${status}`
-        );
-      }
-
-      const validatorKey = `${method} ${schemaPath}`;
-      let validator = responseValidators.get(validatorKey);
-      if (!validator) {
-        validator = createResponseValidator(
-          responses, openapi.components, emptyBodyStatuses.get(validatorKey)
-        );
-        responseValidators.set(validatorKey, validator);
-      }
-
-      await assert.doesNotReject(validator(response), `${request.method} ${schemaPath} ${status}`);
+      const allowEmptyBody = emptyBodyStatuses.get(`${method} ${schemaPath}`)?.includes(status);
+      await assert.doesNotReject(
+        validateResponse(response, schemaPath, method, allowEmptyBody),
+        `${request.method} ${schemaPath} ${status}`
+      );
 
       return response;
     },

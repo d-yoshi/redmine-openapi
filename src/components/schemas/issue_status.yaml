@@ -13,5 +13,4 @@ properties:
   is_closed:
     type: boolean
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]

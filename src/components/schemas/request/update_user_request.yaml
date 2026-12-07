@@ -23,8 +23,7 @@ properties:
         type: string
       auth_source_id:
         description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       mail_notification:
         description: |-
           Email notification preference.

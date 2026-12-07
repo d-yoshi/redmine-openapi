@@ -19,8 +19,7 @@ properties:
   name:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   status:
     type: string
     enum:
@@ -28,9 +27,8 @@ properties:
       - locked
       - closed
   due_date:
-    type: string
+    type: [string, "null"]
     format: date
-    nullable: true
   sharing:
     type: string
     enum:
@@ -40,8 +38,7 @@ properties:
       - tree
       - system
   wiki_page_title:
-    type: string
-    nullable: true
+    type: [string, "null"]
   custom_fields:
     type: array
     items:

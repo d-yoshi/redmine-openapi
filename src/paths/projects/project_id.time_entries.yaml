@@ -196,7 +196,8 @@ get:
         Examples: `spent_on:desc`, `hours:desc,spent_on`
       schema:
         type: string
-        example: "spent_on:desc"
+        examples:
+          - "spent_on:desc"
     - $ref: ../../components/parameters/query/page.yaml
     - $ref: ../../components/parameters/query/query_id.yaml
     - $ref: ../../components/parameters/query/filter_fields.yaml

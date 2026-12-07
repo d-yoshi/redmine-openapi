@@ -54,8 +54,7 @@ describe("Attachments", () => {
         params: {
           query: { filename: image.filename },
         },
-        // The generated body type is string; fetch accepts a Buffer at runtime.
-        body: image.bytes as unknown as string,
+        body: image.bytes,
         bodySerializer: (body) => body,
         headers: { "Content-Type": "application/octet-stream" },
       });

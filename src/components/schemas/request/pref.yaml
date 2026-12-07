@@ -4,8 +4,7 @@ properties:
   hide_mail:
     type: boolean
   time_zone:
-    type: string
-    nullable: true
+    type: [string, "null"]
   comments_sorting:
     type: string
     enum:
@@ -23,12 +22,11 @@ properties:
     type: boolean
   textarea_font:
     description: Set to `null` to use the default textarea font.
-    type: string
+    type: [string, "null"]
     enum:
       - monospace
       - proportional
       - null
-    nullable: true
   recently_used_projects:
     type: integer
   history_default_tab:
@@ -43,11 +41,9 @@ properties:
   toolbar_language_options:
     type: string
   default_issue_query:
-    type: integer
-    nullable: true
+    type: [integer, "null"]
   default_project_query:
-    type: integer
-    nullable: true
+    type: [integer, "null"]
   auto_watch_on:
     type: array
     items:

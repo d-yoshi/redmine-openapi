@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.2
 info:
   title: Redmine API
   description: |-
@@ -114,7 +114,8 @@ paths:
           description: 'Sort order: up to three comma-separated criteria of `field`, `field:asc` or `field:desc`. The default direction is ascending. Examples: `id:desc`, `status:desc,id`.'
           schema:
             type: string
-            example: id:desc
+            examples:
+              - id:desc
         - name: include
           in: query
           description: |-
@@ -773,7 +774,8 @@ paths:
           description: 'Sort order: up to three comma-separated criteria of `field`, `field:asc` or `field:desc`. The default direction is ascending. Examples: `id:desc`, `status:desc,id`.'
           schema:
             type: string
-            example: id:desc
+            examples:
+              - id:desc
         - name: include
           in: query
           description: |-
@@ -2526,7 +2528,8 @@ paths:
             Examples: `spent_on:desc`, `hours:desc,spent_on`
           schema:
             type: string
-            example: spent_on:desc
+            examples:
+              - spent_on:desc
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/query_id'
         - $ref: '#/components/parameters/filter_fields'
@@ -2882,7 +2885,8 @@ paths:
             Examples: `spent_on:desc`, `hours:desc,spent_on`
           schema:
             type: string
-            example: spent_on:desc
+            examples:
+              - spent_on:desc
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/query_id'
         - $ref: '#/components/parameters/filter_fields'
@@ -3804,9 +3808,7 @@ paths:
           description: ''
           content:
             '*/*':
-              schema:
-                type: string
-                format: binary
+              schema: {}
           headers:
             ETag:
               description: Use this value with `If-None-Match` to make a conditional request.
@@ -3829,14 +3831,12 @@ paths:
             text/html:
               schema:
                 type: string
-                format: binary
         '404':
           description: Returned as an HTML error page regardless of the Accept header — the route pins the request format to html.
           content:
             text/html:
               schema:
                 type: string
-                format: binary
         '412':
           $ref: '#/components/responses/PreconditionFailed'
   /attachments/thumbnail/{attachment_id}:
@@ -3868,9 +3868,7 @@ paths:
             The response uses `image/png` for non-image media types.
           content:
             image/*:
-              schema:
-                type: string
-                format: binary
+              schema: {}
           headers:
             ETag:
               description: Use this value with `If-None-Match` to make a conditional request.
@@ -3896,7 +3894,6 @@ paths:
             text/html:
               schema:
                 type: string
-                format: binary
         '404':
           description: 'If the attachment does not exist, the error format depends on `Accept`: an empty body for JSON or an HTML error page for HTML. If the attachment exists but cannot be thumbnailed, the body is empty.'
           content:
@@ -3906,7 +3903,6 @@ paths:
             text/html:
               schema:
                 type: string
-                format: binary
         '412':
           $ref: '#/components/responses/PreconditionFailed'
   /issue_statuses.json:
@@ -5029,8 +5025,7 @@ paths:
         content:
           application/octet-stream:
             schema:
-              type: string
-              format: binary
+              contentMediaType: application/octet-stream
       responses:
         '201':
           description: ''
@@ -5282,9 +5277,7 @@ paths:
           description: ''
           content:
             '*/*':
-              schema:
-                type: string
-                format: binary
+              schema: {}
           headers:
             ETag:
               description: Use this value with `If-None-Match` to make a conditional request.
@@ -5476,7 +5469,8 @@ components:
       in: header
       schema:
         type: string
-        example: jsmith
+        examples:
+          - jsmith
     x_redmine_nometa:
       name: X-Redmine-Nometa
       in: header
@@ -5762,8 +5756,9 @@ components:
           type: boolean
     custom_field_response_value_type:
       oneOf:
-        - type: string
-          nullable: true
+        - type:
+            - string
+            - 'null'
         - type: array
           items:
             type: string
@@ -5801,11 +5796,13 @@ components:
         filesize:
           type: integer
         content_type:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         content_url:
           type: string
         thumbnail_url:
@@ -5843,8 +5840,9 @@ components:
             - copied_to
             - copied_from
         delay:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
     issue.summary:
       type: object
       required:
@@ -5894,16 +5892,19 @@ components:
         subject:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         start_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         due_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         done_ratio:
           type: integer
           minimum: 0
@@ -5911,11 +5912,13 @@ components:
         is_private:
           type: boolean
         estimated_hours:
-          type: number
-          nullable: true
+          type:
+            - number
+            - 'null'
         total_estimated_hours:
-          type: number
-          nullable: true
+          type:
+            - number
+            - 'null'
         spent_hours:
           type: number
           description: Returned when the current user can view spent time in the project.
@@ -5934,9 +5937,10 @@ components:
           type: string
           format: date-time
         closed_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         attachments:
           type: array
           items:
@@ -5972,8 +5976,9 @@ components:
             type: string
     custom_field_request_value_type:
       oneOf:
-        - type: string
-          nullable: true
+        - type:
+            - string
+            - 'null'
         - type: array
           items:
             type: string
@@ -6041,41 +6046,48 @@ components:
               type: string
               description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             start_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             due_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             done_ratio:
               type: integer
               minimum: 0
               maximum: 100
             category_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             fixed_version_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             assigned_to_id:
               description: |-
                 Assignee ID. Use `me` to assign the issue to the current user.
                 If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
                 When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
               oneOf:
-                - type: integer
-                  nullable: true
+                - type:
+                    - integer
+                    - 'null'
                 - type: string
                   enum:
                     - me
             parent_issue_id:
               description: Parent issue ID. Requires the Manage subtasks permission.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             custom_fields:
               $ref: '#/components/schemas/custom_fields'
             custom_field_values:
@@ -6091,8 +6103,9 @@ components:
             estimated_hours:
               description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
               oneOf:
-                - type: number
-                  nullable: true
+                - type:
+                    - number
+                    - 'null'
                 - type: string
             uploads:
               $ref: '#/components/schemas/uploads'
@@ -6162,16 +6175,19 @@ components:
         subject:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         start_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         due_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         done_ratio:
           type: integer
           minimum: 0
@@ -6179,11 +6195,13 @@ components:
         is_private:
           type: boolean
         estimated_hours:
-          type: number
-          nullable: true
+          type:
+            - number
+            - 'null'
         total_estimated_hours:
-          type: number
-          nullable: true
+          type:
+            - number
+            - 'null'
         spent_hours:
           type: number
           description: Returned when the current user can view spent time in the project.
@@ -6202,9 +6220,10 @@ components:
           type: string
           format: date-time
         closed_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         changesets:
           description: Ordered by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
@@ -6261,8 +6280,9 @@ components:
               user:
                 $ref: '#/components/schemas/id_name'
               notes:
-                type: string
-                nullable: true
+                type:
+                  - string
+                  - 'null'
               created_on:
                 type: string
                 format: date-time
@@ -6281,11 +6301,11 @@ components:
                   On the parent issue, a subtask change has `property` set to `attr` and `name` set to `child_id`.
                   The subtask ID appears as a string in `new_value` for additions and in `old_value` for removals.
                 type: array
-                example:
-                  - property: attr
-                    name: child_id
-                    old_value: null
-                    new_value: '123'
+                examples:
+                  - - property: attr
+                      name: child_id
+                      old_value: null
+                      new_value: '123'
                 items:
                   type: object
                   required:
@@ -6299,11 +6319,13 @@ components:
                     name:
                       type: string
                     old_value:
-                      type: string
-                      nullable: true
+                      type:
+                        - string
+                        - 'null'
                     new_value:
-                      type: string
-                      nullable: true
+                      type:
+                        - string
+                        - 'null'
         watchers:
           type: array
           items:
@@ -6342,39 +6364,46 @@ components:
             subject:
               type: string
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             start_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             due_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             done_ratio:
               type: integer
               minimum: 0
               maximum: 100
             category_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             fixed_version_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             assigned_to_id:
               description: Assignee ID. Use `me` to assign the issue to the current user. Send `null` or an empty string to clear the assignee.
               oneOf:
-                - type: integer
-                  nullable: true
+                - type:
+                    - integer
+                    - 'null'
                 - type: string
                   enum:
                     - me
                     - ''
             parent_issue_id:
               description: Parent issue ID. Requires the Manage subtasks permission.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             custom_fields:
               $ref: '#/components/schemas/custom_fields'
             custom_field_values:
@@ -6385,8 +6414,9 @@ components:
             estimated_hours:
               description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
               oneOf:
-                - type: number
-                  nullable: true
+                - type:
+                    - number
+                    - 'null'
                 - type: string
             notes:
               type: string
@@ -6434,41 +6464,48 @@ components:
               type: string
               description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             start_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             due_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             done_ratio:
               type: integer
               minimum: 0
               maximum: 100
             category_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             fixed_version_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             assigned_to_id:
               description: |-
                 Assignee ID. Use `me` to assign the issue to the current user.
                 If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
                 When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
               oneOf:
-                - type: integer
-                  nullable: true
+                - type:
+                    - integer
+                    - 'null'
                 - type: string
                   enum:
                     - me
             parent_issue_id:
               description: Parent issue ID. Requires the Manage subtasks permission.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             custom_fields:
               $ref: '#/components/schemas/custom_fields'
             custom_field_values:
@@ -6484,8 +6521,9 @@ components:
             estimated_hours:
               description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
               oneOf:
-                - type: number
-                  nullable: true
+                - type:
+                    - number
+                    - 'null'
                 - type: string
             uploads:
               $ref: '#/components/schemas/uploads'
@@ -6536,11 +6574,13 @@ components:
         identifier:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         homepage:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         parent:
           $ref: '#/components/schemas/id_name'
         status:
@@ -6623,32 +6663,38 @@ components:
               type: string
               description: Project identifier. If sequential project identifiers are enabled, Redmine generates an identifier when this field is omitted; otherwise this field is required.
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             homepage:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             is_public:
               type: boolean
               description: Non-administrators can set this field only when the default role for new projects grants the Set project public or private permission.
             parent_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             inherit_members:
               description: Inherit members from the parent project. Applies only to subprojects (`parent_id` is set). Non-administrators can set this field only when the default role for new projects grants the Manage members permission.
               type: boolean
             default_assigned_to_id:
               description: Default assignee for new issues in this project. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             default_version_id:
               description: Default target version for new issues in this project. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             default_issue_query_id:
               description: Default saved query for the project's issue list page. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             tracker_ids:
               description: IDs of trackers available in this project.
               type: array
@@ -6692,11 +6738,13 @@ components:
         identifier:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         homepage:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         parent:
           $ref: '#/components/schemas/id_name'
         status:
@@ -6768,32 +6816,38 @@ components:
             name:
               type: string
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             homepage:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             is_public:
               type: boolean
               description: Requires the Set project public or private permission.
             parent_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             inherit_members:
               description: Inherit members from the parent project. Applies to subprojects. The current user needs the Manage members permission for this project and must be able to view its existing parent.
               type: boolean
             default_assigned_to_id:
               description: Default assignee for new issues in this project. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             default_version_id:
               description: Default target version for new issues in this project. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             default_issue_query_id:
               description: Default saved query for the project's issue list page. Set to null to clear.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             tracker_ids:
               description: IDs of trackers available in this project.
               type: array
@@ -6960,19 +7014,22 @@ components:
           type: string
           format: date-time
         last_login_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         passwd_changed_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         avatar_url:
           type: string
           description: Returned when Gravatar icons are enabled.
         twofa_scheme:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         status:
           type: integer
         auth_source:
@@ -7005,8 +7062,9 @@ components:
         hide_mail:
           type: boolean
         time_zone:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         comments_sorting:
           type: string
           enum:
@@ -7024,12 +7082,13 @@ components:
           type: boolean
         textarea_font:
           description: Set to `null` to use the default textarea font.
-          type: string
+          type:
+            - string
+            - 'null'
           enum:
             - monospace
             - proportional
             - null
-          nullable: true
         recently_used_projects:
           type: integer
         history_default_tab:
@@ -7044,11 +7103,13 @@ components:
         toolbar_language_options:
           type: string
         default_issue_query:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         default_project_query:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         auto_watch_on:
           type: array
           items:
@@ -7086,8 +7147,9 @@ components:
               type: string
             auth_source_id:
               description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             mail_notification:
               description: |-
                 Email notification preference.
@@ -7157,19 +7219,22 @@ components:
           type: string
           format: date-time
         last_login_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         passwd_changed_on:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date-time
-          nullable: true
         avatar_url:
           type: string
           description: Returned when Gravatar icons are enabled.
         twofa_scheme:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
           description: Returned when the current user is an administrator or is viewing their own record.
         api_key:
           type: string
@@ -7257,8 +7322,9 @@ components:
               type: string
             auth_source_id:
               description: External authentication source ID (e.g., LDAP). When set, the user authenticates via the external source and the password field is ignored. Set to null for local authentication.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
             mail_notification:
               description: |-
                 Email notification preference.
@@ -7338,8 +7404,9 @@ components:
         hours:
           type: number
         comments:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         spent_on:
           type: string
           format: date
@@ -7370,8 +7437,9 @@ components:
         limit:
           type: integer
     get_time_entries_404_response:
-      type: object
-      nullable: true
+      type:
+        - object
+        - 'null'
       required:
         - status
         - error
@@ -7406,8 +7474,9 @@ components:
             activity_id:
               type: integer
             comments:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             user_id:
               type: integer
             custom_fields:
@@ -7435,8 +7504,9 @@ components:
           type: object
           properties:
             issue_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
               description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
             project_id:
               type: integer
@@ -7452,8 +7522,9 @@ components:
             activity_id:
               type: integer
             comments:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             user_id:
               type: integer
             custom_fields:
@@ -7476,8 +7547,9 @@ components:
         limit:
           type: integer
     get_time_entries_by_project_404_response:
-      type: object
-      nullable: true
+      type:
+        - object
+        - 'null'
       required:
         - status
         - error
@@ -7510,8 +7582,9 @@ components:
             activity_id:
               type: integer
             comments:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             user_id:
               type: integer
             custom_fields:
@@ -7549,8 +7622,9 @@ components:
             activity_id:
               type: integer
             comments:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             user_id:
               type: integer
             custom_fields:
@@ -7594,8 +7668,9 @@ components:
         title:
           type: string
         summary:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         description:
           type: string
         created_on:
@@ -7680,8 +7755,9 @@ components:
             title:
               type: string
             summary:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             description:
               type: string
             uploads:
@@ -7715,8 +7791,9 @@ components:
             title:
               type: string
             summary:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             description:
               type: string
             uploads:
@@ -7768,8 +7845,9 @@ components:
               default: relates
             delay:
               description: Number of days of delay for `precedes`/`follows` relations. Ignored for other relation types.
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
     create_issue_relation_response:
       type: object
       required:
@@ -7805,8 +7883,9 @@ components:
         name:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         status:
           type: string
           enum:
@@ -7814,9 +7893,10 @@ components:
             - locked
             - closed
         due_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         sharing:
           type: string
           enum:
@@ -7826,8 +7906,9 @@ components:
             - tree
             - system
         wiki_page_title:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         custom_fields:
           type: array
           items:
@@ -7881,16 +7962,19 @@ components:
                 - tree
                 - system
             due_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             wiki_page_title:
               description: Title of a wiki page to associate with this version. Set to null to clear.
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             default_project_version:
               description: Set to true to make this the default target version for new issues in the project.
               type: boolean
@@ -7919,8 +8003,9 @@ components:
         name:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         status:
           type: string
           enum:
@@ -7928,9 +8013,10 @@ components:
             - locked
             - closed
         due_date:
-          type: string
+          type:
+            - string
+            - 'null'
           format: date
-          nullable: true
         sharing:
           type: string
           enum:
@@ -7940,8 +8026,9 @@ components:
             - tree
             - system
         wiki_page_title:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         estimated_hours:
           type: number
           description: Returned when the current user can view spent time in the version's project.
@@ -8000,16 +8087,19 @@ components:
                 - tree
                 - system
             due_date:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date
-              nullable: true
             description:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             wiki_page_title:
               description: Title of a wiki page to associate with this version. Set to null to clear.
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
             default_project_version:
               description: Set to true to make this the default target version for new issues in the project.
               type: boolean
@@ -8082,8 +8172,9 @@ components:
         author:
           $ref: '#/components/schemas/id_name'
         comments:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         project:
           $ref: '#/components/schemas/id_name'
         created_on:
@@ -8172,8 +8263,9 @@ components:
         is_public:
           type: boolean
         project_id:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
     get_queries_response:
       type: object
       required:
@@ -8209,12 +8301,14 @@ components:
             description:
               type: string
     download_thumbnail_403_response:
-      type: object
-      nullable: true
+      type:
+        - object
+        - 'null'
       description: The response body is empty.
     download_thumbnail_404_response:
-      type: object
-      nullable: true
+      type:
+        - object
+        - 'null'
       description: The response body is empty.
     issue_status:
       type: object
@@ -8231,8 +8325,9 @@ components:
         is_closed:
           type: boolean
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
     get_issue_statuses_response:
       type: object
       required:
@@ -8258,8 +8353,9 @@ components:
         default_status:
           $ref: '#/components/schemas/id_name'
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         enabled_standard_fields:
           type: array
           items:
@@ -8627,8 +8723,9 @@ components:
         name:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         customized_type:
           type: string
           enum:
@@ -8661,11 +8758,13 @@ components:
         regexp:
           type: string
         min_length:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         max_length:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         is_required:
           type: boolean
         is_for_all:
@@ -8677,8 +8776,9 @@ components:
         multiple:
           type: boolean
         default_value:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         default_value_mode:
           type: string
           enum:
@@ -8745,8 +8845,9 @@ components:
         url:
           type: string
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         datetime:
           type: string
           format: date-time
@@ -8760,8 +8861,9 @@ components:
           items:
             $ref: '#/components/schemas/search'
         total_count:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         offset:
           type: integer
         limit:
@@ -8776,8 +8878,9 @@ components:
           items:
             $ref: '#/components/schemas/search'
         total_count:
-          type: integer
-          nullable: true
+          type:
+            - integer
+            - 'null'
         offset:
           type: integer
         limit:
@@ -8803,11 +8906,13 @@ components:
         filesize:
           type: integer
         content_type:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         description:
-          type: string
-          nullable: true
+          type:
+            - string
+            - 'null'
         content_url:
           type: string
         thumbnail_url:
@@ -8885,9 +8990,10 @@ components:
               type: string
               format: date-time
             last_login_on:
-              type: string
+              type:
+                - string
+                - 'null'
               format: date-time
-              nullable: true
             api_key:
               type: string
               description: Not returned when the request is authenticated via OAuth.
@@ -8916,8 +9022,9 @@ components:
             language:
               type: string
             auth_source_id:
-              type: integer
-              nullable: true
+              type:
+                - integer
+                - 'null'
               description: Administrator-only. Ignored for non-administrator users.
             mail_notification:
               type: string
@@ -8962,8 +9069,9 @@ components:
           type: object
           properties:
             notes:
-              type: string
-              nullable: true
+              type:
+                - string
+                - 'null'
               description: A journal with empty `notes` and no property changes (`details`) remains editable but is omitted from the issue's `include=journals` response until notes are added.
             private_notes:
               description: Mark the notes as private. Requires the Set notes as private permission. Private notes are visible to their author and users with the View private notes permission.

@@ -6,8 +6,7 @@ properties:
     additionalProperties: false
     properties:
       issue_id:
-        type: integer
-        nullable: true
+        type: [integer, "null"]
         description: Set to null to detach the entry from its issue, if the installation does not require an issue for time entries.
       project_id:
         type: integer
@@ -23,8 +22,7 @@ properties:
       activity_id:
         type: integer
       comments:
-        type: string
-        nullable: true
+        type: [string, "null"]
       user_id:
         type: integer
       custom_fields:

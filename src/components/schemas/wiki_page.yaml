@@ -27,8 +27,7 @@ properties:
   author:
     $ref: ./id_name.yaml
   comments:
-    type: string
-    nullable: true
+    type: [string, "null"]
   project:
     $ref: ./id_name.yaml
   created_on:

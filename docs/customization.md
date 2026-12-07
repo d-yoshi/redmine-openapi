@@ -46,7 +46,7 @@ Use the standalone configuration above for these examples. The repository's buil
 
 ## Check the Overlay targets
 
-The examples use the schema structure of the standard release. Choose one example and check each `target` against `components.schemas` in `openapi.base.yaml`. When a target selects several schemas, check each one.
+The examples use OpenAPI 3.1 syntax and the schema structure of the standard series. Before applying an example, verify that each `target` selects the intended schemas in `openapi.base.yaml`.
 
 To find the custom-field response value schema, start at `$.components.schemas.custom_field_value.properties.value` and follow its `$ref` if present. In the examples, use the path to the schema that defines `oneOf` in place of `$.components.schemas.custom_field_response_value_type`. Keep the `.oneOf` suffix on targets that select the array.
 
@@ -66,8 +66,7 @@ actions:
     remove: true
   - target: $.components.schemas.custom_field_response_value_type
     update:
-      type: string
-      nullable: true
+      type: [string, "null"]
 ```
 
 The Overlay narrows the `value` property wherever a response uses `custom_field_value`. Validators using the customized specification reject array values for that property. To use different value types for specific fields or resource types, define separate schemas and reference them from the affected response schemas.
@@ -91,8 +90,7 @@ actions:
   - target: "$.components.schemas['issue', 'issue.summary'].properties"
     update:
       description:
-        type: object
-        nullable: true
+        type: [object, "null"]
         additionalProperties: false
         required:
           - plain
@@ -173,7 +171,7 @@ Redocly's lint command checks the generated OpenAPI specification against config
 
 When writing or combining Overlays:
 
-- Overlay actions run in the listed order. An `update` action merges objects and appends array elements. To replace an entire schema or an array such as `required` or `oneOf`, first remove the existing schema or array, then add the replacement by updating the parent object.
+- Overlay actions run in the listed order. An `update` action merges objects and appends array elements. To replace an entire schema or an array such as `type`, `required`, or `oneOf`, first remove the existing schema or array, then add the replacement by updating the parent object.
 - Write `target` JSONPath expressions against the bundled OpenAPI specification. Use bracket notation for component names containing a dot, such as `issue.summary`, as shown in the plugin example.
 - When you specify multiple `--overlay` options, Redocly applies the Overlays in that order. Review the combined result, especially if one Overlay narrows a type and another relaxes the same constraint.
 

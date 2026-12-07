@@ -23,8 +23,7 @@ post:
     content:
       application/octet-stream:
         schema:
-          type: string
-          format: binary
+          contentMediaType: application/octet-stream
   responses:
     201:
       description: ""

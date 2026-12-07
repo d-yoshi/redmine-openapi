@@ -23,8 +23,7 @@ properties:
       activity_id:
         type: integer
       comments:
-        type: string
-        nullable: true
+        type: [string, "null"]
       user_id:
         type: integer
       custom_fields:

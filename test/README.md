@@ -70,7 +70,7 @@ Keep state creation and modification relevant to response formats, statuses, acc
 - Use `deleteTestProject` when other fixture cleanup needs to wait for a project's background deletion.
 - Avoid casting entire requests to `as any`. For an intentionally missing required input, place a justified `@ts-expect-error` only on that input; an accidentally optional declaration then causes an unused-directive failure.
 - Pass dynamic `cf_<id>` filters as ``cf_x: { [`cf_${cfId}`]: "value" }``. The client's OpenAPI `form`/`explode: true` serialization sends `cf_<id>=value`, while values remain type-checked strings. No cast is needed. Confirm filter enablement, visibility, and IDs using released source and requests. See [issues.filters.test.ts](src/issues.filters.test.ts).
-- Avoid `@ts-ignore`, `@ts-nocheck`, and file-wide lint suppression. Limit type assertions to unavoidable generated-type or library boundaries, and explain the local reason. The binary upload in [attachments.test.ts](src/attachments.test.ts), for example, limits its cast to the `Buffer` because its generated input type is `string`.
+- Avoid `@ts-ignore`, `@ts-nocheck`, and file-wide lint suppression. Limit type assertions to unavoidable generated-type or library boundaries, and explain the local reason.
 - Use a disposable user for account changes, as in [my_account.test.ts](src/my_account.test.ts). `createTestClient(login)` in the helpers sends `X-Redmine-Switch-User` as a Redmine administrator and uses the same response validation and observation log.
 - For explicit authentication headers, use `createTestClient(undefined, { anonymous: true })` to omit the helper's administrator credentials. The shared response validation still applies.
 - For binary responses, verify the declared representation, such as media type, without expanding the test into file-byte equality or image-processing correctness. Keep redirects observable and use conditional requests to check a declared 304 response.
@@ -84,7 +84,7 @@ For API test or schema changes, run `./test/run-test.sh`, which includes static 
 | --- | --- | --- |
 | Static checks | [check.sh](check.sh) | YAML formatting, ShellCheck, tool regression tests, summary/detail synchronization, presence of the Redmine image pin, strict bundle and lint, generated TypeScript, and test type checking |
 | API routes | [check-api-routes.mjs](check-api-routes.mjs) | Whether the spec declares every reviewed operation and each declared method and path matches a registered Rails route |
-| Actual responses | [src/helpers.ts](src/helpers.ts), [src/response-validator.ts](src/response-validator.ts) | Declared status and Content-Type, JSON bodies matching strict schemas including calendar dates and timestamps, and empty bodies when content is not declared |
+| Actual responses | [src/helpers.ts](src/helpers.ts), [src/response-validator.ts](src/response-validator.ts) | Declared status and Content-Type, JSON bodies matching the strict schemas under Draft 2020-12, and empty bodies where the specification allows them |
 | API coverage | [check-api-coverage.mjs](check-api-coverage.mjs) | Whether declared operations, responses, and query parameter names were observed in actual requests |
 
 `check.sh` skips ShellCheck locally when it is not installed and fails in CI if it is missing. CI's `Check workflows` job uses actionlint for workflow syntax, expressions, and shell sections. Its `Validate specification and API` job runs `check.sh` once through `run-test.sh`, before starting Redmine.

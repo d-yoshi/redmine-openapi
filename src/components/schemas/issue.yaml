@@ -48,16 +48,13 @@ properties:
   subject:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   start_date:
-    type: string
+    type: [string, "null"]
     format: date
-    nullable: true
   due_date:
-    type: string
+    type: [string, "null"]
     format: date
-    nullable: true
   done_ratio:
     type: integer
     minimum: 0
@@ -65,11 +62,9 @@ properties:
   is_private:
     type: boolean
   estimated_hours:
-    type: number
-    nullable: true
+    type: [number, "null"]
   total_estimated_hours:
-    type: number
-    nullable: true
+    type: [number, "null"]
   spent_hours:
     type: number
     description: Returned when the current user can view spent time in the project.
@@ -88,9 +83,8 @@ properties:
     type: string
     format: date-time
   closed_on:
-    type: string
+    type: [string, "null"]
     format: date-time
-    nullable: true
   changesets:
     description: Ordered by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
     type: array
@@ -149,8 +143,7 @@ properties:
         user:
           $ref: ./id_name.yaml
         notes:
-          type: string
-          nullable: true
+          type: [string, "null"]
         created_on:
           type: string
           format: date-time
@@ -169,11 +162,11 @@ properties:
             On the parent issue, a subtask change has `property` set to `attr` and `name` set to `child_id`.
             The subtask ID appears as a string in `new_value` for additions and in `old_value` for removals.
           type: array
-          example:
-            - property: attr
-              name: child_id
-              old_value: null
-              new_value: "123"
+          examples:
+            - - property: attr
+                name: child_id
+                old_value: null
+                new_value: "123"
           items:
             type: object
             additionalProperties: false
@@ -188,11 +181,9 @@ properties:
               name:
                 type: string
               old_value:
-                type: string
-                nullable: true
+                type: [string, "null"]
               new_value:
-                type: string
-                nullable: true
+                type: [string, "null"]
   watchers:
     type: array
     items:

@@ -32,9 +32,8 @@ properties:
         type: string
         format: date-time
       last_login_on:
-        type: string
+        type: [string, "null"]
         format: date-time
-        nullable: true
       api_key:
         type: string
         description: Not returned when the request is authenticated via OAuth.

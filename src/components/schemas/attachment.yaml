@@ -17,11 +17,9 @@ properties:
   filesize:
     type: integer
   content_type:
-    type: string
-    nullable: true
+    type: [string, "null"]
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   content_url:
     type: string
   thumbnail_url:

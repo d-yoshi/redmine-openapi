@@ -18,41 +18,34 @@ properties:
         type: string
         description: Required when `copy_from` is omitted. During a copy, Redmine uses the source issue's subject if this field is omitted.
       description:
-        type: string
-        nullable: true
+        type: [string, "null"]
       start_date:
-        type: string
+        type: [string, "null"]
         format: date
-        nullable: true
       due_date:
-        type: string
+        type: [string, "null"]
         format: date
-        nullable: true
       done_ratio:
         type: integer
         minimum: 0
         maximum: 100
       category_id:
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       fixed_version_id:
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       assigned_to_id:
         description: |-
           Assignee ID. Use `me` to assign the issue to the current user.
           If the new issue has no assignee, Redmine checks the category default before the project default and skips unassignable defaults.
           When copying an issue, Redmine starts with the source assignee. Send `null` to clear that value and apply the default assignment rules.
         oneOf:
-          - type: integer
-            nullable: true
+          - type: [integer, "null"]
           - type: string
             enum:
               - me
       parent_issue_id:
         description: Parent issue ID. Requires the Manage subtasks permission.
-        type: integer
-        nullable: true
+        type: [integer, "null"]
       custom_fields:
         $ref: ./custom_fields.yaml
       custom_field_values:
@@ -68,8 +61,7 @@ properties:
       estimated_hours:
         description: Duration as decimal hours or a string such as `1:30`, `1h30` or `90m`. Responses return numeric hours.
         oneOf:
-          - type: number
-            nullable: true
+          - type: [number, "null"]
           - type: string
       uploads:
         $ref: ./uploads.yaml

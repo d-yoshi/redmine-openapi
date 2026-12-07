@@ -48,16 +48,13 @@ properties:
   subject:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   start_date:
-    type: string
+    type: [string, "null"]
     format: date
-    nullable: true
   due_date:
-    type: string
+    type: [string, "null"]
     format: date
-    nullable: true
   done_ratio:
     type: integer
     minimum: 0
@@ -65,11 +62,9 @@ properties:
   is_private:
     type: boolean
   estimated_hours:
-    type: number
-    nullable: true
+    type: [number, "null"]
   total_estimated_hours:
-    type: number
-    nullable: true
+    type: [number, "null"]
   spent_hours:
     type: number
     description: Returned when the current user can view spent time in the project.
@@ -88,9 +83,8 @@ properties:
     type: string
     format: date-time
   closed_on:
-    type: string
+    type: [string, "null"]
     format: date-time
-    nullable: true
   attachments:
     type: array
     items:

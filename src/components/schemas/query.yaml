@@ -13,5 +13,4 @@ properties:
   is_public:
     type: boolean
   project_id:
-    type: integer
-    nullable: true
+    type: [integer, "null"]

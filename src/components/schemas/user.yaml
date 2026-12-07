@@ -31,19 +31,16 @@ properties:
     type: string
     format: date-time
   last_login_on:
-    type: string
+    type: [string, "null"]
     format: date-time
-    nullable: true
   passwd_changed_on:
-    type: string
+    type: [string, "null"]
     format: date-time
-    nullable: true
   avatar_url:
     type: string
     description: Returned when Gravatar icons are enabled.
   twofa_scheme:
-    type: string
-    nullable: true
+    type: [string, "null"]
     description: Returned when the current user is an administrator or is viewing their own record.
   api_key:
     type: string

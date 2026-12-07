@@ -8,8 +8,7 @@ properties:
     items:
       $ref: ../search.yaml
   total_count:
-    type: integer
-    nullable: true
+    type: [integer, "null"]
   offset:
     type: integer
   limit:

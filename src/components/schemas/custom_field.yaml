@@ -23,8 +23,7 @@ properties:
   name:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   customized_type:
     type: string
     enum:
@@ -57,11 +56,9 @@ properties:
   regexp:
     type: string
   min_length:
-    type: integer
-    nullable: true
+    type: [integer, "null"]
   max_length:
-    type: integer
-    nullable: true
+    type: [integer, "null"]
   is_required:
     type: boolean
   is_for_all:
@@ -73,8 +70,7 @@ properties:
   multiple:
     type: boolean
   default_value:
-    type: string
-    nullable: true
+    type: [string, "null"]
   default_value_mode:
     type: string
     enum:

@@ -14,8 +14,7 @@ properties:
   default_status:
     $ref: ./id_name.yaml
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   enabled_standard_fields:
     type: array
     items:

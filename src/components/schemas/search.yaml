@@ -17,8 +17,7 @@ properties:
   url:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   datetime:
     type: string
     format: date-time

@@ -17,7 +17,8 @@ get:
       description: "Sort order: up to three comma-separated criteria of `field`, `field:asc` or `field:desc`. The default direction is ascending. Examples: `id:desc`, `status:desc,id`."
       schema:
         type: string
-        example: "id:desc"
+        examples:
+          - "id:desc"
     - name: include
       in: query
       description: |-

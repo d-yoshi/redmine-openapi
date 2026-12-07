@@ -1,65 +1,45 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import type { OpenAPIV3 } from "openapi-types";
-import type { OpenAPIResponseValidatorArgs } from "openapi-response-validator";
+import { Ajv2020 } from "ajv/dist/2020.js";
+import ajvFormats from "ajv-formats";
+import type { OpenAPIV3_1 } from "openapi-types";
 
-// The package accepts OpenAPI 3 responses but declares the OpenAPI 2 shape.
-type ValidatorArgs = Omit<OpenAPIResponseValidatorArgs, "responses"> & {
-  responses: OpenAPIV3.ResponsesObject;
-};
-const require = createRequire(import.meta.url);
-const formats: {
-  get(name: "date" | "date-time"): { validate(value: string): boolean };
-} = require("ajv-formats");
-const Validator: new (args: ValidatorArgs) => {
-  validateResponse(status: number, body: unknown): unknown;
-} = require("openapi-response-validator").default;
+const documentId = "https://redmine-openapi.invalid/openapi.yaml";
+const pointerToken = (value: string) =>
+  encodeURIComponent(value.replaceAll("~", "~0").replaceAll("/", "~1"));
 
 export const createResponseValidator = (
-  responses: OpenAPIV3.ResponsesObject,
-  components?: OpenAPIV3.ComponentsObject,
-  emptyBodyStatuses: readonly number[] = []
+  { paths, components }: Pick<OpenAPIV3_1.Document, "paths" | "components">
 ) => {
-  const resolved = Object.fromEntries(
-    Object.entries(responses).map(([status, response]) => {
-      if (!("$ref" in response)) return [status, response];
-      const name = response.$ref.replace("#/components/responses/", "");
-      const definition = components?.responses?.[name];
-      assert(
-        definition && !("$ref" in definition),
-        `Unresolved response reference: ${response.$ref}`
-      );
-      return [status, definition];
-    })
-  );
-  // The library selects the first media type. Give it the JSON representation
-  // when one is declared so it validates the schema used below.
-  const jsonResponses = Object.fromEntries(
-    Object.entries(resolved).map(([status, response]) => [
-      status,
-      "content" in response && response.content?.["application/json"]
-        ? { ...response, content: { "application/json": response.content["application/json"] } }
-        : response,
-    ])
-  );
-  const validator = new Validator({
-    responses: jsonResponses,
-    components,
-    customFormats: {
-      date: formats.get("date").validate,
-      "date-time": formats.get("date-time").validate,
-    },
-  });
+  // Register the OpenAPI containers to keep the bundle's JSON Pointers intact.
+  const ajv = new Ajv2020({ allErrors: true, keywords: ["paths", "components"] });
+  ajvFormats.default(ajv, ["date", "date-time"]);
+  ajv.addSchema({ paths, components }, documentId);
 
-  return async (response: Response) => {
-    const definition = resolved[response.status];
-    assert(definition, `No response schema for status ${response.status}`);
-    assert(!("$ref" in definition), "Response references must be resolved before validation");
+  return async (
+    response: Response,
+    schemaPath: string,
+    method: OpenAPIV3_1.HttpMethods,
+    allowEmptyBody = false
+  ) => {
+    let definition: OpenAPIV3_1.ResponseObject | OpenAPIV3_1.ReferenceObject | undefined =
+      paths?.[schemaPath]?.[method]?.responses?.[response.status];
+    assert(definition, `No response schema for ${method.toUpperCase()} ${schemaPath} status ${response.status}`);
+    let responsePointer = `#/paths/${pointerToken(schemaPath)}/${method}/responses/${response.status}`;
+    if ("$ref" in definition) {
+      responsePointer = definition.$ref;
+      const prefix = "#/components/responses/";
+      const target = responsePointer.startsWith(prefix)
+        ? components?.responses?.[responsePointer.slice(prefix.length)]
+        : undefined;
+      assert(
+        target && !("$ref" in target),
+        `Unresolved response reference: ${responsePointer}`
+      );
+      definition = target;
+    }
     if (!definition.content) {
       const text = await response.clone().text();
       assert.equal(text, "", `Expected an empty response body, got: ${text}`);
-      const error = validator.validateResponse(response.status, undefined);
-      assert(!error, JSON.stringify(error, null, 2));
       return;
     }
     const actualType = (response.headers.get("content-type") ?? "")
@@ -79,13 +59,7 @@ export const createResponseValidator = (
     if (media && media.toLowerCase() !== "application/json") return;
 
     const text = await response.clone().text();
-    if (
-      text === "" &&
-      (media || actualType === "") &&
-      emptyBodyStatuses.includes(response.status)
-    ) {
-      return;
-    }
+    if (text === "" && (media || actualType === "") && allowEmptyBody) return;
 
     assert(
       media,
@@ -93,7 +67,11 @@ export const createResponseValidator = (
     );
     assert.notEqual(text, "", "Expected a JSON response body");
     const data: unknown = JSON.parse(text);
-    const error = validator.validateResponse(response.status, data);
-    assert(!error, JSON.stringify([error, data], null, 2));
+    if (definition.content[media].schema === undefined) return;
+
+    const schemaRef = `${documentId}${responsePointer}/content/${pointerToken(media)}/schema`;
+    const validate = ajv.getSchema(schemaRef);
+    assert(validate, `Unresolved response schema: ${schemaRef}`);
+    if (!validate(data)) assert.fail(JSON.stringify([validate.errors, data], null, 2));
   };
 };

@@ -19,11 +19,9 @@ properties:
   identifier:
     type: string
   description:
-    type: string
-    nullable: true
+    type: [string, "null"]
   homepage:
-    type: string
-    nullable: true
+    type: [string, "null"]
   parent:
     $ref: ./id_name.yaml
   status:

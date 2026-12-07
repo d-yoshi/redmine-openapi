@@ -30,16 +30,13 @@ properties:
           - tree
           - system
       due_date:
-        type: string
+        type: [string, "null"]
         format: date
-        nullable: true
       description:
-        type: string
-        nullable: true
+        type: [string, "null"]
       wiki_page_title:
         description: Title of a wiki page to associate with this version. Set to null to clear.
-        type: string
-        nullable: true
+        type: [string, "null"]
       default_project_version:
         description: Set to true to make this the default target version for new issues in the project.
         type: boolean
