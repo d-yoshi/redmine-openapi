@@ -13,7 +13,7 @@ info:
   license:
     name: MIT
     url: https://github.com/d-yoshi/redmine-openapi/blob/main/LICENSE
-  version: 7.0.4-r2
+  version: 7.0.4-r3
 servers:
   - url: /
 security:
@@ -5535,7 +5535,7 @@ components:
       in: query
       description: |-
         Values for each field in `f[]`. Encode each value as `v[field][]=value`; for example, send `op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to filter for records in projects 1 and 2.
-        OpenAPI 3.0 does not standardize nested array serialization in deep objects; configure the client serializer to send these repeated bracketed keys.
+        OpenAPI leaves serialization of array values in `deepObject` parameters undefined. Configure your client serializer to send the repeated bracketed keys shown above.
       schema:
         type: object
         additionalProperties:
