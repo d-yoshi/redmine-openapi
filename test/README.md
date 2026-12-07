@@ -39,6 +39,8 @@ First identify the condition in Redmine's implementation behind the changed Open
 
 Ask whether an incorrect interpretation of the statement could still pass the existing assertions. Where source inspection and existing tests leave ambiguity, choose data or assertions that distinguish the interpretations. Derive expectations from the released implementation and responses. Test names and assertions should identify the statement being checked.
 
+During investigation, compare related operations when the same condition could affect them differently. Use fixtures that isolate the condition, and select representative regression cases for the API statements that need verification. For a wiki page moved between projects, the fixture keeps the title fixed. The test checks the destination project in the `Location` header from a `GET` to the old URL. It reads the destination page before and after a `PUT` to the old URL to verify which page Redmine updates. See [wiki_pages.test.ts](src/wiki_pages.test.ts).
+
 | Statement | Data and observations |
 | --- | --- |
 | Array item schemas | Ensure the created object appears in the list so actual elements are validated |
