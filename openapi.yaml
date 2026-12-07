@@ -3886,20 +3886,16 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: 'Empty response body for `Accept: application/json`; an HTML access-denied page for browser-style requests.'
+          description: 'The body is empty for `Accept: application/json`. Browser-style requests receive an HTML access-denied page.'
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/download_thumbnail_403_response'
             text/html:
               schema:
                 type: string
         '404':
-          description: 'If the attachment does not exist, the error format depends on `Accept`: an empty body for JSON or an HTML error page for HTML. If the attachment exists but cannot be thumbnailed, the body is empty.'
+          description: |-
+            If the attachment is missing or unreadable, Redmine sends an empty body for `Accept: application/json` and an HTML error page for browser-style requests.
+            If Redmine cannot generate a thumbnail for a readable attachment, the body is empty.
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/download_thumbnail_404_response'
             text/html:
               schema:
                 type: string
@@ -5534,7 +5530,8 @@ components:
       name: v
       in: query
       description: |-
-        Values for each field in `f[]`. Encode each value as `v[field][]=value`; for example, send `op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to filter for records in projects 1 and 2.
+        Values for each field in `f[]`. Encode each value as `v[field][]=value`.
+        For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to `/issues.json` to select issues in projects 1 and 2.
         OpenAPI leaves serialization of array values in `deepObject` parameters undefined. Configure your client serializer to send the repeated bracketed keys shown above.
       schema:
         type: object
@@ -7497,9 +7494,7 @@ components:
         limit:
           type: integer
     get_time_entries_404_response:
-      type:
-        - object
-        - 'null'
+      type: object
       required:
         - status
         - error
@@ -7617,9 +7612,7 @@ components:
         limit:
           type: integer
     get_time_entries_by_project_404_response:
-      type:
-        - object
-        - 'null'
+      type: object
       required:
         - status
         - error
@@ -8400,16 +8393,6 @@ components:
               type: string
             description:
               type: string
-    download_thumbnail_403_response:
-      type:
-        - object
-        - 'null'
-      description: The response body is empty.
-    download_thumbnail_404_response:
-      type:
-        - object
-        - 'null'
-      description: The response body is empty.
     issue_status:
       type: object
       required:

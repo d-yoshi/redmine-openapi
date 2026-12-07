@@ -1,6 +1,6 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { assertStatus, client, createTestUser, deleteTestProject, runCleanup } from "./helpers.js";
+import { assertEmptyErrorBody, assertStatus, client, createTestUser, deleteTestProject, runCleanup } from "./helpers.js";
 
 describe("Shared query parameters", () => {
   const marker = `query${Date.now()}`;
@@ -314,27 +314,26 @@ describe("Shared query parameters", () => {
         params: { query: { query_id: 999999 } },
       })
     );
-    assertStatus(
-      404,
-      await client.GET("/time_entries.json", {
-        params: { query: { project_id: "999999" } },
-      })
-    );
-    assertStatus(
-      404,
+    const missingProject = await client.GET("/time_entries.json", {
+      params: { query: { project_id: "999999" } },
+    });
+    assertStatus(404, missingProject);
+    assertEmptyErrorBody(missingProject);
+
+    for (const missingQuery of [
       await client.GET("/time_entries.json", {
         params: { query: { query_id: 999999 } },
-      })
-    );
-    assertStatus(
-      404,
+      }),
       await client.GET("/projects/{project_id}/time_entries.json", {
         params: {
           path: { project_id: projectIds[0] },
           query: { query_id: 999999 },
         },
-      })
-    );
+      }),
+    ]) {
+      assertStatus(404, missingQuery);
+      assert.equal(missingQuery.error?.status, 404);
+    }
   });
 
   test("time-entry updates can clear comments and the optional issue reference", async () => {

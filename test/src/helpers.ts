@@ -120,6 +120,11 @@ export const assertStatus = (
   assert.strictEqual(status, expectedStatus);
 };
 
+export const assertEmptyErrorBody = ({ error }: { error?: unknown }) => {
+  // openapi-fetch reports undefined for Content-Length: 0 and "" for an empty stream.
+  assert.equal(error === undefined ? "" : error, "", "Expected an empty error response body");
+};
+
 const memoize = <T>(fetch: () => Promise<T>) => {
   let cached: Promise<T> | undefined;
   return () => (cached ??= fetch());

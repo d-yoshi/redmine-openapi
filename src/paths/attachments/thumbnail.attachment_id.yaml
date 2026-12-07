@@ -33,11 +33,10 @@ get:
           schema:
             type: string
     "404":
-      description: "If the attachment does not exist, the error format depends on `Accept`: an empty body for JSON or an HTML error page for HTML. If the attachment exists but cannot be thumbnailed, the body is empty."
+      description: |-
+        If the attachment is missing or unreadable, Redmine sends an empty body for `Accept: application/json` and an HTML error page for browser-style requests.
+        If Redmine cannot generate a thumbnail for a readable attachment, the body is empty.
       content:
-        application/json:
-          schema:
-            $ref: ../../components/schemas/response/download_thumbnail_404_response.yaml
         text/html:
           schema:
             type: string
@@ -51,11 +50,8 @@ get:
           schema:
             type: string
     "403":
-      description: "Empty response body for `Accept: application/json`; an HTML access-denied page for browser-style requests."
+      description: "The body is empty for `Accept: application/json`. Browser-style requests receive an HTML access-denied page."
       content:
-        application/json:
-          schema:
-            $ref: ../../components/schemas/response/download_thumbnail_403_response.yaml
         text/html:
           schema:
             type: string

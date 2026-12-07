@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   client,
+  assertEmptyErrorBody,
   assertStatus,
   currentUserId,
   deleteTestProject,
@@ -337,6 +338,7 @@ describe("Time Entries", () => {
       }
     );
     assertStatus(404, response);
+    assertEmptyErrorBody(response);
   });
 
   test("POST /projects/{project_id}/time_entries.json returns 404 for nonexistent project", async () => {

@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, createTestClient, createTestUser, uploadFile } from "./helpers.js";
+import { client, assertEmptyErrorBody, assertStatus, createTestClient, createTestUser, uploadFile } from "./helpers.js";
 
 const MINIMAL_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==",
@@ -308,16 +308,16 @@ describe("Attachments", () => {
     assertStatus(404, response);
   });
 
-  test("GET /attachments/thumbnail/{attachment_id} returns 404", async () => {
-    const response = await client.GET(
-      "/attachments/thumbnail/{attachment_id}",
-      {
-        params: { path: { attachment_id: 999999 } },
-        headers: { Accept: "application/json" },
+  test("GET /attachments/thumbnail/{attachment_id} returns an empty 404", async () => {
+    for (const [attachment_id, Accept] of [[999999, "application/json"], [attachmentId, "*/*"]] as const) {
+      const response = await client.GET("/attachments/thumbnail/{attachment_id}", {
+        params: { path: { attachment_id } },
+        headers: { Accept },
         parseAs: "blob",
-      }
-    );
-    assertStatus(404, response);
+      });
+      assertStatus(404, response);
+      assertEmptyErrorBody(response);
+    }
   });
 
   test("PATCH /attachments/{attachment_id}.json returns 404", async () => {
@@ -442,31 +442,27 @@ describe("Attachments", () => {
       assertStatus(403, download);
       assert.match(download.response.headers.get("content-type") ?? "", /^text\/html/);
       for (const Accept of ["application/json", "*/*"]) {
-        assertStatus(
-          403,
-          await outsider.GET("/attachments/thumbnail/{attachment_id}", {
-            params: { path: { attachment_id: imageAttachmentId } },
-            headers: { Accept },
-            parseAs: "blob",
-          })
-        );
+        const thumbnail = await outsider.GET("/attachments/thumbnail/{attachment_id}", {
+          params: { path: { attachment_id: imageAttachmentId } },
+          headers: { Accept },
+          parseAs: "blob",
+        });
+        assertStatus(403, thumbnail);
+        if (Accept === "application/json") {
+          assertEmptyErrorBody(thumbnail);
+        } else {
+          assert.match(thumbnail.response.headers.get("content-type") ?? "", /^text\/html/);
+          assert(thumbnail.error);
+        }
       }
-      assertStatus(
-        404,
-        await client.GET("/attachments/thumbnail/{attachment_id}", {
-          params: { path: { attachment_id: 999999 } },
-          headers: { Accept: "*/*" },
-          parseAs: "blob",
-        })
-      );
-      assertStatus(
-        404,
-        await client.GET("/attachments/thumbnail/{attachment_id}", {
-          params: { path: { attachment_id: attachmentId } },
-          headers: { Accept: "*/*" },
-          parseAs: "blob",
-        })
-      );
+      const missingThumbnail = await client.GET("/attachments/thumbnail/{attachment_id}", {
+        params: { path: { attachment_id: 999999 } },
+        headers: { Accept: "*/*" },
+        parseAs: "blob",
+      });
+      assertStatus(404, missingThumbnail);
+      assert.match(missingThumbnail.response.headers.get("content-type") ?? "", /^text\/html/);
+      assert(missingThumbnail.error);
     } finally {
       assertStatus(
         204,

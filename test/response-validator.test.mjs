@@ -74,6 +74,23 @@ test("checks JSON when HTML is listed first and permits an explicitly empty HTTP
   );
 });
 
+test("permits a JSON Content-Type on an explicitly empty error", async () => {
+  const responses = {
+    404: {
+      description: "",
+      content: { "text/html": { schema: { type: "string" } } },
+    },
+  };
+  const emptyJsonError = () => new Response(null, {
+    status: 404,
+    headers: { "Content-Type": "application/json" },
+  });
+  const validate = createValidator(responses, undefined, [404]);
+  await validate(emptyJsonError());
+  await assert.rejects(validate(Response.json(null, { status: 404 })), /Content-Type 'application\/json' is not declared/);
+  await assert.rejects(createValidator(responses)(emptyJsonError()), /Content-Type 'application\/json' is not declared/);
+});
+
 test("accepts JSON null through response and schema references and requires a JSON body", async () => {
   const validate = createValidator({
     404: { $ref: "#/components/responses/NotFound" },

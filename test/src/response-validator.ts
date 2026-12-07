@@ -59,7 +59,10 @@ export const createResponseValidator = (
     if (media && media.toLowerCase() !== "application/json") return;
 
     const text = await response.clone().text();
-    if (text === "" && (media || actualType === "") && allowEmptyBody) return;
+    // Redmine can send a JSON Content-Type with a documented empty body.
+    const emptyBodyHasExpectedType =
+      media !== undefined || actualType === "" || actualType === "application/json";
+    if (allowEmptyBody && text === "" && emptyBodyHasExpectedType) return;
 
     assert(
       media,

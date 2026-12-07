@@ -1,7 +1,8 @@
 name: v
 in: query
 description: |-
-  Values for each field in `f[]`. Encode each value as `v[field][]=value`; for example, send `op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to filter for records in projects 1 and 2.
+  Values for each field in `f[]`. Encode each value as `v[field][]=value`.
+  For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to `/issues.json` to select issues in projects 1 and 2.
   OpenAPI leaves serialization of array values in `deepObject` parameters undefined. Configure your client serializer to send the repeated bracketed keys shown above.
 schema:
   type: object
