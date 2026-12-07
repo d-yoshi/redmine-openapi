@@ -47,6 +47,7 @@ post:
                   id:
                     type: integer
                   token:
+                    description: Token for attaching the uploaded file. Redmine treats the token as invalid once the file has been attached.
                     type: string
     406:
       description: ""
