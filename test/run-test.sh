@@ -205,6 +205,17 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
   end
   news.comments.find_or_create_by!(author: admin, content: 'API comment fixture')
 
+  source_wiki, destination_wiki = %w[wiki-move-source wiki-move-target].map do |identifier|
+    project = Project.find_or_create_by!(identifier: identifier) { |entry| entry.name = identifier }
+    project.enable_module!('wiki')
+    project.reload.wiki
+  end
+  moved_page = destination_wiki.pages.find_by(title: 'MovedPage') ||
+               source_wiki.pages.find_or_create_by!(title: 'MovedPage')
+  content = moved_page.content || moved_page.build_content(author: admin)
+  content.update!(text: 'Original wiki content')
+  moved_page.update!(wiki: destination_wiki) if moved_page.wiki_id != destination_wiki.id
+
   # The API sets updated_on automatically; fixed timestamps avoid clock-dependent boundary tests.
   timestamp_project = Project.find_by(identifier: 'timestamp-filter-fixture') ||
                       Project.create!(name: 'Timestamp Filter Fixture', identifier: 'timestamp-filter-fixture')

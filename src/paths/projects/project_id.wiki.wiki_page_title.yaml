@@ -62,6 +62,7 @@ put:
       $ref: ../../components/responses.yaml#/ValidationErrors
     "404":
       $ref: ../../components/responses.yaml#/ResourceNotFound
+  description: When the requested title refers to a redirect, Redmine updates the destination page directly and returns 204 on success.
 
 delete:
   tags:
@@ -77,7 +78,7 @@ delete:
       description: ""
     "302":
       $ref: ../../components/responses.yaml#/WikiRedirect
-  description: When the requested title refers to a redirect, Redmine returns 302 without deleting the page. Send the DELETE request to the current title to delete the page.
+  description: To delete the page after a 302 response, send a DELETE request using the project and title in `Location`.
 
 patch:
   tags:
@@ -101,4 +102,4 @@ patch:
       $ref: ../../components/responses.yaml#/WikiContentConflict
     "422":
       $ref: ../../components/responses.yaml#/ValidationErrors
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+  description: Equivalent to PUT on this path, including updates to the destination page when the requested title refers to a redirect.

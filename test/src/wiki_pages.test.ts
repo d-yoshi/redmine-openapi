@@ -367,6 +367,36 @@ describe("Wiki Pages", () => {
     assert.equal(current.data!.wiki_page.text, text);
   });
 
+  test("GET redirects and PUT updates the page after a cross-project wiki move", async () => {
+    const route = "/projects/{project_id}/wiki/{wiki_page_title}.json";
+    const oldPath = { project_id: "wiki-move-source", wiki_page_title: "MovedPage" };
+    const currentPath = { ...oldPath, project_id: "wiki-move-target" };
+
+    const previous = await client.GET(route, { params: { path: oldPath } });
+    assertStatus(302, previous);
+    const location = previous.response.headers.get("location");
+    assert(location, "Expected a Location header on the Wiki redirect");
+    assert.equal(
+      new URL(location, previous.response.url).pathname,
+      `/projects/${currentPath.project_id}/wiki/${currentPath.wiki_page_title}`
+    );
+
+    const beforeUpdate = await client.GET(route, { params: { path: currentPath } });
+    assertStatus(200, beforeUpdate);
+    assert.equal(beforeUpdate.data!.wiki_page.text, "Original wiki content");
+
+    const text = "Updated through the previous project URL";
+    const updated = await client.PUT(route, {
+      params: { path: oldPath },
+      body: { wiki_page: { text } },
+    });
+    assertStatus(204, updated);
+
+    const afterUpdate = await client.GET(route, { params: { path: currentPath } });
+    assertStatus(200, afterUpdate);
+    assert.equal(afterUpdate.data!.wiki_page.text, text);
+  });
+
   test("PUT /projects/{project_id}/wiki/{wiki_page_title}.json (set start page)", async () => {
     const response = await client.PUT(
       "/projects/{project_id}/wiki/{wiki_page_title}.json",

@@ -8,10 +8,10 @@ PreconditionFailed:
   description: Invalid X-Redmine-Switch-User header. Returns 412 when the specified user does not exist or is not active. Only applicable to admin users using the X-Redmine-Switch-User header.
 
 WikiRedirect:
-  description: Redmine redirects requests for an old wiki page title to the page's current title after a rename or move. This also applies when the configured start-page title points to that redirect.
+  description: Redirect from a wiki page's former URL after a rename or move. Redmine can also return this response when the configured start-page title points to a redirect.
   headers:
     Location:
-      description: The target page URL omits the `.json` suffix and the original query string. Redmine can select the response format for that URL from the `Accept` header.
+      description: The URL points to the page's current project and title. Redmine omits the `.json` suffix and original query string. Requests to this URL can use the `Accept` header to select the response format.
       schema:
         type: string
 

@@ -3562,6 +3562,7 @@ paths:
           $ref: '#/components/responses/PreconditionFailed'
         '422':
           $ref: '#/components/responses/ValidationErrors'
+      description: When the requested title refers to a redirect, Redmine updates the destination page directly and returns 204 on success.
     delete:
       tags:
         - Wiki Pages
@@ -3582,7 +3583,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-      description: When the requested title refers to a redirect, Redmine returns 302 without deleting the page. Send the DELETE request to the current title to delete the page.
+      description: To delete the page after a 302 response, send a DELETE request using the project and title in `Location`.
     patch:
       tags:
         - Wiki Pages
@@ -3611,7 +3612,7 @@ paths:
           $ref: '#/components/responses/PreconditionFailed'
         '422':
           $ref: '#/components/responses/ValidationErrors'
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+      description: Equivalent to PUT on this path, including updates to the destination page when the requested title refers to a redirect.
   /projects/{project_id}/wiki/{wiki_page_title}/{version_id}.json:
     get:
       tags:
@@ -3654,7 +3655,7 @@ paths:
           description: ''
         '412':
           $ref: '#/components/responses/PreconditionFailed'
-      description: Returns the requested content version. If the requested title is a redirect, the 302 response has a `Location` header that points to the current title and retains the requested version number.
+      description: In a 302 response, the `Location` path retains the requested version number.
   /queries.json:
     get:
       tags:
@@ -5341,10 +5342,10 @@ components:
           schema:
             $ref: '#/components/schemas/errors'
     WikiRedirect:
-      description: Redmine redirects requests for an old wiki page title to the page's current title after a rename or move. This also applies when the configured start-page title points to that redirect.
+      description: Redirect from a wiki page's former URL after a rename or move. Redmine can also return this response when the configured start-page title points to a redirect.
       headers:
         Location:
-          description: The target page URL omits the `.json` suffix and the original query string. Redmine can select the response format for that URL from the `Accept` header.
+          description: The URL points to the page's current project and title. Redmine omits the `.json` suffix and original query string. Requests to this URL can use the `Accept` header to select the response format.
           schema:
             type: string
     WikiPageCreated:
