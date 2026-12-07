@@ -2545,7 +2545,9 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
+          description: |-
+            The body is empty for an unknown project.
+            If no saved query matches `query_id` in the request's project context, the body is a JSON object with `status` and `error` fields.
           content:
             application/json:
               schema:
@@ -2899,7 +2901,9 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
+          description: |-
+            The body is empty for an unknown project.
+            If no saved query matches `query_id` in the request's project context, the body is a JSON object with `status` and `error` fields.
           content:
             application/json:
               schema:
@@ -6252,7 +6256,7 @@ components:
             properties:
               id:
                 type: integer
-                description: Use this ID when updating a journal. Redmine counts hidden journals when numbering `#note-N` anchors on the issue page, so the displayed number can differ from the journal's position in this array.
+                description: Use this ID when updating a journal. The `#note-N` anchor number on the issue page can differ from the journal's position in this array.
               user:
                 $ref: '#/components/schemas/id_name'
               notes:

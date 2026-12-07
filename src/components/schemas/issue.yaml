@@ -145,7 +145,7 @@ properties:
       properties:
         id:
           type: integer
-          description: Use this ID when updating a journal. Redmine counts hidden journals when numbering `#note-N` anchors on the issue page, so the displayed number can differ from the journal's position in this array.
+          description: Use this ID when updating a journal. The `#note-N` anchor number on the issue page can differ from the journal's position in this array.
         user:
           $ref: ./id_name.yaml
         notes:

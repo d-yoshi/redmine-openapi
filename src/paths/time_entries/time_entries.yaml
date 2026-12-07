@@ -216,7 +216,9 @@ get:
           schema:
             $ref: ../../components/schemas/response/get_time_entries_response.yaml
     "404":
-      description: The body is empty for an unknown project and contains a framework error object when no saved query matches the ID in the request's project context.
+      description: |-
+        The body is empty for an unknown project.
+        If no saved query matches `query_id` in the request's project context, the body is a JSON object with `status` and `error` fields.
       content:
         application/json:
           schema:
