@@ -1,13 +1,13 @@
 # Unofficial OpenAPI specification for the Redmine API
 
 [![CI](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml/badge.svg)](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml)
-[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fd-yoshi%2Fredmine-openapi%2Freleases%2Flatest&query=%24.tag_name&label=Latest%20release)](https://github.com/d-yoshi/redmine-openapi/releases/latest)
+**[Latest release](https://github.com/d-yoshi/redmine-openapi/releases/latest)**
 
-An OpenAPI specification for the Redmine API, based on the official docs and source code and tested against a running Redmine instance. The standard series also describes outbound webhooks.
+The specification covers Redmine's REST API and outbound webhooks. We verify the definitions against Redmine's official documentation, source code, and a running instance.
 
 ## Documentation
 
-Browse the [API reference](https://d-yoshi.github.io/redmine-openapi/) for the standard release.
+Browse the [API reference](https://d-yoshi.github.io/redmine-openapi/) for the release marked **Latest** on GitHub.
 
 See the [maintenance policy](docs/maintenance-policy.md) for maintained versions and backport criteria, and the [guide index](docs/README.md) for customization, testing, and release procedures.
 
@@ -30,7 +30,7 @@ For a specific release, replace `<tag>` in this URL with the full release tag.
 https://github.com/d-yoshi/redmine-openapi/releases/download/<tag>/openapi.yaml
 ```
 
-This URL downloads the standard release selected as GitHub Latest.
+This URL downloads `openapi.yaml` from the release marked **Latest** on GitHub.
 
 ```text
 https://github.com/d-yoshi/redmine-openapi/releases/latest/download/openapi.yaml
