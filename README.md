@@ -3,7 +3,7 @@
 [![CI](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml/badge.svg)](https://github.com/d-yoshi/redmine-openapi/actions/workflows/ci.yaml)
 [![Latest release](https://badgen.net/github/release/d-yoshi/redmine-openapi/latest?label=Latest%20release)](https://github.com/d-yoshi/redmine-openapi/releases/latest)
 
-The specification covers Redmine's REST API and outbound webhooks. We verify the definitions against Redmine's official documentation, source code, and a running instance.
+This specification covers Redmine's REST API and outbound webhooks. It draws on Redmine's official documentation and source code. Automated tests check the definitions against a running Redmine instance.
 
 ## Documentation
 
