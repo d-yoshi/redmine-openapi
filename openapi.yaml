@@ -4,9 +4,9 @@ info:
   description: |-
     This unofficial OpenAPI specification describes the Redmine 7.0.4 REST API and outbound webhooks. The REST API coverage includes JSON requests and responses, file uploads, attachment downloads, and thumbnails.
 
-    Anonymous access depends on the Redmine instance's settings, project visibility, and permissions. This specification identifies operations that require authentication or administrator privileges.
+    Anonymous access to the REST API depends on the Redmine instance's settings, project visibility, and permissions.
 
-    XML and JSONP responses are outside the scope of this specification. When JSONP support is enabled in Redmine, clients can request JSONP responses using the `callback` or `jsonp` query parameter. These parameters are not declared on individual operations.
+    XML and JSONP responses are outside the scope of this specification. When JSONP support is enabled in Redmine, clients can request JSONP responses using the `callback` or `jsonp` query parameter.
   contact:
     name: d-yoshi/redmine-openapi
     url: https://github.com/d-yoshi/redmine-openapi
