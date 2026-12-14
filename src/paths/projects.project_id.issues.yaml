@@ -456,7 +456,9 @@ get:
         application/json:
           schema:
             $ref: ../components/schemas/errors.yaml
-  description: Lists visible issues. Without a saved query or explicit status filter, only open issues are returned. Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
+  description: |-
+    Lists visible issues. Redmine returns only open issues when the request omits `query_id`, `status_id`, and `f[]`. To restrict results by status with `f[]`, include `status_id` in the filter list.
+    Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
 
 post:
   tags:

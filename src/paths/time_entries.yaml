@@ -24,7 +24,10 @@ get:
         type: string
     - name: project_id
       in: query
-      description: Project ID or identifier that scopes results to a project. Use `subproject_id` to control which subprojects to include. To filter by multiple project IDs or use an operator, omit this parameter and use `f[]`, `op`, and `v`.
+      description: |-
+        A single project ID or identifier selects the project context. Use `subproject_id` to control which subprojects to include.
+        For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+        For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
       schema:
         type: string
     - name: spent_on

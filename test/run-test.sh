@@ -212,6 +212,40 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
     Issue.where(id: issue.id).update_all(updated_on: Time.utc(2024, 1, 1, 8, 0, 0) + offset)
   end
 
+  User.current = admin
+  filter_tracker = Tracker.first!
+  filter_projects = %w[member bookmark].map do |kind|
+    identifier = "project-filter-#{kind}"
+    project = Project.find_or_create_by!(identifier: identifier) { |entry| entry.name = identifier }
+    project.trackers = [filter_tracker]
+    project.enable_module!('issue_tracking')
+    project.enable_module!('time_tracking')
+    issue = project.issues.find_or_create_by!(subject: identifier) do |entry|
+      entry.tracker = filter_tracker
+      entry.author = admin
+    end
+    project.time_entries.find_or_create_by!(comments: identifier) do |entry|
+      entry.issue = issue
+      entry.user = admin
+      entry.activity = TimeEntryActivity.where(active: true, project_id: nil).first!
+      entry.hours = 1
+      entry.spent_on = Date.new(2024, 1, 1)
+    end
+    project
+  end
+  member_project, bookmarked_project = filter_projects
+  Member.find_or_create_by!(project: member_project, user: admin) do |member|
+    member.roles = [Role.givable.first!]
+  end
+  admin.pref[:bookmarked_project_ids] = (admin.bookmarked_project_ids | [bookmarked_project.id]).join(',')
+  admin.pref.save!
+  closed_status = IssueStatus.find_by(is_closed: true) || IssueStatus.create!(name: 'Closed filter fixture', is_closed: true)
+  member_project.issues.find_or_create_by!(subject: 'project-filter-member-closed') do |entry|
+    entry.tracker = filter_tracker
+    entry.author = admin
+    entry.status = closed_status
+  end
+
   puts 'Setup completed!'
 RUBY
 

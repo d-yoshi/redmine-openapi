@@ -141,7 +141,10 @@ paths:
             type: string
         - name: project_id
           in: query
-          description: Project ID or identifier selecting the project context. Query operators and multiple IDs are not accepted here. Subprojects are included according to the installation setting unless `subproject_id` overrides it. To select multiple projects, omit this parameter and use explicit `f[]`, `op`, and `v` filters.
+          description: |-
+            A single project ID or identifier selects the project context. Subprojects are included according to the installation setting unless `subproject_id` overrides it.
+            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
         - name: subproject_id
@@ -563,7 +566,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-      description: Lists visible issues. Without a saved query or explicit status filter, only open issues are returned. Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
+      description: |-
+        Lists visible issues. Redmine returns only open issues when the request omits `query_id`, `status_id`, and `f[]`. To restrict results by status with `f[]`, include `status_id` in the filter list.
+        Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
     post:
       tags:
         - Issues
@@ -1315,7 +1320,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-      description: Lists visible issues. Without a saved query or explicit status filter, only open issues are returned. Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
+      description: |-
+        Lists visible issues. Redmine returns only open issues when the request omits `query_id`, `status_id`, and `f[]`. To restrict results by status with `f[]`, include `status_id` in the filter list.
+        Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
     post:
       tags:
         - Issues
@@ -2796,7 +2803,10 @@ paths:
             type: string
         - name: project_id
           in: query
-          description: Project ID or identifier that scopes results to a project. Use `subproject_id` to control which subprojects to include. To filter by multiple project IDs or use an operator, omit this parameter and use `f[]`, `op`, and `v`.
+          description: |-
+            A single project ID or identifier selects the project context. Use `subproject_id` to control which subprojects to include.
+            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
         - name: spent_on
@@ -6884,7 +6894,7 @@ components:
                     description: Content version for optimistic locking. When `text` changes, a supplied version that differs from the current content version causes a 409 Conflict response. Unchanged text does not cause a version conflict.
                     type: integer
                   parent_title:
-                    description: Title of the parent wiki page. Sets this page as a child in the page hierarchy.
+                    description: Title of the parent wiki page. Send an empty string to remove the parent, or omit this field to keep the current parent. Changing the parent of an existing page requires the `rename_wiki_pages` permission.
                     type: string
                   title:
                     description: New title for the page (rename). Requires the rename_wiki_pages permission.
