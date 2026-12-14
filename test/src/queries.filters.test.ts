@@ -1,6 +1,18 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { assertEmptyErrorBody, assertStatus, client, createTestUser, deleteTestProject, runCleanup } from "./helpers.js";
+import { assertEmptyErrorBody, assertStatus, client, createTestUser, deleteTestProject, runCleanup, type IssuesQuery } from "./helpers.js";
+
+type ExplicitFilters = Pick<IssuesQuery, "f[]" | "op" | "v">;
+
+function serializeExplicitFilters(query: ExplicitFilters): string {
+  const encoded = new URLSearchParams();
+  for (const field of query["f[]"] ?? []) encoded.append("f[]", field);
+  for (const [field, operator] of Object.entries(query.op ?? {})) encoded.append(`op[${field}]`, operator);
+  for (const [field, values] of Object.entries(query.v ?? {})) {
+    for (const value of values) encoded.append(`v[${field}][]`, value);
+  }
+  return encoded.toString();
+}
 
 describe("Shared query parameters", () => {
   const marker = `query${Date.now()}`;
@@ -185,15 +197,22 @@ describe("Shared query parameters", () => {
   });
 
   test("saved time-entry queries ignore from and to", async () => {
+    const path = { project_id: projectIds[0] };
     for (const dateFilter of [{ from: "2099-01-01" }, { to: "2000-01-01" }]) {
+      const control = await client.GET("/projects/{project_id}/time_entries.json", {
+        params: { path, query: dateFilter },
+      });
+      assertStatus(200, control);
+      assert.deepEqual(control.data!.time_entries, []);
+
       const result = await client.GET("/projects/{project_id}/time_entries.json", {
         params: {
-          path: { project_id: projectIds[0] },
+          path,
           query: { query_id: saved("TimeEntryQuery"), sort: "spent_on:asc", ...dateFilter },
         },
       });
       assertStatus(200, result);
-      assert.deepEqual(result.data?.time_entries.map((entry) => entry.id), [...entryIds].reverse());
+      assert.deepEqual(result.data!.time_entries.map((entry) => entry.id), [...entryIds].reverse());
     }
   });
 
@@ -233,15 +252,7 @@ describe("Shared query parameters", () => {
           v: { project_id: projectIds.map(String) },
         },
       },
-      querySerializer: (query) => {
-        const encoded = new URLSearchParams();
-        for (const field of query["f[]"] ?? []) encoded.append("f[]", field);
-        for (const [field, operator] of Object.entries(query.op ?? {}))
-          encoded.append(`op[${field}]`, operator);
-        for (const [field, values] of Object.entries(query.v ?? {}))
-          for (const value of values) encoded.append(`v[${field}][]`, value);
-        return encoded.toString();
-      },
+      querySerializer: serializeExplicitFilters,
     });
     assertStatus(200, result);
     assert.deepEqual(
@@ -366,6 +377,73 @@ describe("Shared query parameters", () => {
       });
       assertStatus(200, result);
       assert.deepEqual(result.data!.time_entries.map((item) => item.id), [entry.data!.time_entry.id]);
+    }
+  });
+});
+
+describe("Explicit project filters", () => {
+  const memberProject = "project-filter-member";
+  const bookmarkedProject = "project-filter-bookmark";
+  const closedIssue = "project-filter-member-closed";
+
+  test("explicit filters replace the open-status default on both issue lists", async () => {
+    const path = { project_id: memberProject };
+    const query = {
+      "f[]": ["subject"],
+      op: { subject: "~" },
+      v: { subject: [memberProject] },
+    };
+
+    const globalDefault = await client.GET("/issues.json", {
+      params: { query: { project_id: memberProject } },
+    });
+    const scopedDefault = await client.GET("/projects/{project_id}/issues.json", {
+      params: { path },
+    });
+    for (const result of [globalDefault, scopedDefault]) {
+      assertStatus(200, result);
+      assert.deepEqual(result.data!.issues.map((issue) => issue.subject), [memberProject]);
+    }
+
+    const globalExplicit = await client.GET("/issues.json", {
+      params: { query },
+      querySerializer: serializeExplicitFilters,
+    });
+    const scopedExplicit = await client.GET("/projects/{project_id}/issues.json", {
+      params: { path, query },
+      querySerializer: serializeExplicitFilters,
+    });
+    for (const result of [globalExplicit, scopedExplicit]) {
+      assertStatus(200, result);
+      assert.deepEqual(result.data!.issues.map((issue) => issue.subject).sort(), [memberProject, closedIssue]);
+    }
+  });
+
+  test("global project filters match memberships and bookmarks", async () => {
+    for (const { value, operator, expectedIssues, expectedEntry } of [
+      { value: "mine", operator: "=", expectedIssues: [memberProject, closedIssue], expectedEntry: memberProject },
+      { value: "bookmarks", operator: "=", expectedIssues: [bookmarkedProject], expectedEntry: bookmarkedProject },
+      { value: "mine", operator: "!", expectedIssues: [bookmarkedProject], expectedEntry: bookmarkedProject },
+    ]) {
+      const projectFilter = (field: "subject" | "comments") => ({
+        "f[]": ["project_id", field],
+        op: { project_id: operator, [field]: "~" },
+        v: { project_id: [value], [field]: ["project-filter-"] },
+      });
+
+      const issues = await client.GET("/issues.json", {
+        params: { query: projectFilter("subject") },
+        querySerializer: serializeExplicitFilters,
+      });
+      assertStatus(200, issues);
+      assert.deepEqual(issues.data!.issues.map((issue) => issue.subject).sort(), expectedIssues);
+
+      const entries = await client.GET("/time_entries.json", {
+        params: { query: projectFilter("comments") },
+        querySerializer: serializeExplicitFilters,
+      });
+      assertStatus(200, entries);
+      assert.deepEqual(entries.data!.time_entries.map((entry) => entry.comments), [expectedEntry]);
     }
   });
 });

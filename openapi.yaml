@@ -142,7 +142,10 @@ paths:
             type: string
         - name: project_id
           in: query
-          description: Project ID or identifier selecting the project context. Query operators and multiple IDs are not accepted here. Subprojects are included according to the installation setting unless `subproject_id` overrides it. To select multiple projects, omit this parameter and use explicit `f[]`, `op`, and `v` filters.
+          description: |-
+            A single project ID or identifier selects the project context. Subprojects are included according to the installation setting unless `subproject_id` overrides it.
+            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
         - name: subproject_id
@@ -553,7 +556,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-      description: Lists visible issues. Without a saved query or explicit status filter, only open issues are returned. Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
+      description: |-
+        Lists visible issues. Redmine returns only open issues when the request omits `query_id`, `status_id`, and `f[]`. To restrict results by status with `f[]`, include `status_id` in the filter list.
+        Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
     post:
       tags:
         - Issues
@@ -1208,7 +1213,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
-      description: Lists visible issues. Without a saved query or explicit status filter, only open issues are returned. Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
+      description: |-
+        Lists visible issues. Redmine returns only open issues when the request omits `query_id`, `status_id`, and `f[]`. To restrict results by status with `f[]`, include `status_id` in the filter list.
+        Available filters depend on the project modules, enabled core fields, custom fields and the current user's permissions.
     post:
       tags:
         - Issues
@@ -2351,7 +2358,10 @@ paths:
             type: string
         - name: project_id
           in: query
-          description: Project ID or identifier that scopes results to a project. Use `subproject_id` to control which subprojects to include. To filter by multiple project IDs or use an operator, omit this parameter and use `f[]`, `op`, and `v`.
+          description: |-
+            A single project ID or identifier selects the project context. Use `subproject_id` to control which subprojects to include.
+            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
         - name: spent_on
@@ -6251,10 +6261,10 @@ components:
             - 'null'
         spent_hours:
           type: number
-          description: Available only in REST API responses when the current user can view spent time in the project.
+          description: Returned when the current user can view spent time in the project.
         total_spent_hours:
           type: number
-          description: Available only in REST API responses when the current user can view spent time in the project.
+          description: Returned when the current user can view spent time in the project.
         custom_fields:
           type: array
           items:
@@ -6272,7 +6282,7 @@ components:
             - 'null'
           format: date-time
         changesets:
-          description: In REST API responses, Redmine orders changesets by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+          description: Redmine orders changesets by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
             type: object
@@ -6294,7 +6304,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/issue_child'
-          description: Included in REST API responses with `include=children` when descendants exist. Contains only visible descendants. The array may be empty when all descendants are hidden.
+          description: Included with `include=children` when descendants exist. Contains only visible descendants. The array may be empty when all descendants are hidden.
         attachments:
           type: array
           items:
@@ -6303,10 +6313,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/issue_relation'
-          description: Included in REST API responses with `include=relations` when at least one relation to a visible issue exists.
+          description: Included with `include=relations` when at least one relation to a visible issue exists.
         journals:
           description: |-
-            Included in REST API responses with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
+            Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
             Redmine omits journals with no notes and no changes visible to the current user.
             Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
@@ -6377,7 +6387,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/id_name'
-          description: Users and regular groups watching the issue. Included in REST API responses with `include=watchers` when the current user can view issue watchers.
+          description: Users and regular groups watching the issue. Included with `include=watchers` when the current user can view issue watchers.
         allowed_statuses:
           type: array
           items:
@@ -7847,7 +7857,7 @@ components:
           items:
             $ref: '#/components/schemas/attachment'
         comments:
-          description: In REST API responses, Redmine orders comments by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+          description: Redmine orders comments by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
             $ref: '#/components/schemas/news_comment'
@@ -8154,10 +8164,10 @@ components:
             - 'null'
         estimated_hours:
           type: number
-          description: Available only in REST API responses when the current user can view spent time in the version's project.
+          description: Returned when the current user can view spent time in the version's project.
         spent_hours:
           type: number
-          description: Available only in REST API responses when the current user can view spent time in the version's project.
+          description: Returned when the current user can view spent time in the version's project.
         custom_fields:
           type: array
           items:
@@ -8336,7 +8346,7 @@ components:
               description: Content version for optimistic locking. When `text` changes, a supplied version that differs from the current content version causes a 409 Conflict response. Unchanged text does not cause a version conflict.
               type: integer
             parent_title:
-              description: Title of the parent wiki page. Sets this page as a child in the page hierarchy.
+              description: Title of the parent wiki page. Send an empty string to remove the parent, or omit this field to keep the current parent. Changing the parent of an existing page requires the `rename_wiki_pages` permission.
               type: string
             title:
               description: New title for the page (rename). Requires the rename_wiki_pages permission.
@@ -9288,6 +9298,98 @@ components:
       description: |-
         Creation events use the resource's creation time. Deletion events and `news.updated` use the time Redmine builds the payload.
         When `issue.updated` includes a journal, the timestamp equals `data.journal.created_on`. All other update events use the resource's last update time.
+    webhook_issue:
+      type: object
+      required:
+        - id
+        - project
+        - tracker
+        - status
+        - priority
+        - author
+        - subject
+        - description
+        - start_date
+        - due_date
+        - done_ratio
+        - is_private
+        - estimated_hours
+        - total_estimated_hours
+        - created_on
+        - updated_on
+        - closed_on
+      properties:
+        id:
+          type: integer
+        project:
+          $ref: '#/components/schemas/id_name'
+        tracker:
+          $ref: '#/components/schemas/id_name'
+        status:
+          $ref: '#/components/schemas/issue_status.summary'
+        priority:
+          $ref: '#/components/schemas/id_name'
+        author:
+          $ref: '#/components/schemas/id_name'
+        assigned_to:
+          $ref: '#/components/schemas/id_name'
+        category:
+          $ref: '#/components/schemas/id_name'
+        fixed_version:
+          $ref: '#/components/schemas/id_name'
+        parent:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+        subject:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        start_date:
+          type:
+            - string
+            - 'null'
+          format: date
+        due_date:
+          type:
+            - string
+            - 'null'
+          format: date
+        done_ratio:
+          type: integer
+          minimum: 0
+          maximum: 100
+        is_private:
+          type: boolean
+        estimated_hours:
+          type:
+            - number
+            - 'null'
+        total_estimated_hours:
+          type:
+            - number
+            - 'null'
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/custom_field_value'
+          description: Visible custom-field values. Omitted when no custom fields are visible.
+        created_on:
+          type: string
+          format: date-time
+        updated_on:
+          type: string
+          format: date-time
+        closed_on:
+          type:
+            - string
+            - 'null'
+          format: date-time
     webhook_issue_event:
       type: object
       required:
@@ -9303,7 +9405,12 @@ components:
         timestamp:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
-          $ref: '#/components/schemas/issue_response'
+          type: object
+          required:
+            - issue
+          properties:
+            issue:
+              $ref: '#/components/schemas/webhook_issue'
     webhook_journal:
       type: object
       required:
@@ -9360,7 +9467,7 @@ components:
         - issue
       properties:
         issue:
-          $ref: '#/components/schemas/issue'
+          $ref: '#/components/schemas/webhook_issue'
         journal:
           description: Redmine includes this event's journal if one exists and the webhook owner can view it.
           $ref: '#/components/schemas/webhook_journal'
@@ -9379,6 +9486,31 @@ components:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
           $ref: '#/components/schemas/webhook_issue_updated_data'
+    webhook_news:
+      type: object
+      required:
+        - id
+        - project
+        - author
+        - title
+        - description
+        - created_on
+      properties:
+        id:
+          type: integer
+        project:
+          $ref: '#/components/schemas/id_name'
+        author:
+          $ref: '#/components/schemas/id_name'
+        title:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        created_on:
+          type: string
+          format: date-time
     webhook_news_event:
       type: object
       required:
@@ -9395,7 +9527,12 @@ components:
         timestamp:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
-          $ref: '#/components/schemas/get_news_response'
+          type: object
+          required:
+            - news
+          properties:
+            news:
+              $ref: '#/components/schemas/webhook_news'
     webhook_time_entry_event:
       type: object
       required:
@@ -9413,6 +9550,64 @@ components:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
           $ref: '#/components/schemas/get_time_entry_response'
+    webhook_version:
+      type: object
+      required:
+        - id
+        - project
+        - name
+        - description
+        - status
+        - due_date
+        - sharing
+        - wiki_page_title
+        - created_on
+        - updated_on
+      properties:
+        id:
+          type: integer
+        project:
+          $ref: '#/components/schemas/id_name'
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - open
+            - locked
+            - closed
+        due_date:
+          type:
+            - string
+            - 'null'
+          format: date
+        sharing:
+          type: string
+          enum:
+            - none
+            - descendants
+            - hierarchy
+            - tree
+            - system
+        wiki_page_title:
+          type:
+            - string
+            - 'null'
+        custom_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/custom_field_value'
+          description: Visible custom-field values. Omitted when no custom fields are visible.
+        created_on:
+          type: string
+          format: date-time
+        updated_on:
+          type: string
+          format: date-time
     webhook_version_event:
       type: object
       required:
@@ -9429,7 +9624,51 @@ components:
         timestamp:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
-          $ref: '#/components/schemas/get_version_response'
+          type: object
+          required:
+            - version
+          properties:
+            version:
+              $ref: '#/components/schemas/webhook_version'
+    webhook_wiki_page:
+      type: object
+      required:
+        - title
+        - text
+        - version
+        - author
+        - comments
+        - project
+        - created_on
+        - updated_on
+      properties:
+        title:
+          type: string
+        parent:
+          type: object
+          required:
+            - title
+          properties:
+            title:
+              type: string
+        text:
+          type: string
+        version:
+          type: integer
+        author:
+          $ref: '#/components/schemas/id_name'
+        comments:
+          type:
+            - string
+            - 'null'
+        project:
+          $ref: '#/components/schemas/id_name'
+        created_on:
+          type: string
+          format: date-time
+        updated_on:
+          type: string
+          format: date-time
     webhook_wiki_page_event:
       type: object
       required:
@@ -9446,7 +9685,12 @@ components:
         timestamp:
           $ref: '#/components/schemas/webhook_event_timestamp'
         data:
-          $ref: '#/components/schemas/get_wiki_page_response'
+          type: object
+          required:
+            - wiki_page
+          properties:
+            wiki_page:
+              $ref: '#/components/schemas/webhook_wiki_page'
     webhook_event:
       oneOf:
         - $ref: '#/components/schemas/webhook_issue_event'

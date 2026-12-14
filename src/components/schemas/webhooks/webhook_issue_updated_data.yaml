@@ -4,7 +4,7 @@ required:
   - issue
 properties:
   issue:
-    $ref: ../issue.yaml
+    $ref: ./webhook_issue.yaml
   journal:
     description: Redmine includes this event's journal if one exists and the webhook owner can view it.
     $ref: ./webhook_journal.yaml

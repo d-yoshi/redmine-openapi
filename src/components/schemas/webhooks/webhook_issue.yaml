@@ -1,0 +1,81 @@
+type: object
+additionalProperties: false
+required:
+  - id
+  - project
+  - tracker
+  - status
+  - priority
+  - author
+  - subject
+  - description
+  - start_date
+  - due_date
+  - done_ratio
+  - is_private
+  - estimated_hours
+  - total_estimated_hours
+  - created_on
+  - updated_on
+  - closed_on
+properties:
+  id:
+    type: integer
+  project:
+    $ref: ../id_name.yaml
+  tracker:
+    $ref: ../id_name.yaml
+  status:
+    $ref: ../issue_status.summary.yaml
+  priority:
+    $ref: ../id_name.yaml
+  author:
+    $ref: ../id_name.yaml
+  assigned_to:
+    $ref: ../id_name.yaml
+  category:
+    $ref: ../id_name.yaml
+  fixed_version:
+    $ref: ../id_name.yaml
+  parent:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+    properties:
+      id:
+        type: integer
+  subject:
+    type: string
+  description:
+    type: [string, "null"]
+  start_date:
+    type: [string, "null"]
+    format: date
+  due_date:
+    type: [string, "null"]
+    format: date
+  done_ratio:
+    type: integer
+    minimum: 0
+    maximum: 100
+  is_private:
+    type: boolean
+  estimated_hours:
+    type: [number, "null"]
+  total_estimated_hours:
+    type: [number, "null"]
+  custom_fields:
+    type: array
+    items:
+      $ref: ../custom_field_value.yaml
+    description: Visible custom-field values. Omitted when no custom fields are visible.
+  created_on:
+    type: string
+    format: date-time
+  updated_on:
+    type: string
+    format: date-time
+  closed_on:
+    type: [string, "null"]
+    format: date-time

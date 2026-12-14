@@ -41,10 +41,10 @@ properties:
     type: [string, "null"]
   estimated_hours:
     type: number
-    description: Available only in REST API responses when the current user can view spent time in the version's project.
+    description: Returned when the current user can view spent time in the version's project.
   spent_hours:
     type: number
-    description: Available only in REST API responses when the current user can view spent time in the version's project.
+    description: Returned when the current user can view spent time in the version's project.
   custom_fields:
     type: array
     items:

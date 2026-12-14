@@ -13,4 +13,10 @@ properties:
   timestamp:
     $ref: ./webhook_event_timestamp.yaml
   data:
-    $ref: ../response/issue_response.yaml
+    type: object
+    additionalProperties: false
+    required:
+      - issue
+    properties:
+      issue:
+        $ref: ./webhook_issue.yaml

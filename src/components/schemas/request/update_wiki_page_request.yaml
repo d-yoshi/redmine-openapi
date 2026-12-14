@@ -18,7 +18,7 @@ properties:
         description: Content version for optimistic locking. When `text` changes, a supplied version that differs from the current content version causes a 409 Conflict response. Unchanged text does not cause a version conflict.
         type: integer
       parent_title:
-        description: Title of the parent wiki page. Sets this page as a child in the page hierarchy.
+        description: Title of the parent wiki page. Send an empty string to remove the parent, or omit this field to keep the current parent. Changing the parent of an existing page requires the `rename_wiki_pages` permission.
         type: string
       title:
         description: New title for the page (rename). Requires the rename_wiki_pages permission.

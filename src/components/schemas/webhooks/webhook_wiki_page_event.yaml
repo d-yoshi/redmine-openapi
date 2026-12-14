@@ -14,4 +14,10 @@ properties:
   timestamp:
     $ref: ./webhook_event_timestamp.yaml
   data:
-    $ref: ../response/get_wiki_page_response.yaml
+    type: object
+    additionalProperties: false
+    required:
+      - wiki_page
+    properties:
+      wiki_page:
+        $ref: ./webhook_wiki_page.yaml

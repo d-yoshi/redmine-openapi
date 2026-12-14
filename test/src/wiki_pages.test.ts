@@ -581,6 +581,20 @@ describe("Wiki Pages", () => {
     assertStatus(204, result);
   });
 
+  test("wiki updates preserve the parent on omission and remove it with an empty parent_title", async () => {
+    const params = { path: { project_id: projectIdentifier, wiki_page_title: "ChildPage" } };
+    for (const [parentTitle, expectedParent] of [[undefined, { title: "TestPage" }], ["", undefined]] as const) {
+      const response = await client.PUT("/projects/{project_id}/wiki/{wiki_page_title}.json", {
+        params,
+        body: { wiki_page: { text: "Child page content", parent_title: parentTitle } },
+      });
+      assertStatus(204, response);
+      const page = await client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", { params });
+      assertStatus(200, page);
+      assert.deepEqual(page.data!.wiki_page.parent, expectedParent);
+    }
+  });
+
   test("DELETE /projects/{project_id}/wiki/{wiki_page_title}.json", async () => {
     const response = await client.DELETE(
       "/projects/{project_id}/wiki/{wiki_page_title}.json",
