@@ -17,7 +17,15 @@ properties:
   user:
     $ref: ../id_name.yaml
   details:
+    description: |-
+      Changes visible to the webhook owner. `property` identifies the kind of change. For `attr` (an issue attribute change), `prop_key` names the attribute.
+      `old_value` and `value` hold the previous and new values, respectively.
     type: array
+    examples:
+      - - property: attr
+          prop_key: status_id
+          old_value: "1"
+          value: "2"
     items:
       type: object
       additionalProperties: false

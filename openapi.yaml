@@ -5298,7 +5298,8 @@ webhooks:
       summary: Receive a Redmine webhook event
       operationId: receiveRedmineWebhookEvent
       description: |-
-        When webhooks are enabled, Redmine sends a POST request to the configured URL for each event that matches the webhook's event and project settings. The payload contains the resource data visible to the webhook owner.
+        When webhooks are enabled for the instance, Redmine sends a POST request to the configured URL of each active webhook that matches the event type and project. The webhook owner must have an active account, be allowed to use webhooks in the project, and be able to view the resource.
+
         If the webhook URL includes credentials, Redmine sends them using HTTP Basic authentication.
       security: []
       parameters:
@@ -5315,6 +5316,9 @@ webhooks:
             type: string
             pattern: ^sha256=[0-9a-f]{64}$
       requestBody:
+        description: |-
+          Redmine uses the webhook owner's permissions to determine which fields are visible in `data`. The payload omits fields that require the REST API's `include` parameter, such as `data.issue.journals`.
+          An `issue.updated` payload can include the update's journal as `data.journal`.
         required: true
         content:
           application/json:
@@ -6247,10 +6251,10 @@ components:
             - 'null'
         spent_hours:
           type: number
-          description: Returned when the current user can view spent time in the project.
+          description: Available only in REST API responses when the current user can view spent time in the project.
         total_spent_hours:
           type: number
-          description: Returned when the current user can view spent time in the project.
+          description: Available only in REST API responses when the current user can view spent time in the project.
         custom_fields:
           type: array
           items:
@@ -6268,7 +6272,7 @@ components:
             - 'null'
           format: date-time
         changesets:
-          description: Ordered by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+          description: In REST API responses, Redmine orders changesets by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
             type: object
@@ -6290,7 +6294,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/issue_child'
-          description: Included with `include=children` when descendants exist. Contains only visible descendants; an empty array is possible when all descendants are hidden.
+          description: Included in REST API responses with `include=children` when descendants exist. Contains only visible descendants. The array may be empty when all descendants are hidden.
         attachments:
           type: array
           items:
@@ -6299,10 +6303,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/issue_relation'
-          description: Included with `include=relations` when at least one relation to a visible issue exists.
+          description: Included in REST API responses with `include=relations` when at least one relation to a visible issue exists.
         journals:
           description: |-
-            Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
+            Included in REST API responses with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
             Redmine omits journals with no notes and no changes visible to the current user.
             Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
@@ -6373,7 +6377,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/id_name'
-          description: Users and regular groups watching the issue. Included with `include=watchers` when the current user can view issue watchers.
+          description: Users and regular groups watching the issue. Included in REST API responses with `include=watchers` when the current user can view issue watchers.
         allowed_statuses:
           type: array
           items:
@@ -7843,7 +7847,7 @@ components:
           items:
             $ref: '#/components/schemas/attachment'
         comments:
-          description: Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+          description: In REST API responses, Redmine orders comments by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
             $ref: '#/components/schemas/news_comment'
@@ -8150,10 +8154,10 @@ components:
             - 'null'
         estimated_hours:
           type: number
-          description: Returned when the current user can view spent time in the version's project.
+          description: Available only in REST API responses when the current user can view spent time in the version's project.
         spent_hours:
           type: number
-          description: Returned when the current user can view spent time in the version's project.
+          description: Available only in REST API responses when the current user can view spent time in the version's project.
         custom_fields:
           type: array
           items:
@@ -9281,7 +9285,9 @@ components:
     webhook_event_timestamp:
       type: string
       format: date-time
-      description: Event timestamp. When an issue update includes a journal, this is the journal's creation time.
+      description: |-
+        Creation events use the resource's creation time. Deletion events and `news.updated` use the time Redmine builds the payload.
+        When `issue.updated` includes a journal, the timestamp equals `data.journal.created_on`. All other update events use the resource's last update time.
     webhook_issue_event:
       type: object
       required:
@@ -9319,7 +9325,15 @@ components:
         user:
           $ref: '#/components/schemas/id_name'
         details:
+          description: |-
+            Changes visible to the webhook owner. `property` identifies the kind of change. For `attr` (an issue attribute change), `prop_key` names the attribute.
+            `old_value` and `value` hold the previous and new values, respectively.
           type: array
+          examples:
+            - - property: attr
+                prop_key: status_id
+                old_value: '1'
+                value: '2'
           items:
             type: object
             required:
@@ -9348,7 +9362,7 @@ components:
         issue:
           $ref: '#/components/schemas/issue'
         journal:
-          description: Redmine includes the update's journal when it is visible to the webhook owner.
+          description: Redmine includes this event's journal if one exists and the webhook owner can view it.
           $ref: '#/components/schemas/webhook_journal'
     webhook_issue_updated_event:
       type: object

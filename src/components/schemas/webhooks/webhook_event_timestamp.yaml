@@ -1,3 +1,5 @@
 type: string
 format: date-time
-description: Event timestamp. When an issue update includes a journal, this is the journal's creation time.
+description: |-
+  Creation events use the resource's creation time. Deletion events and `news.updated` use the time Redmine builds the payload.
+  When `issue.updated` includes a journal, the timestamp equals `data.journal.created_on`. All other update events use the resource's last update time.

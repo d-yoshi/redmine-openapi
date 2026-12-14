@@ -4,7 +4,8 @@ post:
   summary: Receive a Redmine webhook event
   operationId: receiveRedmineWebhookEvent
   description: |-
-    When webhooks are enabled, Redmine sends a POST request to the configured URL for each event that matches the webhook's event and project settings. The payload contains the resource data visible to the webhook owner.
+    When webhooks are enabled for the instance, Redmine sends a POST request to the configured URL of each active webhook that matches the event type and project. The webhook owner must have an active account, be allowed to use webhooks in the project, and be able to view the resource.
+
     If the webhook URL includes credentials, Redmine sends them using HTTP Basic authentication.
   security: []
   parameters:
@@ -21,6 +22,9 @@ post:
         type: string
         pattern: "^sha256=[0-9a-f]{64}$"
   requestBody:
+    description: |-
+      Redmine uses the webhook owner's permissions to determine which fields are visible in `data`. The payload omits fields that require the REST API's `include` parameter, such as `data.issue.journals`.
+      An `issue.updated` payload can include the update's journal as `data.journal`.
     required: true
     content:
       application/json:

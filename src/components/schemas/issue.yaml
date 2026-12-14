@@ -67,10 +67,10 @@ properties:
     type: [number, "null"]
   spent_hours:
     type: number
-    description: Returned when the current user can view spent time in the project.
+    description: Available only in REST API responses when the current user can view spent time in the project.
   total_spent_hours:
     type: number
-    description: Returned when the current user can view spent time in the project.
+    description: Available only in REST API responses when the current user can view spent time in the project.
   custom_fields:
     type: array
     items:
@@ -86,7 +86,7 @@ properties:
     type: [string, "null"]
     format: date-time
   changesets:
-    description: Ordered by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
+    description: In REST API responses, Redmine orders changesets by commit time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
     type: array
     items:
       type: object
@@ -109,7 +109,7 @@ properties:
     type: array
     items:
       $ref: ./issue_child.yaml
-    description: Included with `include=children` when descendants exist. Contains only visible descendants; an empty array is possible when all descendants are hidden.
+    description: Included in REST API responses with `include=children` when descendants exist. Contains only visible descendants. The array may be empty when all descendants are hidden.
   attachments:
     type: array
     items:
@@ -118,10 +118,10 @@ properties:
     type: array
     items:
       $ref: ./issue_relation.yaml
-    description: Included with `include=relations` when at least one relation to a visible issue exists.
+    description: Included in REST API responses with `include=relations` when at least one relation to a visible issue exists.
   journals:
     description: |-
-      Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
+      Included in REST API responses with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
       Redmine omits journals with no notes and no changes visible to the current user.
       Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
     type: array
@@ -188,7 +188,7 @@ properties:
     type: array
     items:
       $ref: ./id_name.yaml
-    description: Users and regular groups watching the issue. Included with `include=watchers` when the current user can view issue watchers.
+    description: Users and regular groups watching the issue. Included in REST API responses with `include=watchers` when the current user can view issue watchers.
   allowed_statuses:
     type: array
     items:
