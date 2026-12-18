@@ -50,12 +50,14 @@ get:
     "304":
       description: The ETag matches; no response body is sent.
     "302":
-      description: Redirects to the sign-in page when an anonymous request cannot access the attachment.
+      description: Redmine redirects an anonymous browser-style request to the sign-in page when the attachment requires authentication.
       headers:
         Location:
           description: Sign-in URL.
           schema:
             type: string
+    "401":
+      description: "Redmine returns an empty response when an anonymous request with `Accept: application/json` requires authentication and the REST API is enabled."
     "403":
       description: 'Empty response body for `Accept: application/json`; an HTML access-denied page for browser-style requests.'
       content:

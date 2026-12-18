@@ -417,7 +417,7 @@ describe("Attachments", () => {
     );
   });
 
-  test("anonymous browser-style requests to private attachments redirect to sign-in", async () => {
+  test("anonymous requests to private attachments return a sign-in redirect or an empty 401", async () => {
     const anonymous = createTestClient(undefined, { anonymous: true });
     const download = await anonymous.GET("/attachments/download/{attachment_id}/{filename}", {
       params: { path: { attachment_id: imageAttachmentId, filename: "test.png" } },
@@ -432,6 +432,15 @@ describe("Attachments", () => {
       parseAs: "blob",
     });
     assertStatus(302, thumbnail);
+    assert(thumbnail.response.headers.get("location"));
+
+    const jsonThumbnail = await anonymous.GET("/attachments/thumbnail/{attachment_id}", {
+      params: { path: { attachment_id: imageAttachmentId } },
+      headers: { Accept: "application/json" },
+      parseAs: "blob",
+    });
+    assertStatus(401, jsonThumbnail);
+    assert.equal(jsonThumbnail.error === undefined ? "" : jsonThumbnail.error, "", "Expected an empty error response body");
   });
 
   test("attachment error representations depend on the route and Accept header", async () => {

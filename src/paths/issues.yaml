@@ -119,9 +119,9 @@ get:
     - name: author.role
       in: query
       description: |-
-        Filter by author's role.
+        Filter by the author's role in the issue's project.
         Format: `[operator]value[|value2|...]`
-        Operators: `=` (default), `!` (not equal)
+        Operators: `=` (any listed role, default), `!` (none of the listed roles)
         Examples: `1|2`
       schema:
         type: string
@@ -137,9 +137,10 @@ get:
     - name: assigned_to_role
       in: query
       description: |-
-        Filter by assignee's role.
+        Filter by the assignee's role in the issue's project.
         Format: `[operator]value[|value2|...]`
-        Operators: `=` (default), `!` (not equal), `*` (any), `!*` (none)
+        Operators: `=` (any listed role, default), `!` (none of the listed roles), `*` (project member), `!*` (no project membership)
+        Unassigned issues match `!` and `!*`.
         Examples: `1`, `*`
       schema:
         type: string
@@ -206,7 +207,8 @@ get:
       in: query
       description: |-
         Filter by subject.
-        Format: `<operator>value`
+        Format: `[operator]value`
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `^prefix`
       schema:
@@ -215,7 +217,8 @@ get:
       in: query
       description: |-
         Filter by description.
-        Format: `<operator>value`
+        Format: `[operator]value`
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `!~excluded`
       schema:
@@ -224,7 +227,8 @@ get:
       in: query
       description: |-
         Filter by journal notes.
-        Format: `<operator>value`
+        Format: `[operator]value`
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`
       schema:
@@ -370,7 +374,7 @@ get:
     - name: project.status
       in: query
       description: |-
-        Filter by project status.
+        Filter by project status. Redmine ignores this filter when the project selected by the `project_id` query parameter has no subprojects.
         Format: `[operator]value[|value2|...]`
         Operators: `=` (default), `!` (not equal)
         Values: `1` (active), `5` (closed)

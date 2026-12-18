@@ -47,7 +47,7 @@ get:
       in: query
       description: |-
         Filter by group membership using one group ID. Redmine applies the ID as an `=` filter on `is_member_of_group`.
-        With `query_id`, Redmine applies this filter and replaces any saved `is_member_of_group` filter.
+        This shortcut replaces any `is_member_of_group` filter in the request or saved query.
       schema:
         type: string
     - name: auth_source_id
@@ -144,7 +144,8 @@ get:
       in: query
       description: |-
         Filter by group membership. Separate group IDs with pipes, as in `1|2`.
-        Supports `=` (default), `!` (not equal), `*` (any regular group), and `!*` (no regular group). The `group_id` shortcut takes a single group ID.
+        Use `=` (the default) for users in any of the listed groups and `!` for users in none of them.
+        Use `*` for users in any regular group and `!*` for users in no regular group. The `group_id` shortcut takes a single group ID.
       schema:
         type: string
     - name: sort

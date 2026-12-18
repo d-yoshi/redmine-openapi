@@ -127,7 +127,7 @@ get:
       description: |-
         Filter by issue's subject.
         Format: `[operator]value`
-        A value without an operator uses exact matching. A leading `=` is part of the literal value.
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `*~` (contains any word), `!~` (does not contain), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `^prefix`, `$suffix`
       schema:
@@ -144,9 +144,9 @@ get:
     - name: user.role
       in: query
       description: |-
-        Filter by user's role.
+        Filter by the user's role in the time entry's project.
         Format: `[operator]value[|value2|...]`
-        Operators: `=` (default), `!` (not equal), `*` (any), `!*` (none)
+        Operators: `=` (any listed role, default), `!` (none of the listed roles), `*` (project member), `!*` (no project membership)
         Examples: `1|2`, `*`
       schema:
         type: string
@@ -163,7 +163,7 @@ get:
     - name: activity_id
       in: query
       description: |-
-        Filter by activity.
+        Filter by activity. A system-wide activity ID also matches its project-specific overrides. The `!` operator excludes both.
         Format: `[operator]value[|value2|...]`
         Operators: `=` (default), `!` (not equal)
         Examples: `1|2`, `!3`
@@ -172,7 +172,7 @@ get:
     - name: project.status
       in: query
       description: |-
-        Filter by project's status.
+        Filter by project status. Redmine ignores this filter when the project selected by the `project_id` query parameter has no subprojects.
         Format: `[operator]value[|value2|...]`
         Operators: `=` (default), `!` (not equal)
         Values: `1` (active), `5` (closed)
@@ -184,7 +184,7 @@ get:
       description: |-
         Filter by comments.
         Format: `[operator]value`
-        A value without an operator uses exact matching. A leading `=` is part of the literal value.
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `*~` (contains any word), `!~` (does not contain), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `^prefix`
       schema:

@@ -369,7 +369,7 @@ describe("Users", () => {
     assertStatus(422, response);
   });
 
-  test("native group membership filters support multiple IDs and negation", async (t) => {
+  test("group membership filters support multiple IDs, negation, and the group_id shortcut", async (t) => {
     const otherUserId = await createTestUser("group-filter");
     t.after(async () => {
       assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
@@ -381,17 +381,26 @@ describe("Users", () => {
       body: { user_id: otherUserId },
     }));
 
+    const groupIds = `${originalGroupId}|${filterGroupId}`;
     const included = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { is_member_of_group: `${originalGroupId}|${filterGroupId}` } },
+      params: { path: { format: "json" }, query: { is_member_of_group: groupIds } },
     });
     assertStatus(200, included);
     assert.deepEqual(included.data!.users.map(({ id }) => id).sort((a, b) => a - b), [userId, otherUserId]);
     const excluded = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { is_member_of_group: `!${filterGroupId}` } },
+      params: { path: { format: "json" }, query: { is_member_of_group: `!${groupIds}` } },
     });
     assertStatus(200, excluded);
-    assert(excluded.data!.users.some((u) => u.id === otherUserId));
-    assert(!excluded.data!.users.some((u) => u.id === userId));
+    const excludedIds = excluded.data!.users.map(({ id }) => id);
+    assert(excludedIds.includes(await currentUserId()));
+    assert(!excludedIds.includes(userId));
+    assert(!excludedIds.includes(otherUserId));
+
+    const overridden = await client.GET("/users.{format}", {
+      params: { path: { format: "json" }, query: { group_id: String(filterGroupId), is_member_of_group: String(originalGroupId) } },
+    });
+    assertStatus(200, overridden);
+    assert.deepEqual(overridden.data!.users.map(({ id }) => id), [userId]);
   });
 
   test("user string shortcuts use equality unless an operator is supplied", async () => {

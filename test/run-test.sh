@@ -214,6 +214,7 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
 
   User.current = admin
   filter_tracker = Tracker.first!
+  filter_activity = TimeEntryActivity.where(active: true, project_id: nil).first!
   filter_projects = %w[member bookmark].map do |kind|
     identifier = "project-filter-#{kind}"
     project = Project.find_or_create_by!(identifier: identifier) { |entry| entry.name = identifier }
@@ -224,13 +225,15 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
       entry.tracker = filter_tracker
       entry.author = admin
     end
-    project.time_entries.find_or_create_by!(comments: identifier) do |entry|
-      entry.issue = issue
-      entry.user = admin
-      entry.activity = TimeEntryActivity.where(active: true, project_id: nil).first!
-      entry.hours = 1
-      entry.spent_on = Date.new(2024, 1, 1)
+    activity = filter_activity
+    if kind == 'member'
+      activity = TimeEntryActivity.find_or_create_by!(project: project, parent_id: filter_activity.id) do |override|
+        override.name = filter_activity.name
+        override.active = true
+      end
     end
+    entry = project.time_entries.find_or_initialize_by(comments: identifier)
+    entry.update!(issue: issue, user: admin, activity: activity, hours: 1, spent_on: Date.new(2024, 1, 1))
     project
   end
   member_project, bookmarked_project = filter_projects

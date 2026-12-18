@@ -64,6 +64,11 @@ describe("Time entry filter representations", () => {
       expected: () => entryIds,
     },
     {
+      name: "project status is ignored for a project without subprojects",
+      query: { "project.status": "5" },
+      expected: () => entryIds,
+    },
+    {
       name: "from includes its lower bound",
       query: { from: "2024-01-02" },
       expected: () => entryIds.slice(1),

@@ -7,6 +7,7 @@ import {
   deleteTestProject,
   runCleanup,
   serializeExplicitFilters,
+  someRoleId,
 } from "./helpers.js";
 
 describe("Shared query parameters", () => {
@@ -59,6 +60,7 @@ describe("Shared query parameters", () => {
           project: {
             name: `${marker}-${index}`,
             identifier: `${marker}-${index}`,
+            description: index === 0 ? marker : `=${marker}`,
             enabled_module_names: ["issue_tracking", "time_tracking"],
             custom_fields: [{ id: field("CF Project String"), value }],
           },
@@ -135,6 +137,20 @@ describe("Shared query parameters", () => {
       ),
     ])
   );
+
+  test("project text filters use exact matching and treat leading = as text", async () => {
+    for (const { query, expected } of [
+      { query: { name: `${marker}-0` }, expected: [projectIds[0]] },
+      { query: { name: marker }, expected: [] },
+      { query: { description: marker }, expected: [projectIds[0]] },
+      { query: { description: `=${marker}` }, expected: [projectIds[1]] },
+      { query: { description: `${marker}|=${marker}` }, expected: projectIds },
+    ]) {
+      const response = await client.GET("/projects.{format}", { params: { path: { format: "json" }, query } });
+      assertStatus(200, response);
+      assert.deepEqual(response.data!.projects.map(({ id }) => id).sort((a, b) => a - b), expected, JSON.stringify(query));
+    }
+  });
 
   test("project and user custom-field filters select matching records", async () => {
     const projects = await client.GET("/projects.{format}", {
@@ -357,6 +373,17 @@ describe("Shared query parameters", () => {
     );
   });
 
+  test("time entry text filters accept multiple exact values separated by pipes", async () => {
+    for (const query of [
+      { comments: `${marker}|${marker} suffix` },
+      { "issue.subject": `${marker}|${marker} child` },
+    ]) {
+      const response = await client.GET("/time_entries.{format}", { params: { path: { format: "json" }, query } });
+      assertStatus(200, response);
+      assert.deepEqual(response.data!.time_entries.map(({ id }) => id).sort((a, b) => a - b), entryIds, JSON.stringify(query));
+    }
+  });
+
   test("time-entry updates can clear comments and the optional issue reference", async () => {
     const update = await client.PUT("/time_entries/{time_entry_id}.{format}", {
       params: { path: { format: "json", time_entry_id: entryIds[0] } },
@@ -372,7 +399,7 @@ describe("Shared query parameters", () => {
   });
 });
 
-describe("Explicit project filters", () => {
+describe("Project filters on issue and time entry lists", () => {
   const memberProject = "project-filter-member";
   const bookmarkedProject = "project-filter-bookmark";
   const closedIssue = "project-filter-member-closed";
@@ -435,6 +462,70 @@ describe("Explicit project filters", () => {
       });
       assertStatus(200, entries);
       assert.deepEqual(entries.data!.time_entries.map((entry) => entry.comments), [expectedEntry]);
+    }
+  });
+
+  test("project status filters global lists without a selected project", async () => {
+    for (const [status, expected] of [
+      ["1", [bookmarkedProject, memberProject]],
+      ["5", []],
+    ] as const) {
+      const issues = await client.GET("/issues.{format}", {
+        params: { path: { format: "json" }, query: { subject: "~project-filter-", "project.status": status } },
+      });
+      assertStatus(200, issues);
+      assert.deepEqual(issues.data!.issues.map(({ subject }) => subject).sort(), expected);
+
+      const entries = await client.GET("/time_entries.{format}", {
+        params: { path: { format: "json" }, query: { comments: "~project-filter-", "project.status": status } },
+      });
+      assertStatus(200, entries);
+      assert.deepEqual(entries.data!.time_entries.map(({ comments }) => comments).sort(), expected);
+    }
+  });
+
+  test("role filters use membership in each record's project", async () => {
+    const roleId = await someRoleId();
+    for (const [value, expected] of [
+      [String(roleId), memberProject],
+      [`!${roleId}`, bookmarkedProject],
+    ]) {
+      const issues = await client.GET("/issues.{format}", {
+        params: { path: { format: "json" }, query: { subject: "~project-filter-", "author.role": value } },
+      });
+      assertStatus(200, issues);
+      assert.deepEqual(issues.data!.issues.map(({ subject }) => subject), [expected]);
+
+      const entries = await client.GET("/time_entries.{format}", {
+        params: { path: { format: "json" }, query: { comments: "~project-filter-", "user.role": value } },
+      });
+      assertStatus(200, entries);
+      assert.deepEqual(entries.data!.time_entries.map(({ comments }) => comments), [expected]);
+    }
+  });
+
+  test("activity filters include and exclude project-specific overrides", async () => {
+    const query = { comments: "~project-filter-" };
+    const control = await client.GET("/time_entries.{format}", { params: { path: { format: "json" }, query } });
+    assertStatus(200, control);
+    const activities = new Map(control.data!.time_entries.map(({ comments, activity }) => [comments, activity.id]));
+    const sharedId = activities.get(bookmarkedProject);
+    const overrideId = activities.get(memberProject);
+    assert(sharedId);
+    assert(overrideId);
+    assert.notEqual(sharedId, overrideId);
+
+    for (const [value, expected] of [
+      [String(sharedId), [bookmarkedProject, memberProject]],
+      [String(overrideId), [memberProject]],
+      [`!${sharedId}`, []],
+      [`!${overrideId}`, [bookmarkedProject]],
+    ] as const) {
+      const entries = await client.GET("/time_entries.{format}", {
+        params: { path: { format: "json" }, query: { ...query, activity_id: value } },
+      });
+      assertStatus(200, entries);
+      assert.deepEqual(entries.data!.time_entries.map(({ comments }) => comments).sort(), expected, `activity_id=${value}`);
     }
   });
 });
