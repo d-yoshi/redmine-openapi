@@ -143,7 +143,8 @@ paths:
           in: query
           description: |-
             A single project ID or identifier selects the project context. Subprojects are included according to the installation setting unless `subproject_id` overrides it.
-            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            To match project IDs directly, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Redmine ignores context-dependent filters such as `category_id` and `subproject_id` in this form.
+            Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
             For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
@@ -400,7 +401,8 @@ paths:
             Filter by done ratio (percentage).
             Format: `[operator]value`
             Operators: `=` (default), `>=`, `<=`, `><` (between, pipe-separated), `*` (any), `!*` (none)
-            Examples: `>=50`, `><0|99`, `100`
+            For equality, separate multiple percentages with commas.
+            Examples: `30,40`, `>=50`, `><0|99`, `100`
           schema:
             type: string
         - name: is_private
@@ -1154,7 +1156,8 @@ paths:
             Filter by done ratio (percentage).
             Format: `[operator]value`
             Operators: `=` (default), `>=`, `<=`, `><` (between, pipe-separated), `*` (any), `!*` (none)
-            Examples: `>=50`, `><0|99`, `100`
+            For equality, separate multiple percentages with commas.
+            Examples: `30,40`, `>=50`, `><0|99`, `100`
           schema:
             type: string
         - name: is_private
@@ -2314,8 +2317,8 @@ paths:
         - name: name
           in: query
           description: |-
-            Filter by name, login, or email (contains search).
-            The API always uses the `~` (contains) operator regardless of any operator prefix.
+            Search for a substring in the user's name, login, or email address.
+            Redmine treats an operator prefix such as `~` or `!` as part of the search text.
             With `query_id`, Redmine applies this search and replaces any saved `name` filter.
             Examples: `john`, `admin`
           schema:
@@ -2419,7 +2422,9 @@ paths:
         - $ref: '#/components/parameters/custom_filters'
         - name: is_member_of_group
           in: query
-          description: Filter by group membership. Supports `=` (default), `!`, `*` and `!*`; separate group IDs with pipes. Unlike the legacy `group_id` shortcut, this filter accepts operators.
+          description: |-
+            Filter by group membership. Separate group IDs with pipes, as in `1|2`.
+            Supports `=` (default), `!` (not equal), `*` (any regular group), and `!*` (no regular group). The `group_id` shortcut takes a single group ID.
           schema:
             type: string
         - name: sort
@@ -2804,8 +2809,9 @@ paths:
         - name: project_id
           in: query
           description: |-
-            A single project ID or identifier selects the project context. Use `subproject_id` to control which subprojects to include.
-            For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+            A single project ID or identifier selects the project context. Subprojects are included according to the installation setting unless `subproject_id` overrides it.
+            To match project IDs directly, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Redmine ignores context-dependent filters such as `issue.category_id` and `subproject_id` in this form.
+            Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
             For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
           schema:
             type: string
@@ -4326,7 +4332,7 @@ paths:
           explode: false
         - name: version
           in: query
-          description: Historical content version; an alternative to the versioned page path.
+          description: Historical content version. Supply `version` again when following a redirect, or use the versioned page path to retain the version in the redirect URL.
           schema:
             type: integer
       responses:
@@ -6235,7 +6241,7 @@ paths:
           explode: false
         - name: version
           in: query
-          description: Historical content version; an alternative to the versioned page path.
+          description: Historical version of the start page. Supply `version` again when following a redirect to read that version.
           schema:
             type: integer
       responses:
@@ -7081,7 +7087,9 @@ components:
       name: v
       in: query
       description: |-
-        Values for each field in `f[]`. Encode each value as `v[field][]=value`; for example, send `op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to filter for records in projects 1 and 2.
+        Values for each field in `f[]`. Encode each value as `v[field][]=value`.
+        For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=1&v[project_id][]=2` to `/issues.json` to select issues in projects 1 and 2.
+        For filters that take a comma-separated list, send the list in a single value. For example, send `f[]=done_ratio&op[done_ratio]=%3D&v[done_ratio][]=30,40` to select issues at 30% or 40% completion.
         OpenAPI 3.0 does not standardize nested array serialization in deep objects; configure the client serializer to send these repeated bracketed keys.
       schema:
         type: object
@@ -7148,6 +7156,7 @@ components:
         Comma-separated list of associations to include for each project in the response.
         The `trackers`, `issue_categories`, and `issue_custom_fields` fields require the View issues permission for the project.
         The `time_entry_activities` field requires the View spent time permission for the project.
+        An association that meets the inclusion conditions appears as an empty array when it has no entries.
       schema:
         type: array
         items:

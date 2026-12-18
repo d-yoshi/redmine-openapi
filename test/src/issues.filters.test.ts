@@ -9,6 +9,7 @@ import {
   createTestUser,
   deleteTestProject,
   runCleanup,
+  serializeExplicitFilters,
   someRoleId,
   type IssuesQuery,
 } from "./helpers.js";
@@ -50,10 +51,10 @@ describe("Issue filter representations", () => {
     assert.strictEqual(customField.is_filter, true);
     cfId = customField.id;
 
-    for (const [subject, startDate, assignee] of [
-      ["assigned", "2024-01-01", userId],
-      ["dated", "2024-02-01", otherUserId],
-      ["empty", null, undefined],
+    for (const [subject, startDate, assignee, doneRatio] of [
+      ["assigned", "2024-01-01", userId, 30],
+      ["dated", "2024-02-01", otherUserId, 40],
+      ["empty", null, undefined, 0],
     ] as const) {
       const response = await client.POST("/issues.{format}", {
         params: { path: { format: "json" } },
@@ -63,6 +64,7 @@ describe("Issue filter representations", () => {
             subject,
             start_date: startDate,
             assigned_to_id: assignee,
+            done_ratio: doneRatio,
             custom_fields: [{ id: cfId, value: subject === "assigned" ? "matching" : "other" }],
           },
         },
@@ -109,6 +111,16 @@ describe("Issue filter representations", () => {
       name: "pipe-delimited assignees",
       query: () => ({ assigned_to_id: `${userId}|${otherUserId}` }),
       expected: () => [assignedId, datedId],
+    },
+    {
+      name: "comma-separated completion percentages match both values",
+      query: () => ({ done_ratio: "30,40" }),
+      expected: () => [assignedId, datedId],
+    },
+    {
+      name: "pipe-separated completion percentages match only the first value",
+      query: () => ({ done_ratio: "30|40" }),
+      expected: () => [assignedId],
     },
     {
       name: "negated assignee",
@@ -165,6 +177,64 @@ describe("Issue filter representations", () => {
       });
     }
   }
+
+  test("Explicit completion percentage filters read only the first value", async () => {
+    for (const { values, expected } of [
+      { values: ["30,40"], expected: [assignedId, datedId] },
+      { values: ["30", "40"], expected: [assignedId] },
+    ]) {
+      const result = await client.GET("/issues.{format}", {
+        params: {
+          path: { format: "json" },
+          query: {
+            "f[]": ["project_id", "done_ratio"],
+            op: { project_id: "=", done_ratio: "=" },
+            v: { project_id: [String(projectId)], done_ratio: values },
+          },
+        },
+        querySerializer: serializeExplicitFilters,
+      });
+      assertStatus(200, result);
+      assert.deepEqual(result.data!.issues.map(({ id }) => id).sort((a, b) => a - b), expected);
+    }
+  });
+
+  test("Issue category filters require a project context", async () => {
+    const category = await client.POST("/projects/{project_id}/issue_categories.{format}", {
+      params: { path: { format: "json", project_id: projectId } },
+      body: { issue_category: { name: "Filter category" } },
+    });
+    assertStatus(201, category);
+    const categoryId = category.data!.issue_category.id;
+
+    assertStatus(204, await client.PUT("/issues/{issue_id}.{format}", {
+      params: { path: { format: "json", issue_id: assignedId } },
+      body: { issue: { category_id: categoryId } },
+    }));
+
+    const context = await client.GET("/issues.{format}", {
+      params: {
+        path: { format: "json" },
+        query: { project_id: String(projectId), category_id: String(categoryId) },
+      },
+    });
+    assertStatus(200, context);
+    assert.deepEqual(context.data!.issues.map(({ id }) => id), [assignedId]);
+
+    const explicit = await client.GET("/issues.{format}", {
+      params: {
+        path: { format: "json" },
+        query: {
+          "f[]": ["project_id", "category_id"],
+          op: { project_id: "=", category_id: "=" },
+          v: { project_id: [String(projectId)], category_id: [String(categoryId)] },
+        },
+      },
+      querySerializer: serializeExplicitFilters,
+    });
+    assertStatus(200, explicit);
+    assert.deepEqual(explicit.data!.issues.map(({ id }) => id).sort((a, b) => a - b), [assignedId, datedId, emptyId]);
+  });
 
   test("Issue relationship filters distinguish immediate relatives from subtree matches", async () => {
     const createChild = async (parentId: number) => {

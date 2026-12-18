@@ -26,7 +26,7 @@ get:
       explode: false
     - name: version
       in: query
-      description: Historical content version; an alternative to the versioned page path.
+      description: Historical content version. Supply `version` again when following a redirect, or use the versioned page path to retain the version in the redirect URL.
       schema:
         type: integer
   responses:

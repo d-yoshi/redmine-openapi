@@ -45,7 +45,8 @@ get:
       in: query
       description: |-
         A single project ID or identifier selects the project context. Subprojects are included according to the installation setting unless `subproject_id` overrides it.
-        For an explicit project filter, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
+        To match project IDs directly, omit this parameter and send `f[]=project_id` with `op[project_id]` set to `=` or `!`. Redmine ignores context-dependent filters such as `category_id` and `subproject_id` in this form.
+        Supply one `v[project_id][]` per numeric project ID or special value. Use `mine` for projects where the current user is a member and `bookmarks` for the user's bookmarked projects.
         For example, send `f[]=project_id&op[project_id]=%3D&v[project_id][]=mine`.
       schema:
         type: string
@@ -302,7 +303,8 @@ get:
         Filter by done ratio (percentage).
         Format: `[operator]value`
         Operators: `=` (default), `>=`, `<=`, `><` (between, pipe-separated), `*` (any), `!*` (none)
-        Examples: `>=50`, `><0|99`, `100`
+        For equality, separate multiple percentages with commas.
+        Examples: `30,40`, `>=50`, `><0|99`, `100`
       schema:
         type: string
     - name: is_private

@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, currentUserId, runCleanup } from "./helpers.js";
+import { client, assertStatus, createTestUser, currentUserId, runCleanup } from "./helpers.js";
 
 describe("Users", () => {
   let userId: number;
@@ -369,16 +369,28 @@ describe("Users", () => {
     assertStatus(422, response);
   });
 
-  test("native group membership filters support negation", async () => {
+  test("native group membership filters support multiple IDs and negation", async (t) => {
+    const otherUserId = await createTestUser("group-filter");
+    t.after(async () => {
+      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
+        params: { path: { format: "json", user_id: otherUserId } },
+      }));
+    });
+    assertStatus(204, await client.POST("/groups/{group_id}/users.{format}", {
+      params: { path: { format: "json", group_id: originalGroupId } },
+      body: { user_id: otherUserId },
+    }));
+
     const included = await client.GET("/users.{format}", {
-      params: { path: { format: "json" }, query: { is_member_of_group: String(filterGroupId) } },
+      params: { path: { format: "json" }, query: { is_member_of_group: `${originalGroupId}|${filterGroupId}` } },
     });
     assertStatus(200, included);
-    assert(included.data!.users.some((u) => u.id === userId));
+    assert.deepEqual(included.data!.users.map(({ id }) => id).sort((a, b) => a - b), [userId, otherUserId]);
     const excluded = await client.GET("/users.{format}", {
       params: { path: { format: "json" }, query: { is_member_of_group: `!${filterGroupId}` } },
     });
     assertStatus(200, excluded);
+    assert(excluded.data!.users.some((u) => u.id === otherUserId));
     assert(!excluded.data!.users.some((u) => u.id === userId));
   });
 

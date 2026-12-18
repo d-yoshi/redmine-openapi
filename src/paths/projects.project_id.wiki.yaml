@@ -23,7 +23,7 @@ get:
       explode: false
     - name: version
       in: query
-      description: Historical content version; an alternative to the versioned page path.
+      description: Historical version of the start page. Supply `version` again when following a redirect to read that version.
       schema:
         type: integer
   responses:
