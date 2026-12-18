@@ -118,6 +118,11 @@ describe("Issue filter representations", () => {
       expected: () => [assignedId, datedId, emptyId],
     },
     {
+      name: "project status is ignored for a project without subprojects",
+      query: () => ({ "project.status": "5" }),
+      expected: () => [assignedId, datedId, emptyId],
+    },
+    {
       name: "comma-delimited issue IDs",
       query: () => ({ issue_id: `${assignedId},${datedId}` }),
       expected: () => [assignedId, datedId],
@@ -156,6 +161,26 @@ describe("Issue filter representations", () => {
       name: "custom field key and value",
       query: () => ({ cf_x: { [`cf_${cfId}`]: "matching" } }),
       expected: () => [assignedId],
+    },
+    {
+      name: "subject without an operator matches the entire value",
+      query: () => ({ subject: "assigned" }),
+      expected: () => [assignedId],
+    },
+    {
+      name: "subject without an operator does not match a substring",
+      query: () => ({ subject: "sign" }),
+      expected: () => [],
+    },
+    {
+      name: "subject accepts multiple exact values separated by pipes",
+      query: () => ({ subject: "assigned|dated" }),
+      expected: () => [assignedId, datedId],
+    },
+    {
+      name: "subject treats leading = as part of the value",
+      query: () => ({ subject: "=assigned" }),
+      expected: () => [],
     },
     {
       name: "subject=~sign matches a substring",

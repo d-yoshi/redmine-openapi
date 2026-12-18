@@ -46,7 +46,7 @@ get:
       in: query
       description: |-
         Filter by group membership using one group ID. Redmine applies the ID as an `=` filter on `is_member_of_group`.
-        With `query_id`, Redmine applies this filter and replaces any saved `is_member_of_group` filter.
+        This shortcut replaces any `is_member_of_group` filter in the request or saved query.
       schema:
         type: string
     - name: auth_source_id

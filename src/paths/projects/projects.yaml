@@ -36,7 +36,8 @@ get:
       in: query
       description: |-
         Filter by project name.
-        Format: `<operator>value`
+        Format: `[operator]value`
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `^prefix`
       schema:
@@ -45,7 +46,8 @@ get:
       in: query
       description: |-
         Filter by project description.
-        Format: `<operator>value`
+        Format: `[operator]value`
+        For exact matching, omit the operator and separate multiple values with pipes (`|`). Redmine treats a leading `=` as text.
         Operators: `~` (contains), `!~` (not contains), `*~` (contains any word), `^` (starts with), `$` (ends with), `*` (any), `!*` (none)
         Examples: `~keyword`, `!~excluded`
       schema:
