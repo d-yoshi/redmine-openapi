@@ -79,19 +79,19 @@ describe("Project permissions", () => {
     ]);
   });
 
-  const getProject = async (list: boolean, login?: string) => {
+  const getProject = async (list: boolean, id: number, login?: string) => {
     const header = { "X-Redmine-Switch-User": login };
     if (list) {
       const response = await client.GET("/projects.json", {
-        params: { header, query: { id: String(projectId), include: [...includes] } },
+        params: { header, query: { id: String(id), include: [...includes] } },
       });
       assertStatus(200, response);
-      const project = response.data!.projects.find((candidate) => candidate.id === projectId);
+      const project = response.data!.projects.find((candidate) => candidate.id === id);
       assert(project, "Expected the visible project in the list");
       return project;
     }
     const response = await client.GET("/projects/{project_id}.json", {
-      params: { path: { project_id: projectId }, header, query: { include: [...includes] } },
+      params: { path: { project_id: id }, header, query: { include: [...includes] } },
     });
     assertStatus(200, response);
     return response.data!.project;
@@ -99,15 +99,20 @@ describe("Project permissions", () => {
 
   for (const list of [false, true]) {
     test(`${list ? "project list" : "project detail"} omits requested associations without their view permissions`, async () => {
-      const adminProject = await getProject(list);
-      const editorProject = await getProject(list, editorLogin);
-      const readerProject = await getProject(list, readerLogin);
+      const adminProject = await getProject(list, projectId);
+      const editorProject = await getProject(list, projectId, editorLogin);
+      const readerProject = await getProject(list, projectId, readerLogin);
       for (const field of includes) {
         assert(adminProject[field]?.length, `Expected populated ${field} for the administrator`);
         assert(!Object.hasOwn(editorProject, field), `Expected ${field} to be omitted without its permission`);
         if (field === "time_entry_activities") assert(!Object.hasOwn(readerProject, field));
         else assert(readerProject[field]?.length, `Expected populated ${field} with View issues`);
       }
+    });
+
+    test(`${list ? "project list" : "project detail"} includes an empty category array when requested`, async () => {
+      const parent = await getProject(list, projectIds[0]);
+      assert.deepEqual(parent.issue_categories, []);
     });
   }
 

@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus } from "./helpers.js";
+import { client, assertStatus, serializeExplicitFilters } from "./helpers.js";
 
 describe("Time entry filter representations", () => {
   const fixtureName = `time-filters-${Date.now()}`;
@@ -184,6 +184,24 @@ describe("Time entry filter representations", () => {
       });
       assertStatus(200, scoped);
       assert.deepEqual(scoped.data!.time_entries.map((entry) => entry.id), expected, label);
+    }
+
+    for (const { projects, expected } of [
+      { projects: [projectId], expected: projectEntries },
+      { projects: [projectId, childProjectId], expected: unfiltered },
+    ]) {
+      const explicit = await client.GET("/time_entries.json", {
+        params: {
+          query: {
+            "f[]": ["project_id", "issue.category_id", "subproject_id"],
+            op: { project_id: "=", "issue.category_id": "=", subproject_id: "!*" },
+            v: { project_id: projects.map(String), "issue.category_id": [String(categoryId)] },
+          },
+        },
+        querySerializer: serializeExplicitFilters,
+      });
+      assertStatus(200, explicit);
+      assert.deepEqual(explicit.data!.time_entries.map(({ id }) => id).sort((a, b) => a - b), expected);
     }
 
     const leaf = await client.GET("/projects/{project_id}/time_entries.json", {

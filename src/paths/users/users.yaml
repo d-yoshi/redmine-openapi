@@ -36,8 +36,8 @@ get:
     - name: name
       in: query
       description: |-
-        Filter by name, login, or email (contains search).
-        The API always uses the `~` (contains) operator regardless of any operator prefix.
+        Search for a substring in the user's name, login, or email address.
+        Redmine treats an operator prefix such as `~` or `!` as part of the search text.
         With `query_id`, Redmine applies this search and replaces any saved `name` filter.
         Examples: `john`, `admin`
       schema:
@@ -141,7 +141,10 @@ get:
     - $ref: ../../components/parameters/query/custom_filters.yaml
     - name: is_member_of_group
       in: query
-      description: Filter by group membership. Supports `=` (default), `!`, `*` and `!*`; separate group IDs with pipes. Unlike the legacy `group_id` shortcut, this filter accepts operators.
+      description: |-
+        Filter by group membership. Separate group IDs with pipes, as in `1|2`.
+        Use `=` (the default) for users in any of the listed groups and `!` for users in none of them.
+        Use `*` for users in any regular group and `!*` for users in no regular group. The `group_id` shortcut takes a single group ID.
       schema:
         type: string
     - name: sort

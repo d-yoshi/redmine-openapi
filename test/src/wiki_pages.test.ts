@@ -321,7 +321,7 @@ describe("Wiki Pages", () => {
       {
         request: () =>
           client.GET("/projects/{project_id}/wiki/{wiki_page_title}.json", {
-            params: { path, query: { include: ["attachments"] } },
+            params: { path, query: { version: 1, include: ["attachments"] } },
           }),
         suffix: "",
       },
@@ -335,7 +335,7 @@ describe("Wiki Pages", () => {
       {
         request: () =>
           client.GET("/projects/{project_id}/wiki.json", {
-            params: { path: { project_id: projectIdentifier } },
+            params: { path: { project_id: projectIdentifier }, query: { version: 1 } },
           }),
         suffix: "",
       },

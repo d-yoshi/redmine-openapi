@@ -297,7 +297,8 @@ get:
         Filter by done ratio (percentage).
         Format: `[operator]value`
         Operators: `=` (default), `>=`, `<=`, `><` (between, pipe-separated), `*` (any), `!*` (none)
-        Examples: `>=50`, `><0|99`, `100`
+        For equality, separate multiple percentages with commas.
+        Examples: `30,40`, `>=50`, `><0|99`, `100`
       schema:
         type: string
     - name: is_private

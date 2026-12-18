@@ -18,6 +18,16 @@ export const serializeRepeatedArrays = createQuerySerializer({
   object: { style: "form", explode: true },
 });
 
+export function serializeExplicitFilters(query: Pick<IssuesQuery, "f[]" | "op" | "v">): string {
+  const encoded = new URLSearchParams();
+  for (const field of query["f[]"] ?? []) encoded.append("f[]", field);
+  for (const [field, operator] of Object.entries(query.op ?? {})) encoded.append(`op[${field}]`, operator);
+  for (const [field, values] of Object.entries(query.v ?? {})) {
+    for (const value of values) encoded.append(`v[${field}][]`, value);
+  }
+  return encoded.toString();
+}
+
 const REDMINE_URL = process.env.REDMINE_URL;
 const REDMINE_ADMIN_LOGIN = process.env.REDMINE_ADMIN_LOGIN;
 const REDMINE_ADMIN_PASSWORD = process.env.REDMINE_ADMIN_PASSWORD;

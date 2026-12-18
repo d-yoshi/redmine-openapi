@@ -1,18 +1,14 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { assertEmptyErrorBody, assertStatus, client, createTestUser, deleteTestProject, runCleanup, type IssuesQuery } from "./helpers.js";
-
-type ExplicitFilters = Pick<IssuesQuery, "f[]" | "op" | "v">;
-
-function serializeExplicitFilters(query: ExplicitFilters): string {
-  const encoded = new URLSearchParams();
-  for (const field of query["f[]"] ?? []) encoded.append("f[]", field);
-  for (const [field, operator] of Object.entries(query.op ?? {})) encoded.append(`op[${field}]`, operator);
-  for (const [field, values] of Object.entries(query.v ?? {})) {
-    for (const value of values) encoded.append(`v[${field}][]`, value);
-  }
-  return encoded.toString();
-}
+import {
+  assertEmptyErrorBody,
+  assertStatus,
+  client,
+  createTestUser,
+  deleteTestProject,
+  runCleanup,
+  serializeExplicitFilters,
+} from "./helpers.js";
 
 describe("Shared query parameters", () => {
   const marker = `query${Date.now()}`;
