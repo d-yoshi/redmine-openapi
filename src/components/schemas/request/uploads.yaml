@@ -1,6 +1,7 @@
 type: array
 description: |-
-  Attach files using the tokens returned by the upload endpoint. Redmine can save the record and skip attachments that fail metadata validation. Check the record's attachment list to see which files were attached. If Redmine skips a file for invalid metadata, correct the metadata and retry the attachment with the same token.
+  Attach files using the tokens returned by the upload endpoint. List each token once per request.
+  Redmine can save the record and skip attachments that fail metadata validation. Read the record with `include=attachments` to check which files were attached. If Redmine skips a file for invalid metadata, correct the metadata and retry with the same token.
 
   To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
 items:
@@ -8,10 +9,12 @@ items:
   additionalProperties: false
   properties:
     token:
+      description: Redmine skips the attachment entry if the token is missing or blank.
       type: string
     filename:
       type: string
     description:
+      description: Redmine skips the attachment if its description exceeds 255 characters after trimming.
       type: string
     content_type:
       type: string

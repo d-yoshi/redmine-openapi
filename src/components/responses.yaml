@@ -27,6 +27,9 @@ WikiContentConflict:
   description: The supplied content version conflicts with the current wiki content version.
 IssueCreated:
   description: The created issue.
+  headers:
+    Location:
+      $ref: ./headers/created_resource_location.yaml
   content:
     application/json:
       schema:
@@ -39,6 +42,9 @@ IssueCreated:
             $ref: ./schemas/issue.yaml
 WikiPageCreated:
   description: The wiki page was created.
+  headers:
+    Location:
+      $ref: ./headers/created_resource_location.yaml
   content:
     application/json:
       schema:

@@ -20,7 +20,7 @@ put:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Requires an administrator.
+  description: Unarchives the selected project and its archived ancestors. Redmine restores the unarchived projects to closed status if the selected project has a closed ancestor and to active status otherwise. Requires an administrator.
 post:
   tags:
     - Projects
@@ -38,4 +38,4 @@ post:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+  description: Unarchives the selected project and its archived ancestors. Redmine restores the unarchived projects to closed status if the selected project has a closed ancestor and to active status otherwise. Requires an administrator.

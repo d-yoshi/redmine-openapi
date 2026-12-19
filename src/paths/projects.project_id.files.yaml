@@ -71,6 +71,8 @@ post:
                   type: string
   responses:
     204:
-      description: ""
+      description: |-
+        Redmine attaches the upload and returns an empty body. The response omits the `Location` header.
+        Use `upload.id` from `POST /uploads.json` to identify the file in the project file list.
     404:
       description: The project was not found, or Redmine could not attach the upload because of an invalid token or attachment metadata.

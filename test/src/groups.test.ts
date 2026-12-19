@@ -145,7 +145,7 @@ describe("Groups", () => {
     assert.deepEqual(await groupUserIds(), []);
     const result = await client.POST("/groups/{group_id}/users.{format}", {
       params: { path: { format: "json", group_id: groupId } },
-      body: { user_ids: [userId, extraUserId] },
+      body: { user_ids: [userId, extraUserId, 999999] },
     });
     assertStatus(204, result);
     assert.deepEqual(await groupUserIds(), [userId, extraUserId].sort((a, b) => a - b));
@@ -178,7 +178,7 @@ describe("Groups", () => {
     assert(response.data!.groups.some((group) => group.id === groupId));
   });
 
-  test("POST /groups/{group_id}/users.json returns 422 for a user already in the group", async () => {
+  test("POST /groups/{group_id}/users.json returns 422 when there are no new users to add", async () => {
     assertStatus(204, await client.DELETE("/groups/{group_id}/users/{user_id}.{format}", {
       params: { path: { format: "json", group_id: groupId, user_id: userId } },
     }));
@@ -191,7 +191,7 @@ describe("Groups", () => {
 
     const response = await client.POST("/groups/{group_id}/users.{format}", {
       params: { path: { format: "json", group_id: groupId } },
-      body: { user_id: userId },
+      body: { user_ids: [userId, 999999] },
     });
     assertStatus(422, response);
   });

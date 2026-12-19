@@ -22,12 +22,14 @@ post:
               type: array
               items:
                 type: integer
-          description: Provide `user_id` for one user or `user_ids` for several users. Unknown user IDs are ignored.
+          description: |-
+            Provide `user_id` for one user or `user_ids` for several. If both fields are supplied, Redmine uses `user_id`.
+            Redmine skips unknown users and users who already belong to the group.
   responses:
     204:
-      description: ""
+      description: Redmine added at least one specified user to the group.
     422:
-      description: ""
+      description: The request contains no new users that Redmine can add to the group.
       content:
         application/json:
           schema:

@@ -77,7 +77,7 @@ post:
                   $ref: ../components/schemas/request/uploads.yaml
   responses:
     204:
-      description: ""
+      description: Redmine creates the news item and returns an empty body. The response omits the `Location` header and provides no ID for the new item.
     422:
       description: The news item failed validation, or an upload token is invalid.
       content:

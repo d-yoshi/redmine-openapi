@@ -1,0 +1,5 @@
+description: URI reference for the created resource. Redmine omits the `.json` suffix.
+required: true
+schema:
+  type: string
+  format: uri-reference

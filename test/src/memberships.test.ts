@@ -398,19 +398,35 @@ describe("Memberships", () => {
     }
   });
 
-  test("membership creation accepts an array of principal IDs", async () => {
+  test("membership creation rolls back invalid batches and returns the first membership on success", async () => {
     const ids: number[] = [];
     try {
       for (const name of ["member-batch-a", "member-batch-b"]) ids.push(await createTestUser(name));
-      const created = await client.POST("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
-        body: { membership: { user_ids: ids, role_ids: [await someRoleId()] } },
+      const params = { path: { format: "json" as const, project_id: projectId } };
+      const roleIds = [await someRoleId()];
+      const createBatch = (userIds: number[]) => client.POST("/projects/{project_id}/memberships.{format}", {
+        params,
+        body: { membership: { user_ids: userIds, role_ids: roleIds } },
       });
+      for (const { userIds, status } of [
+        { userIds: [ids[0], 999999], status: 500 },
+        { userIds: [999999, ids[1]], status: 422 },
+      ]) {
+        const rejected = await createBatch(userIds);
+        assertStatus(status, rejected);
+        const list = await client.GET("/projects/{project_id}/memberships.{format}", { params });
+        assertStatus(200, list);
+        assert(!list.data!.memberships.some((membership) => membership.user && ids.includes(membership.user.id)));
+      }
+
+      const created = await createBatch(ids);
       assertStatus(201, created);
-      assert.equal(created.data!.membership.user?.id, ids[0]);
-      const list = await client.GET("/projects/{project_id}/memberships.{format}", {
-        params: { path: { format: "json", project_id: projectId } },
-      });
+      const membership = created.data!.membership;
+      assert.equal(membership.user?.id, ids[0]);
+      const location = created.response.headers.get("location");
+      assert(location);
+      assert(new URL(location).pathname.endsWith(`/memberships/${membership.id}`));
+      const list = await client.GET("/projects/{project_id}/memberships.{format}", { params });
       assertStatus(200, list);
       for (const id of ids) assert(list.data!.memberships.some((m) => m.user?.id === id));
     } finally {

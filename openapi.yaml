@@ -1474,7 +1474,7 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Issues#Adding-a-watcher
       summary: Add watcher
-      description: Adds a user or regular group as a watcher. Unknown IDs are ignored and still return 204. A nonexistent issue returns 403.
+      description: Adds a user or regular group as a watcher. Redmine skips unknown IDs, inactive users, and users who cannot view the issue. Redmine returns 204 even when it skips the watcher. A nonexistent issue returns 403.
       operationId: addWatcher
       parameters:
         - $ref: '#/components/parameters/format'
@@ -1768,6 +1768,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -1922,7 +1925,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Requires an administrator.
+      description: Archives the selected project and all its descendants. Requires an administrator.
     post:
       tags:
         - Projects
@@ -1948,7 +1951,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+      description: Archives the selected project and all its descendants. Requires an administrator.
   /projects/{project_id}/unarchive.{format}:
     parameters:
       - $ref: '#/components/parameters/format'
@@ -1977,7 +1980,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Requires an administrator.
+      description: Unarchives the selected project and its archived ancestors. Redmine restores the unarchived projects to closed status if the selected project has a closed ancestor and to active status otherwise. Requires an administrator.
     post:
       tags:
         - Projects
@@ -2001,7 +2004,7 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+      description: Unarchives the selected project and its archived ancestors. Redmine restores the unarchived projects to closed status if the selected project has a closed ancestor and to active status otherwise. Requires an administrator.
   /projects/{project_id}/memberships.{format}:
     get:
       tags:
@@ -2082,7 +2085,9 @@ paths:
                       type: array
                       items:
                         type: integer
-                  description: Provide `user_id` for one user or group, or `user_ids` for several users or groups. Batch creation returns the first membership. If creating another membership fails, memberships already created can remain.
+                  description: |-
+                    Provide `user_id` for one user or group, or `user_ids` for several. If both fields are supplied, Redmine uses `user_id`.
+                    Redmine rolls back the batch if any membership fails validation.
                   anyOf:
                     - required:
                         - user_id
@@ -2090,7 +2095,10 @@ paths:
                         - user_ids
       responses:
         '201':
-          description: ''
+          description: The created membership. For a batch, the response body and `Location` identify the first membership.
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -2109,11 +2117,17 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
-          description: ''
+          description: The first requested membership failed validation.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/errors'
+        '500':
+          description: Redmine can return this error when the first membership in a batch is valid and a later membership fails validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/internal_server_error_response'
   /memberships/{membership_id}.{format}:
     parameters:
       - $ref: '#/components/parameters/format'
@@ -2221,6 +2235,7 @@ paths:
         - Projects
       summary: Close project
       operationId: closeProject
+      description: Changes the selected project and its descendants from active to closed. Requires the Close / reopen the project permission.
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
@@ -2236,7 +2251,7 @@ paths:
       tags:
         - Projects
       summary: Close project (POST)
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+      description: Changes the selected project and its descendants from active to closed. Requires the Close / reopen the project permission.
       operationId: closeProjectViaPost
       responses:
         '204':
@@ -2259,6 +2274,7 @@ paths:
         - Projects
       summary: Reopen project
       operationId: reopenProject
+      description: Changes the selected project and its descendants from closed to active. Requires the Close / reopen the project permission.
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
@@ -2274,7 +2290,7 @@ paths:
       tags:
         - Projects
       summary: Reopen project (POST)
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+      description: Changes the selected project and its descendants from closed to active. Requires the Close / reopen the project permission.
       operationId: reopenProjectViaPost
       responses:
         '204':
@@ -2588,6 +2604,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -3099,6 +3118,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -3518,6 +3540,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -3592,6 +3617,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -3869,7 +3897,7 @@ paths:
                       $ref: '#/components/schemas/uploads'
       responses:
         '204':
-          description: ''
+          description: Redmine creates the news item and returns an empty body. The response omits the `Location` header and provides no ID for the new item.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3979,6 +4007,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -4161,6 +4192,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -4906,6 +4940,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -5280,6 +5317,9 @@ paths:
       responses:
         '201':
           description: ''
+          headers:
+            Location:
+              $ref: '#/components/headers/created_resource_location'
           content:
             application/json:
               schema:
@@ -5445,10 +5485,12 @@ paths:
                   type: array
                   items:
                     type: integer
-              description: Provide `user_id` for one user or `user_ids` for several users. Unknown user IDs are ignored.
+              description: |-
+                Provide `user_id` for one user or `user_ids` for several. If both fields are supplied, Redmine uses `user_id`.
+                Redmine skips unknown users and users who already belong to the group.
       responses:
         '204':
-          description: ''
+          description: Redmine added at least one specified user to the group.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5458,7 +5500,7 @@ paths:
         '412':
           $ref: '#/components/responses/PreconditionFailed'
         '422':
-          description: ''
+          description: The request contains no new users that Redmine can add to the group.
           content:
             application/json:
               schema:
@@ -5915,7 +5957,9 @@ paths:
                       type: string
       responses:
         '204':
-          description: ''
+          description: |-
+            Redmine attaches the upload and returns an empty body. The response omits the `Location` header.
+            Use `upload.id` from `POST /uploads.json` to identify the file in the project file list.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6284,7 +6328,7 @@ paths:
         - Watchers
       summary: Add watchers to resources
       operationId: addWatchers
-      description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Unknown IDs are ignored.
+      description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Redmine ignores unknown IDs and inactive users. It skips a user for each resource they cannot view.
       parameters:
         - $ref: '#/components/parameters/format'
         - $ref: '#/components/parameters/x_redmine_switch_user'
@@ -6327,7 +6371,7 @@ paths:
                   description: Alternative to `watcher.user_id` when `watcher` is omitted.
       responses:
         '204':
-          description: The request was processed; only eligible users or regular groups were added.
+          description: Redmine processed the request. It may skip some or all of the requested watcher additions.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6485,6 +6529,9 @@ components:
   responses:
     IssueCreated:
       description: The created issue.
+      headers:
+        Location:
+          $ref: '#/components/headers/created_resource_location'
       content:
         application/json:
           schema:
@@ -6513,6 +6560,9 @@ components:
             type: string
     WikiPageCreated:
       description: The wiki page was created.
+      headers:
+        Location:
+          $ref: '#/components/headers/created_resource_location'
       content:
         application/json:
           schema:
@@ -7115,7 +7165,8 @@ components:
       in: query
       description: |-
         Comma-separated list of issue associations to include in the 201 response.
-        Use `attachments` for the attached files and `watchers` for users watching the issue. The `watchers` field requires the View watchers list permission.
+        Use `attachments` for the attached files. If the request repeats a token in `uploads`, Redmine can list the same attachment more than once in the response.
+        Use `watchers` for users watching the issue. This field requires the View watchers list permission.
       schema:
         type: array
         items:
@@ -7546,17 +7597,20 @@ components:
     uploads:
       type: array
       description: |-
-        Attach files using the tokens returned by the upload endpoint. Redmine can save the record and skip attachments that fail metadata validation. Check the record's attachment list to see which files were attached. If Redmine skips a file for invalid metadata, correct the metadata and retry the attachment with the same token.
+        Attach files using the tokens returned by the upload endpoint. List each token once per request.
+        Redmine can save the record and skip attachments that fail metadata validation. Read the record with `include=attachments` to check which files were attached. If Redmine skips a file for invalid metadata, correct the metadata and retry with the same token.
 
         To display an attached image inline, reference its filename using the server's [configured text format](https://www.redmine.org/projects/redmine/wiki/RedmineTextFormatting).
       items:
         type: object
         properties:
           token:
+            description: Redmine skips the attachment entry if the token is missing or blank.
             type: string
           filename:
             type: string
           description:
+            description: Redmine skips the attachment if its description exceeds 255 characters after trimming.
             type: string
           content_type:
             type: string
@@ -7704,8 +7758,8 @@ components:
           description: Included with `include=relations` when at least one relation to a visible issue exists.
         journals:
           description: |-
-            Included with `include=journals`. Private journals are visible to their author and users with the View private notes permission.
-            Redmine omits journals with no notes and no changes visible to the current user.
+            Included with `include=journals`. When an update changes issue fields and adds a private note, Redmine records the changes and the note in separate journals.
+            Private journals are visible to their author and users with the View private notes permission. Redmine omits journals with no notes and no changes visible to the current user.
             Ordered by creation time, oldest first by default. The current user's `comments_sorting` preference reverses the order when set to `desc`.
           type: array
           items:
@@ -7964,6 +8018,18 @@ components:
           description: Logged-in users who are not project members, represented by the built-in Non member group.
           allOf:
             - $ref: '#/components/schemas/id_name'
+    internal_server_error_response:
+      type: object
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: integer
+          enum:
+            - 500
+        error:
+          type: string
     user.summary:
       type: object
       required:
@@ -8899,3 +8965,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/custom_field_value'
+  headers:
+    created_resource_location:
+      description: URI reference for the created resource. Redmine omits the `.json` suffix.
+      required: true
+      schema:
+        type: string
+        format: uri-reference

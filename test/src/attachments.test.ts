@@ -143,22 +143,40 @@ describe("Attachments", () => {
       params: { path },
       body: { issue: { uploads: [{ token: upload.token, description }] } },
     });
-    const attachmentIds = async () => {
+    const readAttachments = async () => {
       const response = await client.GET(route, {
         params: { path, query: { include: ["attachments"] } },
       });
       assertStatus(200, response);
-      return (response.data!.issue.attachments ?? []).map((attachment) => attachment.id);
+      return response.data!.issue.attachments;
     };
 
-    assertStatus(204, await attach("x".repeat(256)));
-    assert.deepEqual(await attachmentIds(), []);
+    const description = "界".repeat(255);
+    assertStatus(204, await attach(`${description}界`));
+    assert.deepEqual(await readAttachments(), []);
 
-    const validDescription = "Corrected attachment description";
-    assertStatus(204, await attach(validDescription));
-    assert.deepEqual(await attachmentIds(), [upload.id]);
+    assertStatus(204, await attach(` ${description}\t`));
+    const attachments = await readAttachments();
+    assert.deepEqual(attachments?.map(({ id }) => id), [upload.id]);
+    assert.equal(attachments?.[0]?.description, description);
 
-    assertStatus(422, await attach(validDescription));
+    assertStatus(422, await attach(description));
+  });
+
+  test("issue creation skips missing or blank tokens and can repeat attachments for duplicate tokens", async () => {
+    const { id, token } = await uploadFile("repeated-token.txt", "Repeated token");
+    const created = await client.POST("/issues.{format}", {
+      params: { path: { format: "json" }, query: { include: ["attachments"] } },
+      body: {
+        issue: {
+          project_id: projectId,
+          subject: "Missing, blank, and repeated upload tokens",
+          uploads: [{ description: "Missing token" }, { token: " " }, { token }, { token }],
+        },
+      },
+    });
+    assertStatus(201, created);
+    assert.deepEqual(created.data!.issue.attachments?.map((attachment) => attachment.id), [id, id]);
   });
 
   test("GET /attachments/{attachment_id}.json", async () => {

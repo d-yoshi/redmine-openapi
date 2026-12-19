@@ -4,7 +4,7 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Issues#Adding-a-watcher
   summary: Add watcher
-  description: Adds a user or regular group as a watcher. Unknown IDs are ignored and still return 204. A nonexistent issue returns 403.
+  description: Adds a user or regular group as a watcher. Redmine skips unknown IDs, inactive users, and users who cannot view the issue. Redmine returns 204 even when it skips the watcher. A nonexistent issue returns 403.
   operationId: addWatcher
   parameters:
     - $ref: ../components/parameters/path/format.yaml

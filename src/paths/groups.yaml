@@ -83,6 +83,9 @@ post:
   responses:
     201:
       description: ""
+      headers:
+        Location:
+          $ref: ../components/headers/created_resource_location.yaml
       content:
         application/json:
           schema:

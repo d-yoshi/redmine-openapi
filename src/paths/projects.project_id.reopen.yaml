@@ -8,6 +8,7 @@ put:
     - Projects
   summary: Reopen project
   operationId: reopenProject
+  description: Changes the selected project and its descendants from closed to active. Requires the Close / reopen the project permission.
   responses:
     "204":
       $ref: ../components/responses.yaml#/NoContent
@@ -17,7 +18,7 @@ post:
   tags:
     - Projects
   summary: Reopen project (POST)
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+  description: Changes the selected project and its descendants from closed to active. Requires the Close / reopen the project permission.
   operationId: reopenProjectViaPost
   responses:
     "204":

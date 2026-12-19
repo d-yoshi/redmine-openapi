@@ -8,6 +8,7 @@ put:
     - Projects
   summary: Close project
   operationId: closeProject
+  description: Changes the selected project and its descendants from active to closed. Requires the Close / reopen the project permission.
   responses:
     "204":
       $ref: ../components/responses.yaml#/NoContent
@@ -17,7 +18,7 @@ post:
   tags:
     - Projects
   summary: Close project (POST)
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+  description: Changes the selected project and its descendants from active to closed. Requires the Close / reopen the project permission.
   operationId: closeProjectViaPost
   responses:
     "204":

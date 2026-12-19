@@ -22,7 +22,7 @@ put:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Requires an administrator.
+  description: Archives the selected project and all its descendants. Requires an administrator.
 post:
   tags:
     - Projects
@@ -42,4 +42,4 @@ post:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+  description: Archives the selected project and all its descendants. Requires an administrator.

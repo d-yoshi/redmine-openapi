@@ -640,6 +640,9 @@ describe("Wiki Pages", () => {
     assertStatus(201, created);
     assert.equal(created.data!.wiki_page.text, "Content created via PATCH");
     assert.deepEqual(created.data?.wiki_page.attachments, []);
+    const location = created.response.headers.get("location");
+    assert(location);
+    assert(new URL(location, created.response.url).pathname.endsWith(`/projects/${projectIdentifier}/wiki/PatchPage`));
     const updated = await client.PATCH("/projects/{project_id}/wiki/{wiki_page_title}.{format}", {
       params,
       body: { wiki_page: { text: "Content updated via PATCH" } },

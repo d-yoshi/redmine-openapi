@@ -1,7 +1,7 @@
 import { before, after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { client, assertStatus, currentUserId, serializeRepeatedArrays } from "./helpers.js";
+import { client, assertStatus, createTestUser, currentUserId, fixtureRoleId, serializeRepeatedArrays } from "./helpers.js";
 
 describe("Watchers", () => {
   let projectId: number;
@@ -155,25 +155,42 @@ describe("Watchers", () => {
     );
     assertStatus(404, response);
   });
-  test("generic watcher routes accept resource arrays and can remove the added watcher", async () => {
+  test("generic watcher routes add watchers only to resources the user can view", async (t) => {
     const second = await client.POST("/issues.{format}", {
       params: { path: { format: "json" } },
       body: { issue: { project_id: projectId, subject: "Second watched issue" } },
     });
     assertStatus(201, second);
     const secondId = second.data!.issue.id;
-    const userId = await currentUserId();
+    const privateIssue = await client.POST("/issues.{format}", {
+      params: { path: { format: "json" } },
+      body: { issue: { project_id: projectId, subject: "Private watched issue", is_private: true } },
+    });
+    assertStatus(201, privateIssue);
+    assert.equal(privateIssue.data!.issue.is_private, true);
+    const privateId = privateIssue.data!.issue.id;
+    const userId = await createTestUser("partial-watcher");
+    t.after(async () => {
+      assertStatus(204, await client.DELETE("/users/{user_id}.{format}", {
+        params: { path: { format: "json", user_id: userId } },
+      }));
+    });
+    assertStatus(201, await client.POST("/projects/{project_id}/memberships.{format}", {
+      params: { path: { format: "json", project_id: projectId } },
+      body: { membership: { user_id: userId, role_ids: [await fixtureRoleId("API visibility viewer")] } },
+    }));
     const added = await client.POST("/watchers.{format}", {
       params: { path: { format: "json" } },
       body: {
         object_type: "issue",
-        object_id: [issueId, secondId],
+        object_id: [issueId, secondId, privateId],
         watcher: { user_ids: [userId] },
       },
     });
     assertStatus(204, added);
     assert((await watcherIds()).includes(userId));
     assert((await watcherIds(secondId)).includes(userId));
+    assert(!(await watcherIds(privateId)).includes(userId));
     const removed = await client.DELETE("/watchers.{format}", {
       params: {
         path: { format: "json" },
