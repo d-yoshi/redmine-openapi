@@ -46,17 +46,8 @@ describe("Files", async () => {
     }
   });
 
-  test("POST /projects/{project_id}/files.json", async () => {
-    const uploadResponse = await client.POST("/uploads.json", {
-      params: {
-        query: { filename: "project-file.txt" },
-      },
-      body: "file content",
-      bodySerializer: (body) => body,
-      headers: { "Content-Type": "application/octet-stream" },
-    });
-    assertStatus(201, uploadResponse);
-    const token = uploadResponse.data!.upload.token;
+  test("project file creation returns 204 without Location and preserves the upload ID", async () => {
+    const upload = await uploadFile("project-file.txt", "file content");
 
     const response = await client.POST(
       "/projects/{project_id}/files.json",
@@ -66,7 +57,7 @@ describe("Files", async () => {
         },
         body: {
           file: {
-            token,
+            token: upload.token,
             version_id: versionId,
             filename: "project-file.txt",
             description: "Test file",
@@ -76,20 +67,19 @@ describe("Files", async () => {
       }
     );
     assertStatus(204, response);
-  });
+    assert.equal(response.response.headers.get("location"), null);
 
-  test("GET /projects/{project_id}/files.json", async () => {
-    const response = await client.GET("/projects/{project_id}/files.json", {
+    const listed = await client.GET("/projects/{project_id}/files.json", {
       params: {
         path: { project_id: projectIdentifier },
         query: { sort: "filename:desc" },
       },
     });
-    assertStatus(200, response);
-    assert(
-      response.data!.files.some((file) => file.filename === "project-file.txt"),
-      "Expected the uploaded file in the project's file list"
-    );
+    assertStatus(200, listed);
+    const file = listed.data!.files.find(({ id }) => id === upload.id);
+    assert(file, "Expected the upload ID in the project's file list");
+    assert.equal(file.filename, "project-file.txt");
+    assert.equal(file.version?.id, versionId);
   });
 
   test("GET /projects/{project_id}/files.json (null content_type)", async () => {

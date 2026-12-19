@@ -41,16 +41,25 @@ post:
           $ref: ../../components/schemas/request/create_membership_request.yaml
   responses:
     201:
-      description: ""
+      description: The created membership. For a batch, the response body and `Location` identify the first membership.
+      headers:
+        Location:
+          $ref: ../../components/headers/created_resource_location.yaml
       content:
         application/json:
           schema:
             $ref: ../../components/schemas/response/create_membership_response.yaml
     422:
-      description: ""
+      description: The first requested membership failed validation.
       content:
         application/json:
           schema:
             $ref: ../../components/schemas/errors.yaml
     404:
       description: ""
+    500:
+      description: Redmine can return this error when the first membership in a batch is valid and a later membership fails validation.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/response/internal_server_error_response.yaml

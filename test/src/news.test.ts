@@ -31,7 +31,7 @@ describe("News", () => {
     }
   });
 
-  test("POST /projects/{project_id}/news.json", async () => {
+  test("POST /projects/{project_id}/news.json returns 204 without a Location header", async () => {
     const upload = await uploadFile("news-attachment.txt", "file content");
     const response = await client.POST(
       "/projects/{project_id}/news.json",
@@ -57,6 +57,7 @@ describe("News", () => {
       }
     );
     assertStatus(204, response);
+    assert.equal(response.response.headers.get("location"), null);
 
     const listResponse = await client.GET(
       "/projects/{project_id}/news.json",

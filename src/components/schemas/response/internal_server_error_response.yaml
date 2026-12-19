@@ -1,0 +1,12 @@
+type: object
+additionalProperties: false
+required:
+  - status
+  - error
+properties:
+  status:
+    type: integer
+    enum:
+      - 500
+  error:
+    type: string

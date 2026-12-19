@@ -15,9 +15,9 @@ post:
           $ref: ../../components/schemas/request/add_user_to_group_request.yaml
   responses:
     204:
-      description: ""
+      description: Redmine added at least one specified user to the group.
     422:
-      description: ""
+      description: The request contains no new users that Redmine can add to the group.
       content:
         application/json:
           schema:
@@ -50,7 +50,7 @@ delete:
           type: integer
   responses:
     204:
-      description: ""
+      description: Redmine removed the specified users who belonged to the group.
     404:
       description: Group not found, or none of the given users are members of the group.
   security:

@@ -224,10 +224,14 @@ describe("Journals", () => {
     });
     assertStatus(204, update);
     const added = (await readJournals()).filter((journal) => !ids.includes(journal.id));
-    const publicChange = added.find((journal) => journal.notes === null && journal.details.length > 0);
+    const publicChange = added.find((journal) =>
+      !journal.private_notes && journal.details.some(({ property, name }) => property === "attr" && name === "subject")
+    );
     const privateNote = added.find((journal) => journal.notes === "Private explanation" && journal.private_notes);
     assert(publicChange, "Expected a public change without notes");
     assert(privateNote, "Expected the private note in the administrator's response");
+    assert.equal(publicChange.notes, null);
+    assert.deepEqual(privateNote.details, []);
 
     const userId = await createTestUser("journal-viewer");
     t.after(async () => {

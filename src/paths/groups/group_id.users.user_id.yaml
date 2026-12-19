@@ -13,7 +13,7 @@ delete:
     204:
       description: ""
     404:
-      description: ""
+      description: The group was not found or the specified user is not a member of the group.
   security:
     - Basic: []
     - ApiKey: []

@@ -110,16 +110,12 @@ describe("Groups", () => {
     assertStatus(204, response);
   });
 
-  test("DELETE /groups/{group_id}/users/{user_id}.json (remove user)", async () => {
-    const response = await client.DELETE(
-      "/groups/{group_id}/users/{user_id}.json",
-      {
-        params: {
-          path: { group_id: groupId, user_id: userId },
-        },
-      }
-    );
+  test("DELETE /groups/{group_id}/users/{user_id}.json returns 404 after membership removal", async () => {
+    const params = { path: { group_id: groupId, user_id: userId } };
+    const response = await client.DELETE("/groups/{group_id}/users/{user_id}.json", { params });
     assertStatus(204, response);
+    const repeated = await client.DELETE("/groups/{group_id}/users/{user_id}.json", { params });
+    assertStatus(404, repeated);
   });
 
   const groupUserIds = async () => {
@@ -138,7 +134,7 @@ describe("Groups", () => {
   test("DELETE /groups/{group_id}/users.json (bulk remove)", async () => {
     const added = await client.POST("/groups/{group_id}/users.json", {
       params: { path: { group_id: groupId } },
-      body: { user_ids: bulkUserIds },
+      body: { user_ids: [...bulkUserIds, extraUserId, 999999] },
     });
     assertStatus(204, added);
     const membersBefore = await groupUserIds();
@@ -152,7 +148,7 @@ describe("Groups", () => {
     const response = await client.DELETE("/groups/{group_id}/users.json", {
       params: {
         path: { group_id: groupId },
-        query: { "user_ids[]": bulkUserIds },
+        query: { "user_ids[]": [...bulkUserIds, 999999] },
       },
       querySerializer: serializeRepeatedArrays,
     });
@@ -224,7 +220,7 @@ describe("Groups", () => {
     assert(response.data!.groups.some((group) => group.id === groupId));
   });
 
-  test("POST /groups/{group_id}/users.json returns 422 for a user already in the group", async () => {
+  test("POST /groups/{group_id}/users.json returns 422 when there are no new users to add", async () => {
     const firstResponse = await client.POST("/groups/{group_id}/users.json", {
       params: { path: { group_id: groupId } },
       body: { user_id: userId },
@@ -233,7 +229,7 @@ describe("Groups", () => {
 
     const response = await client.POST("/groups/{group_id}/users.json", {
       params: { path: { group_id: groupId } },
-      body: { user_id: userId },
+      body: { user_ids: [userId, 999999] },
     });
     assertStatus(422, response);
   });

@@ -33,6 +33,9 @@ WikiContentConflict:
 
 IssueCreated:
   description: The created issue.
+  headers:
+    Location:
+      $ref: ./headers/created_resource_location.yaml
   content:
     application/json:
       schema:
@@ -40,6 +43,9 @@ IssueCreated:
 
 WikiPageCreated:
   description: The wiki page was created.
+  headers:
+    Location:
+      $ref: ./headers/created_resource_location.yaml
   content:
     application/json:
       schema:

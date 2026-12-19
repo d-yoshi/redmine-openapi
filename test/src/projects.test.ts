@@ -454,44 +454,68 @@ describe("Projects", () => {
     }
   });
 
-  test("POST archives, unarchives, closes, and reopens a project", async () => {
+  test("project status changes apply to descendants and unarchive restores ancestors", async () => {
     const name = `project-state-alias-${Date.now()}`;
     const created = await client.POST("/projects.json", {
       body: { project: { name, identifier: name } },
     });
     assertStatus(201, created);
-    const params = { path: { project_id: created.data!.project.id } };
+    const rootId = created.data!.project.id;
+    const projectParams = (projectId: number) => ({ path: { project_id: projectId } });
     try {
+      const child = await client.POST("/projects.json", {
+        body: { project: { name: `${name}-child`, identifier: `${name}-child`, parent_id: rootId } },
+      });
+      assertStatus(201, child);
+      const childId = child.data!.project.id;
+      const grandchild = await client.POST("/projects.json", {
+        body: { project: { name: `${name}-leaf`, identifier: `${name}-leaf`, parent_id: childId } },
+      });
+      assertStatus(201, grandchild);
+      const leafId = grandchild.data!.project.id;
+      const projects = [rootId, childId, leafId];
+      const root = { params: projectParams(rootId) };
+
       const transitions = [
         {
-          request: () => client.POST("/projects/{project_id}/close.json", { params }),
-          status: 5,
+          request: () => client.POST("/projects/{project_id}/close.json", root),
+          statuses: [5, 5, 5],
         },
         {
-          request: () => client.POST("/projects/{project_id}/reopen.json", { params }),
-          status: 1,
+          request: () => client.POST("/projects/{project_id}/reopen.json", root),
+          statuses: [1, 1, 1],
         },
         {
-          request: () => client.POST("/projects/{project_id}/archive.json", { params }),
-          status: 9,
+          request: () => client.POST("/projects/{project_id}/archive.json", root),
+          statuses: [9, 9, 9],
         },
         {
-          request: () => client.POST("/projects/{project_id}/unarchive.json", { params }),
-          status: 1,
+          request: () => client.POST("/projects/{project_id}/unarchive.json", { params: projectParams(childId) }),
+          statuses: [1, 1, 9],
+        },
+        {
+          request: () => client.POST("/projects/{project_id}/close.json", root),
+          statuses: [5, 5, 9],
+        },
+        {
+          request: () => client.POST("/projects/{project_id}/unarchive.json", { params: projectParams(leafId) }),
+          statuses: [5, 5, 5],
         },
       ];
       for (const transition of transitions) {
         assertStatus(204, await transition.request());
-        const current = await client.GET("/projects/{project_id}.json", { params });
-        if (transition.status === 9) {
-          assertStatus(403, current);
-        } else {
-          assertStatus(200, current);
-          assert.equal(current.data!.project.status, transition.status);
+        for (const [index, status] of transition.statuses.entries()) {
+          const current = await client.GET("/projects/{project_id}.json", { params: projectParams(projects[index]) });
+          if (status === 9) {
+            assertStatus(403, current);
+          } else {
+            assertStatus(200, current);
+            assert.equal(current.data!.project.status, status);
+          }
         }
       }
     } finally {
-      assertStatus(204, await client.DELETE("/projects/{project_id}.json", { params }));
+      assertStatus(204, await client.DELETE("/projects/{project_id}.json", { params: projectParams(rootId) }));
     }
   });
 

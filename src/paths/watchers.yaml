@@ -3,7 +3,7 @@ post:
     - Watchers
   summary: Add watchers to resources
   operationId: addWatchers
-  description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Unknown IDs are ignored.
+  description: Adds users or regular groups as watchers of one or more resources. Requires permission to add watchers for each resource type and access to the selected projects. Redmine ignores unknown IDs and inactive users. It skips a user for each resource they cannot view.
   parameters:
     - $ref: ../components/parameters/header/x_redmine_switch_user.yaml
   requestBody:
@@ -14,7 +14,7 @@ post:
           $ref: ../components/schemas/request/add_watchers_request.yaml
   responses:
     "204":
-      description: The request was processed; only eligible users or regular groups were added.
+      description: Redmine processed the request. It may skip some or all of the requested watcher additions.
 
 delete:
   tags:
