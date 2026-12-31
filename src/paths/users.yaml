@@ -143,9 +143,11 @@ get:
     - name: is_member_of_group
       in: query
       description: |-
-        Filter by group membership. Separate group IDs with pipes, as in `1|2`.
-        Use `=` (the default) for users in any of the listed groups and `!` for users in none of them.
-        Use `*` for users in any regular group and `!*` for users in no regular group. The `group_id` shortcut takes a single group ID.
+        Filter by group membership.
+        Format: `[operator]value[|value2|...]` or a standalone operator such as `*`
+        Operators: `=` (in any listed group, default), `!` (in none of the listed groups), `*` (in any regular group), `!*` (in no regular group)
+        The `group_id` shortcut takes a single group ID.
+        Examples: `1|2`, `!3`, `*`, `!*`
       schema:
         type: string
     - name: sort

@@ -317,6 +317,37 @@ describe("Shared query parameters", () => {
     }
   });
 
+  test("time entries on root issues or without an issue match the no-parent filter", async (t) => {
+    const projectId = projectIds[0];
+    const created = await client.POST("/time_entries.{format}", {
+      params: { path: { format: "json" } },
+      body: { time_entry: { project_id: projectId, hours: 1 } },
+    });
+    assertStatus(201, created);
+    const entryWithoutIssueId = created.data!.time_entry.id;
+    t.after(async () => {
+      const deleted = await client.DELETE("/time_entries/{time_entry_id}.{format}", {
+        params: { path: { format: "json", time_entry_id: entryWithoutIssueId } },
+      });
+      assertStatus(204, deleted);
+    });
+
+    for (const [operator, expected] of [
+      ["*", [entryIds[1]]],
+      ["!*", [entryIds[0], entryWithoutIssueId]],
+    ] as const) {
+      const result = await client.GET("/projects/{project_id}/time_entries.{format}", {
+        params: { path: { format: "json", project_id: projectId }, query: { "issue.parent_id": operator } },
+      });
+      assertStatus(200, result);
+      assert.deepEqual(
+        new Set(result.data!.time_entries.map(({ id }) => id)),
+        new Set(expected),
+        operator
+      );
+    }
+  });
+
   test("page computes an offset, while an explicit offset takes precedence", async () => {
     const base = { project_id: String(projectIds[0]), sort: "spent_on:desc", limit: 1 };
     const page = await client.GET("/time_entries.{format}", {
