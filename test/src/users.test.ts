@@ -359,13 +359,24 @@ describe("Users", () => {
     assertStatus(422, response);
   });
 
-  test("group membership filters support multiple IDs, negation, and the group_id shortcut", async (t) => {
-    const otherUserId = await createTestUser("group-filter");
+  test("group membership filters distinguish specific groups, any group, and no group", async (t) => {
+    const otherUserId = await createTestUser(userLogin);
     t.after(async () => {
       assertStatus(204, await client.DELETE("/users/{user_id}.json", {
         params: { path: { user_id: otherUserId } },
       }));
     });
+    for (const [operator, expectedId] of [
+      ["*", userId],
+      ["!*", otherUserId],
+    ] as const) {
+      const result = await client.GET("/users.json", {
+        params: { query: { name: userLogin, is_member_of_group: operator } },
+      });
+      assertStatus(200, result);
+      assert.deepEqual(result.data!.users.map(({ id }) => id), [expectedId], operator);
+    }
+
     assertStatus(204, await client.POST("/groups/{group_id}/users.json", {
       params: { path: { group_id: originalGroupId } },
       body: { user_id: otherUserId },

@@ -1818,6 +1818,7 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
       summary: Update membership
+      description: Redmine removes the membership and returns 422 if the update leaves the member with no roles.
       operationId: updateMembership
       requestBody:
         $ref: '#/components/requestBodies/update_membership'
@@ -1860,7 +1861,9 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
       summary: Update membership (PATCH)
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+      description: |-
+        Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+        Redmine removes the membership and returns 422 if the update leaves the member with no roles.
       operationId: updateMembershipViaPatch
       requestBody:
         $ref: '#/components/requestBodies/update_membership'
@@ -2098,9 +2101,11 @@ paths:
         - name: is_member_of_group
           in: query
           description: |-
-            Filter by group membership. Separate group IDs with pipes, as in `1|2`.
-            Use `=` (the default) for users in any of the listed groups and `!` for users in none of them.
-            Use `*` for users in any regular group and `!*` for users in no regular group. The `group_id` shortcut takes a single group ID.
+            Filter by group membership.
+            Format: `[operator]value[|value2|...]` or a standalone operator such as `*`
+            Operators: `=` (in any listed group, default), `!` (in none of the listed groups), `*` (in any regular group), `!*` (in no regular group)
+            The `group_id` shortcut takes a single group ID.
+            Examples: `1|2`, `!3`, `*`, `!*`
           schema:
             type: string
         - name: sort
@@ -2475,8 +2480,10 @@ paths:
           in: query
           description: |-
             Filter time entries by the issue's parent or ancestry.
-            With `=` (default), provide one parent issue ID or comma-separated IDs to select entries on their immediate children. With `~ID`, select entries on descendants of that issue, excluding the issue itself. Use `issue_id=~ID` to include that issue as well.
-            `*` selects entries whose issue has a parent; `!*` selects entries on root issues or without an issue. Examples: `1`, `1,2`, `~1`, `*`, `!*`.
+            Format: `[operator]value` or a standalone operator such as `*`
+            Operators: `=` (immediate children, default), `~` (descendants excluding the specified issue), `*` (issues with a parent), `!*` (root issues or entries without an issue)
+            For `=`, separate multiple parent issue IDs with commas. For `~`, use one ancestor issue ID. Use `issue_id=~ID` to include entries on that issue as well.
+            Examples: `1`, `1,2`, `~1`, `*`, `!*`
           schema:
             type: string
         - name: issue.category_id
@@ -2836,8 +2843,10 @@ paths:
           in: query
           description: |-
             Filter time entries by the issue's parent or ancestry.
-            With `=` (default), provide one parent issue ID or comma-separated IDs to select entries on their immediate children. With `~ID`, select entries on descendants of that issue, excluding the issue itself. Use `issue_id=~ID` to include that issue as well.
-            `*` selects entries whose issue has a parent; `!*` selects entries on root issues or without an issue. Examples: `1`, `1,2`, `~1`, `*`, `!*`.
+            Format: `[operator]value` or a standalone operator such as `*`
+            Operators: `=` (immediate children, default), `~` (descendants excluding the specified issue), `*` (issues with a parent), `!*` (root issues or entries without an issue)
+            For `=`, separate multiple parent issue IDs with commas. For `~`, use one ancestor issue ID. Use `issue_id=~ID` to include entries on that issue as well.
+            Examples: `1`, `1,2`, `~1`, `*`, `!*`
           schema:
             type: string
         - name: issue.category_id

@@ -25,6 +25,7 @@ put:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
   summary: Update membership
+  description: Redmine removes the membership and returns 422 if the update leaves the member with no roles.
   operationId: updateMembership
   requestBody:
     $ref: ../components/request_bodies/update_membership.yaml
@@ -57,7 +58,9 @@ patch:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Memberships#PUT
   summary: Update membership (PATCH)
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+  description: |-
+    Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+    Redmine removes the membership and returns 422 if the update leaves the member with no roles.
   operationId: updateMembershipViaPatch
   requestBody:
     $ref: ../components/request_bodies/update_membership.yaml
