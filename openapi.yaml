@@ -1340,6 +1340,7 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Issues#Creating-an-issue
       summary: Create issue under project
+      description: The project in the path is the default. Use `issue.project_id` to select another project where the current user can create issues.
       operationId: createIssueUnderProject
       parameters:
         - $ref: '#/components/parameters/format'
@@ -1385,6 +1386,11 @@ paths:
                   type: object
                   description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
                   properties:
+                    project_id:
+                      description: Target project ID or identifier.
+                      oneOf:
+                        - type: integer
+                        - type: string
                     tracker_id:
                       type: integer
                     status_id:
@@ -1838,6 +1844,7 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Updating-a-project
       summary: Update project
+      description: Redmine can apply changes to `enabled_module_names`, `tracker_ids`, and `issue_custom_field_ids` even when another field fails validation and the response is 422.
       operationId: updateProject
       requestBody:
         $ref: '#/components/requestBodies/update_project'
@@ -1894,7 +1901,9 @@ paths:
           $ref: '#/components/responses/PreconditionFailed'
         '422':
           $ref: '#/components/responses/ValidationErrors'
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+      description: |-
+        Equivalent to PUT on this path.
+        Redmine can apply changes to `enabled_module_names`, `tracker_ids`, and `issue_custom_field_ids` even when another field fails validation and the response is 422.
   /projects/{project_id}/archive.{format}:
     parameters:
       - $ref: '#/components/parameters/format'
@@ -2713,7 +2722,9 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Requires an administrator.
+      description: |-
+        Requires an administrator.
+        Redmine can replace the user's group memberships through `group_ids` even when another field fails validation and the response is 422.
     delete:
       tags:
         - Users
@@ -2767,7 +2778,9 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+      description: |-
+        Equivalent to PUT on this path. Requires an administrator.
+        Redmine can replace the user's group memberships through `group_ids` even when another field fails validation and the response is 422.
   /users/current.{format}:
     get:
       tags:
@@ -3505,6 +3518,9 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries#Creating-a-time-entry
       summary: Create time entry under project
+      description: |-
+        The project in the path is the default. Use `time_entry.project_id` to select another project or `time_entry.issue_id` to log time in the issue's project.
+        If the body supplies both IDs, the issue must belong to the specified project.
       operationId: createTimeEntryUnderProject
       parameters:
         - $ref: '#/components/parameters/format'
@@ -3525,7 +3541,8 @@ paths:
                     - hours
                   properties:
                     issue_id:
-                      description: When `issue_id` is supplied, Redmine records time in the issue's project, even if the URL names a different project. An entry without an issue uses the project in the URL.
+                      type: integer
+                    project_id:
                       type: integer
                     spent_on:
                       type: string
@@ -3582,6 +3599,9 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries#Creating-a-time-entry
       summary: Create time entry under issue
+      description: |-
+        The issue in the path is the default. Use `time_entry.issue_id` to log time against a different issue in its project.
+        To log time without an issue when the installation allows it, set `time_entry.issue_id` to `null`. The entry then uses `time_entry.project_id` if supplied, or the project of the issue in the path.
       operationId: createTimeEntryUnderIssue
       parameters:
         - $ref: '#/components/parameters/format'
@@ -3601,8 +3621,11 @@ paths:
                   required:
                     - hours
                   properties:
+                    issue_id:
+                      type: integer
+                      nullable: true
                     project_id:
-                      description: If supplied, this ID must identify the project that contains the issue in the URL.
+                      description: Project to log time in. For an entry linked to an issue, this ID must match that issue's project.
                       type: integer
                     spent_on:
                       type: string
@@ -5417,7 +5440,9 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Requires an administrator.
+      description: |-
+        Requires an administrator.
+        Redmine can replace the group's users through `user_ids` even when another field fails validation and the response is 422.
     delete:
       tags:
         - Groups
@@ -5469,7 +5494,9 @@ paths:
         - ApiKey: []
         - ApiKeyInQuery: []
         - OAuth2: []
-      description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+      description: |-
+        Equivalent to PUT on this path. Requires an administrator.
+        Redmine can replace the group's users through `user_ids` even when another field fails validation and the response is 422.
   /groups/{group_id}/users.{format}:
     post:
       tags:
@@ -6012,7 +6039,9 @@ paths:
       externalDocs:
         url: https://www.redmine.org/projects/redmine/wiki/Rest_MyAccount#PUT
       summary: Update my account
-      description: Requests authenticated via OAuth are rejected with 403, regardless of the token's scopes.
+      description: |-
+        Redmine rejects OAuth-authenticated requests with 403 regardless of the token's scopes.
+        For administrators updating their own account, Redmine can apply `group_ids` even when another field fails validation and the response is 422.
       operationId: updateMyAccount
       parameters:
         - $ref: '#/components/parameters/format'
@@ -7355,9 +7384,11 @@ components:
       type: string
       description: |-
         Relation filter expression.
-        For `=` (default) and `!`, provide comma-separated issue IDs; pipes do not form an equality list.
-        Use `=pPROJECT_ID` for a relation to an issue in that project, `=!pPROJECT_ID` for a relation to an issue outside that project, or `!pPROJECT_ID` for no relation to an issue in that project.
-        Use `*o` for a relation to an open issue, `!o` for no relation to an open issue, `*` for any relation, or `!*` for none.
+        Format: `[operator]value` or a standalone operator such as `*`
+        Operators: `=` (relation to a listed issue, default), `!` (no relation to any listed issue), `=p` (relation to an issue in the specified project), `=!p` (relation to an issue outside the specified project), `!p` (no relation to an issue in the specified project), `*o` (relation to an open issue), `!o` (no relation to an open issue), `*` (any relation), `!*` (no relation)
+        For `=` and `!`, separate multiple issue IDs with commas. Redmine uses only the first value when IDs are separated by pipes.
+        For `=p`, `=!p`, and `!p`, supply one project ID.
+        Examples: `1,2`, `!3`, `=p4`, `*o`, `!*`
     id_name:
       type: object
       required:

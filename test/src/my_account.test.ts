@@ -103,11 +103,31 @@ describe("My Account", () => {
     assert.strictEqual(verifyResponse.data!.user.admin, true);
   });
 
-  test("PUT /my/account.json returns 422 for invalid data", async () => {
+  test("an administrator's group IDs can change even when an account update returns 422", async (t) => {
+    const created = await client.POST("/groups.{format}", {
+      params: { path: { format: "json" } },
+      body: { group: { name: `account-validation-${Date.now()}` } },
+    });
+    assertStatus(201, created);
+    const groupId = created.data!.group.id;
+    t.after(async () => {
+      const response = await client.DELETE("/groups/{group_id}.{format}", {
+        params: { path: { format: "json", group_id: groupId } },
+      });
+      assertStatus(204, response);
+    });
+
     const response = await accountClient.PUT("/my/account.{format}", {
       params: { path: { format: "json" } },
-      body: { user: { mail: "not-an-email" } },
+      body: { user: { mail: "not-an-email", group_ids: [groupId] } },
     });
     assertStatus(422, response);
+
+    const readback = await client.GET("/users/{user_id}.{format}", {
+      params: { path: { format: "json", user_id: accountId }, query: { include: ["groups"] } },
+    });
+    assertStatus(200, readback);
+    assert.equal(readback.data!.user.mail, original.mail);
+    assert.deepEqual(readback.data!.user.groups?.map(({ id }) => id), [groupId]);
   });
 });

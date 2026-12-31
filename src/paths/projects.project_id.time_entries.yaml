@@ -249,6 +249,9 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries#Creating-a-time-entry
   summary: Create time entry under project
+  description: |-
+    The project in the path is the default. Use `time_entry.project_id` to select another project or `time_entry.issue_id` to log time in the issue's project.
+    If the body supplies both IDs, the issue must belong to the specified project.
   operationId: createTimeEntryUnderProject
   parameters:
     - $ref: ../components/parameters/path/format.yaml
@@ -271,7 +274,8 @@ post:
                 - hours
               properties:
                 issue_id:
-                  description: When `issue_id` is supplied, Redmine records time in the issue's project, even if the URL names a different project. An entry without an issue uses the project in the URL.
+                  type: integer
+                project_id:
                   type: integer
                 spent_on:
                   type: string

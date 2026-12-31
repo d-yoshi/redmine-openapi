@@ -170,6 +170,11 @@ docker exec -i "$REDMINE_CONTAINER" rails runner - <<RUBY
     field.visible = true
     field.tracker_ids = tracker_ids
   end
+  IssueCustomField.find_or_create_by!(name: 'CF Scoped Issue') do |field|
+    field.field_format = 'string'
+    field.is_for_all = false
+    field.tracker_ids = tracker_ids
+  end
   [IssueCustomField, ProjectCustomField, TimeEntryCustomField].each do |klass|
     klass.where(field_format: 'string').each { |field| field.update!(is_filter: true) }
   end

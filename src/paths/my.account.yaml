@@ -27,7 +27,9 @@ put:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_MyAccount#PUT
   summary: Update my account
-  description: Requests authenticated via OAuth are rejected with 403, regardless of the token's scopes.
+  description: |-
+    Redmine rejects OAuth-authenticated requests with 403 regardless of the token's scopes.
+    For administrators updating their own account, Redmine can apply `group_ids` even when another field fails validation and the response is 422.
   operationId: updateMyAccount
   parameters:
     - $ref: ../components/parameters/path/format.yaml

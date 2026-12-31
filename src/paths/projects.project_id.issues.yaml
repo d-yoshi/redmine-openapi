@@ -471,6 +471,7 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Issues#Creating-an-issue
   summary: Create issue under project
+  description: The project in the path is the default. Use `issue.project_id` to select another project where the current user can create issues.
   operationId: createIssueUnderProject
   parameters:
     - $ref: ../components/parameters/path/format.yaml
@@ -518,6 +519,11 @@ post:
               description: Accepted fields depend on the tracker, workflow, and current user's permissions. Redmine ignores fields that the current user cannot edit.
               additionalProperties: false
               properties:
+                project_id:
+                  description: Target project ID or identifier.
+                  oneOf:
+                    - type: integer
+                    - type: string
                 tracker_id:
                   type: integer
                 status_id:
