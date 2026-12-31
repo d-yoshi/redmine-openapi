@@ -28,6 +28,7 @@ put:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Projects#Updating-a-project
   summary: Update project
+  description: Redmine can apply changes to `enabled_module_names`, `tracker_ids`, and `issue_custom_field_ids` even when another field fails validation and the response is 422.
   operationId: updateProject
   requestBody:
     $ref: ../../components/request_bodies/update_project.yaml
@@ -68,4 +69,6 @@ patch:
       $ref: ../../components/responses.yaml#/ResourceNotFound
     "422":
       $ref: ../../components/responses.yaml#/ValidationErrors
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior.
+  description: |-
+    Equivalent to PUT on this path.
+    Redmine can apply changes to `enabled_module_names`, `tracker_ids`, and `issue_custom_field_ids` even when another field fails validation and the response is 422.

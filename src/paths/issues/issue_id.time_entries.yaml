@@ -4,6 +4,9 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_TimeEntries#Creating-a-time-entry
   summary: Create time entry under issue
+  description: |-
+    The issue in the path is the default. Use `time_entry.issue_id` to log time against a different issue in its project.
+    To log time without an issue when the installation allows it, set `time_entry.issue_id` to `null`. The entry then uses `time_entry.project_id` if supplied, or the project of the issue in the path.
   operationId: createTimeEntryUnderIssue
   parameters:
     - $ref: ../../components/parameters/path/issue_id.yaml

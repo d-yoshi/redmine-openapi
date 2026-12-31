@@ -162,7 +162,7 @@ describe("Issue Relations", () => {
     );
     assertStatus(204, response);
   });
-  test("relation creation defaults to relates and accepts several target IDs", async () => {
+  test("relation creation defaults to relates and accepts several target IDs", async (t) => {
     const ids: number[] = [];
     for (const subject of ["Batch relation source", "First target", "Second target"]) {
       const result = await client.POST("/issues.json", {
@@ -186,6 +186,22 @@ describe("Issue Relations", () => {
       result.data!.relations.map((r) => r.issue_to_id).sort((a, b) => a - b),
       ids.slice(1)
     );
+
+    await t.test("shortcut relation filters use commas to match several issue IDs", async () => {
+      for (const [separator, expected] of [
+        [",", ids],
+        ["|", ids.slice(1)],
+      ] as const) {
+        const list = await client.GET("/projects/{project_id}/issues.json", {
+          params: {
+            path: { project_id: projectId },
+            query: { relates: `${ids[0]}${separator}${ids[1]}` },
+          },
+        });
+        assertStatus(200, list);
+        assert.deepEqual(list.data!.issues.map(({ id }) => id).sort((a, b) => a - b), expected, separator);
+      }
+    });
   });
 
 

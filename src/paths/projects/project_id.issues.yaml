@@ -459,6 +459,7 @@ post:
   externalDocs:
     url: https://www.redmine.org/projects/redmine/wiki/Rest_Issues#Creating-an-issue
   summary: Create issue under project
+  description: The project in the path is the default. Use `issue.project_id` to select another project where the current user can create issues.
   operationId: createIssueUnderProject
   parameters:
     - $ref: ../../components/parameters/path/project_id.yaml

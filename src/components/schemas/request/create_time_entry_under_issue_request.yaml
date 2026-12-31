@@ -9,8 +9,10 @@ properties:
     required:
       - hours
     properties:
+      issue_id:
+        type: [integer, "null"]
       project_id:
-        description: If supplied, this ID must identify the project that contains the issue in the URL.
+        description: Project to log time in. For an entry linked to an issue, this ID must match that issue's project.
         type: integer
       spent_on:
         type: string

@@ -549,6 +549,20 @@ describe("Issues", () => {
     assert.deepEqual(response.data?.issue.attachments?.map((file) => file.id), [scopedUpload.id]);
   });
 
+  test("the request body can select the project for a new issue", async (t) => {
+    const target = await createProject({ trackerIds: [trackerId] });
+    t.after(() => deleteProject(target.id));
+
+    for (const project_id of [target.id, target.identifier]) {
+      const created = await client.POST("/projects/{project_id}/issues.json", {
+        params: { path: { project_id: projectId } },
+        body: { issue: { project_id, tracker_id: trackerId, subject: "issue in the target project" } },
+      });
+      assertStatus(201, created);
+      assert.equal(created.data!.issue.project.id, target.id);
+    }
+  });
+
   test("GET /projects/{project_id}/issues.json with filters", async () => {
     const response = await client.GET(
       "/projects/{project_id}/issues.json",

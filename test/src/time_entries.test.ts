@@ -227,14 +227,22 @@ describe("Time Entries", () => {
     assertStatus(201, response);
   });
 
-  test("time entry creation uses the issue's project and rejects a conflicting project ID", async (t) => {
+  test("scoped time entry creation uses the project and issue selected in the body", async (t) => {
     const identifier = `time-path-${Date.now()}`;
     const project = await client.POST("/projects.json", {
-      body: { project: { name: identifier, identifier, enabled_module_names: ["time_tracking"] } },
+      body: {
+        project: { name: identifier, identifier, enabled_module_names: ["time_tracking", "issue_tracking"] },
+      },
     });
     assertStatus(201, project);
     const pathProjectId = project.data!.project.id;
     t.after(() => deleteTestProject(pathProjectId));
+
+    const alternateIssue = await client.POST("/issues.json", {
+      body: { issue: { project_id: pathProjectId, tracker_id: trackerId, subject: "alternate issue" } },
+    });
+    assertStatus(201, alternateIssue);
+    const alternateIssueId = alternateIssue.data!.issue.id;
 
     const route = "/projects/{project_id}/time_entries.json";
     const params = { path: { project_id: pathProjectId } };
@@ -244,6 +252,13 @@ describe("Time Entries", () => {
     assertStatus(201, withoutIssue);
     assert.equal(withoutIssue.data!.time_entry.project?.id, pathProjectId);
 
+    const withProject = await client.POST(route, {
+      params,
+      body: { time_entry: { ...entry, project_id: projectId } },
+    });
+    assertStatus(201, withProject);
+    assert.equal(withProject.data!.time_entry.project?.id, projectId);
+
     const withIssue = await client.POST(route, {
       params,
       body: { time_entry: { ...entry, issue_id: issueId } },
@@ -252,8 +267,26 @@ describe("Time Entries", () => {
     assert.equal(withIssue.data!.time_entry.project?.id, projectId);
     assert.equal(withIssue.data!.time_entry.issue?.id, issueId);
 
+    const issueRoute = "/issues/{issue_id}/time_entries.json";
+    const issueParams = { path: { issue_id: issueId } };
+    const withAnotherIssue = await client.POST(issueRoute, {
+      params: issueParams,
+      body: { time_entry: { ...entry, issue_id: alternateIssueId, project_id: pathProjectId } },
+    });
+    assertStatus(201, withAnotherIssue);
+    assert.equal(withAnotherIssue.data!.time_entry.project?.id, pathProjectId);
+    assert.equal(withAnotherIssue.data!.time_entry.issue?.id, alternateIssueId);
+
+    const withoutLinkedIssue = await client.POST(issueRoute, {
+      params: issueParams,
+      body: { time_entry: { ...entry, issue_id: null } },
+    });
+    assertStatus(201, withoutLinkedIssue);
+    assert.equal(withoutLinkedIssue.data!.time_entry.project?.id, projectId);
+    assert.equal(withoutLinkedIssue.data!.time_entry.issue, undefined);
+
     const conflictingProject = await client.POST("/issues/{issue_id}/time_entries.json", {
-      params: { path: { issue_id: issueId } },
+      params: issueParams,
       body: { time_entry: { ...entry, project_id: pathProjectId } },
     });
     assertStatus(422, conflictingProject);

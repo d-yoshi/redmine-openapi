@@ -270,12 +270,30 @@ describe("Groups", () => {
     assertStatus(404, response);
   });
 
-  test("PUT /groups/{group_id}.json returns 422 for invalid data", async () => {
+  test("group user IDs can change even when an update returns 422", async (t) => {
+    const name = `group-validation-${Date.now()}`;
+    const created = await client.POST("/groups.json", {
+      body: { group: { name, user_ids: [userId] } },
+    });
+    assertStatus(201, created);
+    const path = { group_id: created.data!.group.id };
+    t.after(async () => {
+      const response = await client.DELETE("/groups/{group_id}.json", { params: { path } });
+      assertStatus(204, response);
+    });
+
     const response = await client.PUT("/groups/{group_id}.json", {
-      params: { path: { group_id: groupId } },
-      body: { group: { name: "" } },
+      params: { path },
+      body: { group: { name: "", user_ids: [extraUserId] } },
     });
     assertStatus(422, response);
+
+    const readback = await client.GET("/groups/{group_id}.json", {
+      params: { path, query: { include: ["users"] } },
+    });
+    assertStatus(200, readback);
+    assert.equal(readback.data!.group.name, name);
+    assert.deepEqual(readback.data!.group.users?.map(({ id }) => id), [extraUserId]);
   });
 
   test("DELETE /groups/{group_id}.json returns 404", async () => {

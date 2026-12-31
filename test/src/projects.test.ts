@@ -355,12 +355,54 @@ describe("Projects", () => {
     assertStatus(404, response);
   });
 
-  test("PUT /projects/{project_id}.json returns 422 for invalid data", async () => {
+  test("project modules, trackers, and issue custom fields can change even when an update returns 422", async (t) => {
+    const fields = await client.GET("/custom_fields.json");
+    assertStatus(200, fields);
+    const field = fields.data!.custom_fields.find(({ name }) => name === "CF Scoped Issue");
+    assert(field, "Expected the project-specific issue custom field");
+
+    const name = `project-validation-${Date.now()}`;
+    const created = await client.POST("/projects.json", {
+      body: {
+        project: {
+          name,
+          identifier: name,
+          enabled_module_names: ["time_tracking"],
+          tracker_ids: [],
+          issue_custom_field_ids: [],
+        },
+      },
+    });
+    assertStatus(201, created);
+    const path = { project_id: created.data!.project.id };
+    t.after(async () => {
+      const response = await client.DELETE("/projects/{project_id}.json", { params: { path } });
+      assertStatus(204, response);
+    });
+
+    const trackerId = await someTrackerId();
     const response = await client.PUT("/projects/{project_id}.json", {
-      params: { path: { project_id: mainProjectId } },
-      body: { project: { name: "" } },
+      params: { path },
+      body: {
+        project: {
+          name: "",
+          enabled_module_names: ["issue_tracking"],
+          tracker_ids: [trackerId],
+          issue_custom_field_ids: [field.id],
+        },
+      },
     });
     assertStatus(422, response);
+
+    const readback = await client.GET("/projects/{project_id}.json", {
+      params: { path, query: { include: ["enabled_modules", "trackers", "issue_custom_fields"] } },
+    });
+    assertStatus(200, readback);
+    const project = readback.data!.project;
+    assert.equal(project.name, name);
+    assert.deepEqual(project.enabled_modules?.map((module) => module.name), ["issue_tracking"]);
+    assert.deepEqual(project.trackers?.map(({ id }) => id), [trackerId]);
+    assert(project.issue_custom_fields?.some(({ id }) => id === field.id));
   });
 
   test("DELETE /projects/{project_id}.json returns 404", async () => {

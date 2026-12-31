@@ -42,7 +42,9 @@ put:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Requires an administrator.
+  description: |-
+    Requires an administrator.
+    Redmine can replace the group's users through `user_ids` even when another field fails validation and the response is 422.
 
 delete:
   tags:
@@ -84,4 +86,6 @@ patch:
     - ApiKey: []
     - ApiKeyInQuery: []
     - OAuth2: []
-  description: Equivalent to PUT on this path, including its permission requirements and request/response behavior. Requires an administrator.
+  description: |-
+    Equivalent to PUT on this path. Requires an administrator.
+    Redmine can replace the group's users through `user_ids` even when another field fails validation and the response is 422.
